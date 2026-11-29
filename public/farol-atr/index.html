@@ -5493,17 +5493,18 @@ dz.addEventListener("dragleave",()=>$("drop").classList.remove("on"));
 dz.addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("on");importFile(e.dataTransfer.files[0])});
 
 /* ================= INÍCIO ================= */
+window.addEventListener("message",async ev=>{if(ev.origin!==window.location.origin||!ev.data)return;if(ev.data.type==="FAROL_ATR_SYNC_STATUS"){const d=ev.data;if(d.phase==="save"){if(d.ok)flash("ok","BASE SALVA NA NUVEM E SINCRONIZADA PARA TODOS OS DISPOSITIVOS.");else flash("err","ERRO AO SALVAR NA NUVEM (EXECUTE A MIGRAÇÃO farol_atr_bases NO SUPABASE): "+esc(d.error||"erro"))}else if(d.phase==="load"&&!DATA.length){if(d.error)flash("err","NÃO FOI POSSÍVEL BUSCAR A BASE NA NUVEM: "+esc(d.error));else flash("info","NENHUMA BASE ANEXADA NA NUVEM AINDA. ANEXE O ATUA.XLS NO COMPUTADOR PARA SINCRONIZAR.")}return}if(ev.data.type!=="FAROL_ATR_LOAD_REMOTE_BASE")return;const p=ev.data.payload;if(!p||!Array.isArray(p.rows)||!p.rows.length)return;const curS=(STAMP&&STAMP.d?STAMP.d*1440+(STAMP.t||0):0),remS=(p.stamp&&p.stamp.d?p.stamp.d*1440+(p.stamp.t||0):0);if(DATA.length&&curS>remS)return;if(DATA.length&&curS===remS&&SRC===p.src)return;DATA=p.rows;DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});STAMP=p.stamp;SRC=p.src||"ATUA.XLSX";await IDB.put({rows:DATA,stamp:STAMP,src:SRC});resetPeriodos();setStamp();render();flash("ok","ÚLTIMA BASE ATUA SINCRONIZADA: "+nf(DATA.length)+" CT-E ("+esc(SRC)+").")});
 (async function boot(){
   render();
   const saved=await IDB.get();
   if(saved&&saved.rows&&saved.rows.length&&"fp" in saved.rows[0]){DATA=saved.rows;DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});STAMP=saved.stamp;SRC=saved.src||""}
   else{
     if(saved&&saved.rows&&saved.rows.length)flash("info","A VERSÃO NOVA PRECISA DO ATUA.XLS DE NOVO (AGORA LÊ VL_BASE_EMPRESA PARA A COMISSÃO). CLIQUE EM ATUALIZAR BASE.");
-    try{const res=await fetch("atua_seed.json");const seed=await res.json();DATA=fromSeed(seed);const p=pDate(seed.stamp);STAMP=p;SRC="FAROL_ATR.XLSX (ÚLTIMO REFRESH)"}
-    catch(e){flash("err","NÃO CONSEGUI CARREGAR A BASE INICIAL. USE ATUALIZAR BASE PARA CARREGAR O ATUA.XLS.")}
+    if(!(window.parent&&window.parent!==window)){try{const res=await fetch("atua_seed.json");const seed=await res.json();DATA=fromSeed(seed);const p=pDate(seed.stamp);STAMP=p;SRC="FAROL_ATR.XLSX (ÚLTIMO REFRESH)"}catch(e){flash("err","NÃO CONSEGUI CARREGAR A BASE INICIAL. USE ATUALIZAR BASE PARA CARREGAR O ATUA.XLS.")}}else{flash("info","SINCRONIZANDO ÚLTIMA BASE ANEXADA...")}
+
   }
   setStamp();render();try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"FAROL_ATR_REQUEST_REMOTE_BASE"},window.location.origin)}}catch(e){}
-window.addEventListener("message",async ev=>{if(ev.origin!==window.location.origin||!ev.data||ev.data.type!=="FAROL_ATR_LOAD_REMOTE_BASE")return;const p=ev.data.payload;if(!p||!Array.isArray(p.rows)||!p.rows.length)return;const curS=(STAMP&&STAMP.d?STAMP.d*1440+(STAMP.t||0):0),remS=(p.stamp&&p.stamp.d?p.stamp.d*1440+(p.stamp.t||0):0);if(DATA.length&&curS>remS)return;if(DATA.length&&curS===remS&&SRC===p.src)return;DATA=p.rows;DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});STAMP=p.stamp;SRC=p.src||"ATUA.XLSX";await IDB.put({rows:DATA,stamp:STAMP,src:SRC});resetPeriodos();setStamp();render();flash("ok","ÚLTIMA BASE ATUA SINCRONIZADA: "+nf(DATA.length)+" CT-E ("+esc(SRC)+").")});
+
 })();
 </script>
 

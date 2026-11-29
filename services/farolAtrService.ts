@@ -9,7 +9,22 @@ export interface FarolAtrBasePayload {
   updatedByName?: string;
 }
 
+export interface FarolAtrFetchResult {
+  data: FarolAtrBasePayload | null;
+  error?: string;
+}
+
+export interface FarolAtrSaveResult {
+  ok: boolean;
+  error?: string;
+}
+
 export async function fetchLatestFarolAtrBase(): Promise<FarolAtrBasePayload | null> {
+  const res = await fetchLatestFarolAtrBaseWithStatus();
+  return res.data;
+}
+
+export async function fetchLatestFarolAtrBaseWithStatus(): Promise<FarolAtrFetchResult> {
   try {
     const { data, error } = await supabase
       .from('farol_atr_bases')
@@ -17,27 +32,34 @@ export async function fetchLatestFarolAtrBase(): Promise<FarolAtrBasePayload | n
       .eq('id', 'latest')
       .maybeSingle();
 
-    if (error || !data || !Array.isArray(data.rows_json) || data.rows_json.length === 0) {
-      return null;
+    if (error) {
+      console.warn('Erro ao buscar última base do Farol ATR no Supabase:', error.message);
+      return { data: null, error: error.message };
+    }
+
+    if (!data || !Array.isArray(data.rows_json) || data.rows_json.length === 0) {
+      return { data: null };
     }
 
     return {
-      rows: data.rows_json,
-      stamp: { d: Number(data.stamp_d) || 0, t: Number(data.stamp_t) || 0 },
-      src: data.file_name || 'ATUA.XLSX',
-      updatedAt: data.updated_at,
-      updatedByName: data.updated_by_name || undefined,
+      data: {
+        rows: data.rows_json,
+        stamp: { d: Number(data.stamp_d) || 0, t: Number(data.stamp_t) || 0 },
+        src: data.file_name || 'ATUA.XLSX',
+        updatedAt: data.updated_at,
+        updatedByName: data.updated_by_name || undefined,
+      },
     };
-  } catch (err) {
+  } catch (err: any) {
     console.warn('Falha ao buscar última base do Farol ATR no Supabase:', err);
-    return null;
+    return { data: null, error: err?.message || 'Falha de conexão com Supabase' };
   }
 }
 
 export async function saveLatestFarolAtrBase(
   payload: FarolAtrBasePayload,
   currentUser?: User | null
-): Promise<boolean> {
+): Promise<FarolAtrSaveResult> {
   try {
     const { error } = await supabase.from('farol_atr_bases').upsert(
       {
@@ -56,11 +78,11 @@ export async function saveLatestFarolAtrBase(
 
     if (error) {
       console.warn('Erro ao salvar base do Farol ATR no Supabase:', error.message);
-      return false;
+      return { ok: false, error: error.message };
     }
-    return true;
-  } catch (err) {
+    return { ok: true };
+  } catch (err: any) {
     console.warn('Falha ao persistir base do Farol ATR no Supabase:', err);
-    return false;
+    return { ok: false, error: err?.message || 'Falha ao salvar no Supabase' };
   }
 }

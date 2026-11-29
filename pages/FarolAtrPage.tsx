@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { LogOut } from 'lucide-react';
-import { fetchLatestFarolAtrBase, saveLatestFarolAtrBase } from '../services/farolAtrService';
+import { fetchLatestFarolAtrBaseWithStatus, saveLatestFarolAtrBase } from '../services/farolAtrService';
 import type { User } from '../types';
 
 interface FarolAtrPageProps {
@@ -17,12 +17,27 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const pushLatestBaseToIframe = useCallback(async () => {
-    const remoteBase = await fetchLatestFarolAtrBase();
-    if (!remoteBase || !iframeRef.current?.contentWindow) return;
-    iframeRef.current.contentWindow.postMessage(
-      { type: 'FAROL_ATR_LOAD_REMOTE_BASE', payload: remoteBase },
-      window.location.origin
-    );
+    const { data: remoteBase, error } = await fetchLatestFarolAtrBaseWithStatus();
+    const targetWindow = iframeRef.current?.contentWindow;
+    if (!targetWindow) return;
+
+    if (remoteBase) {
+      targetWindow.postMessage(
+        { type: 'FAROL_ATR_LOAD_REMOTE_BASE', payload: remoteBase },
+        window.location.origin
+      );
+    } else {
+      targetWindow.postMessage(
+        {
+          type: 'FAROL_ATR_SYNC_STATUS',
+          phase: 'load',
+          ok: !error,
+          empty: !error,
+          error,
+        },
+        window.location.origin
+      );
+    }
   }, []);
 
   useEffect(() => {
@@ -32,7 +47,16 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
       if (event.data.type === 'FAROL_ATR_REQUEST_REMOTE_BASE') {
         await pushLatestBaseToIframe();
       } else if (event.data.type === 'FAROL_ATR_BASE_UPLOADED' && event.data.payload?.rows?.length) {
-        await saveLatestFarolAtrBase(event.data.payload, currentUser);
+        const res = await saveLatestFarolAtrBase(event.data.payload, currentUser);
+        iframeRef.current?.contentWindow?.postMessage(
+          {
+            type: 'FAROL_ATR_SYNC_STATUS',
+            phase: 'save',
+            ok: res.ok,
+            error: res.error,
+          },
+          window.location.origin
+        );
       }
     };
 

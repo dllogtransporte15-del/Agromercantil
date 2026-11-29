@@ -27,6 +27,25 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_11_29_v2_116_77',
+    version: 'v2.116.77',
+    date: '29/11/2026',
+    title: 'Sincronização Confiável da Base ATUA no Mobile e Desktop',
+    summary: 'Correção da ordem de registro de eventos entre o iframe do Farol ATR e o Supabase e feedback claro de sincronização em nuvem.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Registro Prévio do Listener de Sincronização',
+        description: 'O listener de mensagens agora é registrado antes do boot() no Farol ATR, garantindo que a base retornada pelo Supabase seja aplicada imediatamente ao abrir no celular ou em outro dispositivo.'
+      },
+      {
+        category: 'improvement',
+        title: 'Diagnóstico de Sincronização na Nuvem',
+        description: 'Exibição de aviso imediato caso a tabela farol_atr_bases ainda não exista no Supabase ou ainda não tenha nenhuma base anexada.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_11_29_v2_116_76',
     version: 'v2.116.76',
     date: '29/11/2026',
