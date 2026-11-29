@@ -27,6 +27,20 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_11_29_v2_116_82',
+    version: 'v2.116.82',
+    date: '29/11/2026',
+    title: 'Farol ATR: Barra de Rolagem Horizontal Fixa no PGAV (Mobile)',
+    summary: 'Adicionada barra de rolagem horizontal fixa no topo da tabela PGAV no celular, sincronizada em tempo real com o deslize da tabela e com botões de avanço/recuo.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Barra de Rolagem Horizontal Sempre Visível no PGAV',
+        description: 'No celular, a tabela do PGAV agora exibe uma barra de rolagem horizontal fixa no topo (com slider arrastável e botões ◀ ▶) sincronizada com o toque na tabela, além de scrollbar inferior estilizada.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_11_29_v2_116_81',
     version: 'v2.116.81',
     date: '29/11/2026',

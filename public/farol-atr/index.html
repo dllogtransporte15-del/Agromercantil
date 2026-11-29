@@ -2475,6 +2475,7 @@ body.tv .pl-hide .pl-rk{max-height:calc(100vh - 60px)}
 td .pl-pl{display:inline-flex;gap:4px;align-items:baseline;white-space:nowrap}td .pl-pl i{font-style:normal;color:var(--mute)}
 td.pl-mot{max-width:240px;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:900px){.pl-wrap,.pl-wrap.pl-off{grid-template-columns:minmax(0,1fr)}.pl-side{position:static;max-height:none}.pl-ls{max-height:260px}.pl-off .pl-sh{flex-direction:row;padding:8px 10px}.pl-off .pl-vt{display:none}.pl-off .pl-sh b{display:inline}}
+.pg-hbar{display:none}
 /* ===== RESPONSIVIDADE MOBILE (FAROL ATR) ===== */
 @media (max-width:768px){
   html,body{overflow-x:hidden;max-width:100vw}
@@ -2502,6 +2503,17 @@ td.pl-mot{max-width:240px;overflow:hidden;text-overflow:ellipsis}
 
   /* PGAV mobile */
   .pg{padding:10px 8px;gap:8px}
+  .pg-left{width:100%;max-width:100%;min-width:0}
+  body:not(.tv) .pg-hbar{display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:6;background:#181c1a;border:1px solid #3a3d3b;border-radius:8px;padding:5px 8px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  body.agro:not(.tv) .pg-hbar{background:#eef2ec;border-color:#cbd5c1;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .pg-hb{flex:none;width:28px;height:26px;border-radius:6px;border:1px solid #55614a;background:#262b28;color:#f5c518;font-size:12px;font-weight:800;display:grid;place-items:center;cursor:pointer;padding:0}
+  body.agro .pg-hb{background:#fff;border-color:#9aa83a;color:#163f18}
+  .pg-hr{flex:1;min-width:0;margin:0;padding:0;border:0;background:transparent;accent-color:#f7941d;height:22px;cursor:pointer}
+  .pg-tw{overflow-x:scroll!important;padding-bottom:8px}
+  .pg-tw::-webkit-scrollbar{height:8px}
+  .pg-tw::-webkit-scrollbar-track{background:#1a1e1c;border-radius:99px}
+  .pg-tw::-webkit-scrollbar-thumb{background:#f7941d;border-radius:99px}
+  body.agro .pg-tw::-webkit-scrollbar-track{background:#dde5d8}
   .pg-hd{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;gap:6px 8px;padding-bottom:8px}
   .pg-brand{grid-column:1;grid-row:1;justify-self:start;font-size:12.5px;gap:6px;white-space:nowrap}
   .pg-brand img{height:22px}
@@ -4408,7 +4420,7 @@ function viewPG(){
    <header class="pg-hd"><span class="pg-brand"><img src="fotos/logo.png" alt="">AGROMERCANTIL</span>
     <div class="pg-tt"><h2>Gestão de Produtividade Agromercantil Transportes</h2><small>Última atualização: ${STAMP?dfmt(STAMP.d)+" "+String(Math.floor(STAMP.t/60)).padStart(2,"0")+":"+String(STAMP.t%60).padStart(2,"0"):"—"} · Hoje = ${dfmt(D)} · D-1 = ${dfmt(Y)} · Mês = ${MESL[dparts(M1)[1]-1]} (${dd}/${Dm} dias) · Semana atual = ${dfmt(W0).slice(0,5)} a ${dfmt(D).slice(0,5)} · Ticket médio empresa ${brl(tk,0)} (${tkSrc}) → ${cUp(mCam*names.length)} caminhões no mês</small></div>
     <button class="pg-btn tvbtn" type="button">${TV?"SAIR DO MODO TV":"📺 MODO TV"}</button></header>
-   <div class="pg-body"><div class="pg-left"><div class="pg-tw"><table class="pg-t"><thead><tr><th></th>${H.map(h=>`<th><div class="pg-h">${h}</div></th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div></div>
+   <div class="pg-body"><div class="pg-left"><div class="pg-hbar" id="pgHbar" aria-label="Rolagem horizontal do PGAV"><button type="button" class="pg-hb" id="pgHPrev" aria-label="Rolar para esquerda">◀</button><input type="range" class="pg-hr" id="pgHRange" min="0" max="100" value="0" aria-label="Posição horizontal da tabela"><button type="button" class="pg-hb" id="pgHNext" aria-label="Rolar para direita">▶</button></div><div class="pg-tw"><table class="pg-t"><thead><tr><th></th>${H.map(h=>`<th><div class="pg-h">${h}</div></th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div></div>
    <aside class="pg-side" id="pgSide" aria-label="Meta por dia">${window.__pgSide(PG_SIDE_K)}</aside></div>
    <div class="pg-lg">EM CIMA = META (caminhões: R$ ${nf(C.f1/1000,0)} mil × ${names.length} embarcadores = ${kM(C.f1*names.length)} ÷ ticket médio empresa ${brl(tk,0)} de ${tkSrc} = ${cUp(mCam*names.length)} caminhões no mês · ${nf(mCam,1)} por embarcador · ${nf(mCamD,1)}/dia por embarcador) · META DO DIA ACOMPANHA O DÉFICIT: (META DO MÊS − JÁ FEITO ATÉ O DIA ANTERIOR) ÷ DIAS QUE RESTAM NO MÊS · SEMANA = META DO DIA NO INÍCIO DA SEMANA × 7 · EMBAIXO = CAMINHÕES CARREGADOS (CT-e) ou FATURAMENTO REALIZADO | % DA META DE CIMA · <span class="ok">verde</span> no ritmo (semana e mês comparam com o que já deveria ter sido feito até hoje) · <span class="no">vermelho</span> abaixo · PLACAS NOVAS = em cima a meta (${pct(CFG.calc.minPl,0)} dos caminhões carregados no mês) · embaixo placas novas | % sobre o total de caminhões do mês · % MCF = em cima a meta · embaixo o % MCF do mês | quanto representa da meta</div>
   </section>`;
@@ -4418,14 +4430,20 @@ function fitSide(){const sd=$("pgSide");if(!sd)return;
   const tw=sd.querySelector(".pg-sd-tw"),tb=tw&&tw.querySelector("table");if(!tb)return;tb.style.zoom="";tb.style.width="max-content";
   const av=tw.clientHeight,W=tw.clientWidth,b=tb.getBoundingClientRect(),z=Math.min(av>0?av/b.height:9,W/b.width);tb.style.width="";
   if(z<1)tb.style.zoom=Math.max(.3,Math.floor(z*0.99*1000)/1000)}
-function fitPG(){requestAnimationFrame(fitSide);const t=document.querySelector(".pg-t"),w=document.querySelector(".pg-tw");if(!t||!w)return;t.style.zoom="";t.style.removeProperty("--pgx");const r=t.getBoundingClientRect();if(!TV){if(innerWidth<=768)return;if(r.width>w.clientWidth){t.style.zoom=Math.max(.55,Math.min(1,Math.floor((w.clientWidth/r.width)*.99*1000)/1000))}return}
+function syncPgHbar(){const tw=document.querySelector(".pg-tw"),r=$("pgHRange"),bar=$("pgHbar");if(!tw||!r||!bar)return;const mx=Math.max(0,Math.round(tw.scrollWidth-tw.clientWidth));r.max=String(mx);r.value=String(Math.min(mx,Math.round(tw.scrollLeft)));bar.style.opacity=mx>4?"1":"0.45"}
+function pgHbarBind(){const tw=document.querySelector(".pg-tw"),r=$("pgHRange"),p=$("pgHPrev"),n=$("pgHNext");if(!tw||!r)return;syncPgHbar();
+  if(!tw.dataset.hbar){tw.dataset.hbar="1";tw.addEventListener("scroll",()=>{r.value=String(Math.round(tw.scrollLeft))},{passive:true});
+    r.addEventListener("input",()=>{tw.scrollLeft=Number(r.value)});
+    if(p)p.onclick=()=>tw.scrollBy({left:-190,behavior:"smooth"});
+    if(n)n.onclick=()=>tw.scrollBy({left:190,behavior:"smooth"})}}
+function fitPG(){requestAnimationFrame(fitSide);requestAnimationFrame(syncPgHbar);const t=document.querySelector(".pg-t"),w=document.querySelector(".pg-tw");if(!t||!w)return;t.style.zoom="";t.style.removeProperty("--pgx");const r=t.getBoundingClientRect();if(!TV){if(innerWidth<=768)return;if(r.width>w.clientWidth){t.style.zoom=Math.max(.55,Math.min(1,Math.floor((w.clientWidth/r.width)*.99*1000)/1000))}return}
   const z=Math.max(.4,Math.min(2,Math.floor(Math.min(w.clientWidth/r.width,w.clientHeight/r.height)*.99*1000)/1000));t.style.zoom=z;
   // sobra altura (limitada pela largura): estica as linhas para preencher a tela toda
   const n=(t.tBodies[0]&&t.tBodies[0].rows.length)||1,free=w.clientHeight/z-r.height;
   if(free>n*2)t.style.setProperty("--pgx",Math.floor(free/n*0.97)+"px")}
 let PG_SIDE_K="T";
 function pgSideBind(){const q=$("pg_sd_sel");if(q)q.onchange=()=>{PG_SIDE_K=q.value;const s=$("pgSide");if(s&&window.__pgSide){s.innerHTML=window.__pgSide(PG_SIDE_K);pgSideBind();fitSide()}document.querySelectorAll(".pg-t tbody tr[data-pgav-k]").forEach(tr=>tr.classList.toggle("pg-row-active",tr.dataset.pgavK===PG_SIDE_K))};document.querySelectorAll(".pg-t tbody tr[data-pgav-k]").forEach(tr=>{tr.onclick=()=>{const k=tr.dataset.pgavK;if(!k)return;PG_SIDE_K=k;const s=$("pgSide");if(s&&window.__pgSide){s.innerHTML=window.__pgSide(PG_SIDE_K);pgSideBind();fitSide()}document.querySelectorAll(".pg-t tbody tr[data-pgav-k]").forEach(r=>r.classList.toggle("pg-row-active",r.dataset.pgavK===k))}})}
-function bindPG(){bindTV();pgSideBind();requestAnimationFrame(fitPG);setTimeout(fitPG,600);setTimeout(fitPG,1500);setTimeout(fitSide,1600);
+function bindPG(){bindTV();pgSideBind();pgHbarBind();requestAnimationFrame(fitPG);setTimeout(fitPG,600);setTimeout(fitPG,1500);setTimeout(fitSide,1600);
   // refaz o encaixe sempre que qualquer área do PGAV mudar de tamanho (tela cheia, fontes, base nova, seletor VER)
   if(window.ResizeObserver){if(window.__pgRO)window.__pgRO.disconnect();window.__pgRO=new ResizeObserver(()=>{clearTimeout(window.__pgrt);window.__pgrt=setTimeout(fitPG,80)});
     [".pg-tw","#pgSide .pg-sd-tw",".pg-hd",".pg-body"].forEach(s=>{const e=document.querySelector(s);if(e)window.__pgRO.observe(e)})}if(document.fonts)document.fonts.ready.then(fitPG)}
