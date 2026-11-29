@@ -27,6 +27,30 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_11_29_v2_116_80',
+    version: 'v2.116.80',
+    date: '29/11/2026',
+    title: 'Farol ATR: Layout Responsivo Completo para Mobile',
+    summary: 'Reestruturação visual do Farol ATR em telas pequenas (celulares), corrigindo sobreposições, cortes laterais e proporções do cabeçalho, PGAV, Embarcador e demais abas.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Cabeçalho e Abas Compactos no Celular',
+        description: 'No mobile, o cabeçalho deixa de ocupar um terço da tela, oculta a caixa de arrastar arquivo (desnecessária em touch), organiza o status da base e os botões em grade compacta e libera rolagem suave nas abas.'
+      },
+      {
+        category: 'fix',
+        title: 'Correção do Cabeçalho e Tabela do PGAV',
+        description: 'O título e a marca da Agromercantil não se sobrepõem mais no PGAV; a primeira coluna da tabela (TOTAL e embarcadores) fica fixa à esquerda durante a rolagem horizontal e sem encolhimento exagerado por zoom.'
+      },
+      {
+        category: 'fix',
+        title: 'Ajuste de Chips, Meses e Cards de Caminhões no Embarcador',
+        description: 'Os chips de meta/ritmo agora quebram em linhas legíveis sem vazar nas laterais, o seletor de meses se organiza em grade simétrica e os cards de Ontem/Hoje/Semanas exibem todos os valores sem cortes.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_11_29_v2_116_79',
     version: 'v2.116.79',
     date: '29/11/2026',

@@ -84,7 +84,7 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
           type="button"
           onClick={onLogout}
           title="Sair do Farol ATR"
-          className="fixed bottom-3 right-3 z-50 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#163f18]/85 hover:bg-[#163f18] text-white border border-[#f7941d]/60 shadow-lg opacity-65 hover:opacity-100 transition-all cursor-pointer backdrop-blur-sm"
+          className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 z-50 inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 rounded-full text-[11px] sm:text-xs font-bold bg-[#163f18]/90 hover:bg-[#163f18] text-white border border-[#f7941d]/60 shadow-lg opacity-80 hover:opacity-100 transition-all cursor-pointer backdrop-blur-sm"
         >
           <LogOut className="w-3.5 h-3.5 text-[#f7941d]" />
           <span>Sair</span>
