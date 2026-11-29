@@ -30,6 +30,30 @@ export const SYSTEM_RELEASES: SystemRelease[] = [
     id: 'rel_2026_11_29_v2_116_79',
     version: 'v2.116.79',
     date: '29/11/2026',
+    title: 'Farol ATR: Base ATUA Salva na Nuvem sem Timeout',
+    summary: 'A base ATUA agora é comprimida e gravada em pedaços pequenos no Supabase, eliminando o erro "statement timeout" ao sincronizar com o celular.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Gravação em Pedaços Comprimidos',
+        description: 'Os dados do ATUA.XLS são comprimidos (gzip) e divididos em partes pequenas antes de irem ao Supabase, ficando muito abaixo do limite de tempo do banco. A troca para a nova base só acontece quando todas as partes foram salvas.'
+      },
+      {
+        category: 'improvement',
+        title: 'Limpeza Automática de Versões Antigas',
+        description: 'As partes da base anterior são removidas automaticamente após cada nova sincronização, mantendo o banco enxuto.'
+      },
+      {
+        category: 'fix',
+        title: 'Mensagens de Erro Mais Precisas',
+        description: 'O aviso de erro ao salvar na nuvem passou a mostrar a causa real (timeout, tabela ausente ou script pendente) em vez de sempre pedir a migração.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_11_29_v2_116_79',
+    version: 'v2.116.79',
+    date: '29/11/2026',
     title: 'Envio Automático da Base Local do Computador para a Nuvem',
     summary: 'Se a nuvem estiver vazia e o computador já tiver uma base ATUA carregada localmente, o Farol ATR envia essa base automaticamente para o Supabase ao abrir.',
     items: [

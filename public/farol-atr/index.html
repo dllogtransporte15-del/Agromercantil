@@ -660,7 +660,7 @@ body.tv .f1-ed ol li{padding:.2vh .5vw}
 .f1-days b{color:#111!important}
 .f1-ed-h span b.ed-days{color:#111;background:#f89920;padding:1px 8px;border-radius:3px}
 
-.f1-full b{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;font-size:14.5px!important;line-height:1.15!important;letter-spacing:.02em!important;font-weight:800!important}
+.f1-full b{display:-webkit-box!important;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;font-size:14.5px!important;line-height:1.15!important;letter-spacing:.02em!important;font-weight:800!important}
 body.tv .f1-full b{font-size:1.75vh!important}
 .f1-ed-n{white-space:normal;line-height:1.15;display:flex;align-items:center}
 body.tv .f1-ed-n{font-size:1.35vh}
@@ -677,7 +677,7 @@ body.tv .f1-full b{font-size:1.5vh!important}
 body.tv .f1-v small.f1-pc{font-size:2.2vh;min-width:4vw}
 body.tv .f1-v b{font-size:2vh}
 
-.f1-full b{-webkit-line-clamp:3!important}
+.f1-full b{-webkit-line-clamp:3!important;line-clamp:3!important}
 body.tv .f1-full b{font-size:1.4vh!important;line-height:1.1!important}
 body.tv .f1-col .f1-row{grid-template-columns:4vh 1.8vw 5px minmax(0,1.25fr) 3vh minmax(0,1.3fr) minmax(0,.62fr)!important}
 .ed-c b{white-space:nowrap}
@@ -760,7 +760,7 @@ body.tv .f1-gap2{font-size:1.2vh}
 .f1-dat.f1-dat{display:block}
 .f1-l3 .f1-pc{margin-left:0}
 body.tv .f1-col .f1-r2 .f1-pos{width:3.4vh;height:3vh;font-size:2.3vh;line-height:3vh;padding:0}
-.f1-cty{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.f1-cty{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 body.tv .f1-cty{font-size:.9vh}
 body.tv .f1-col .f1-r2 .f1-pos{height:2.7vh;line-height:2.7vh;font-size:2.1vh}
 body.tv .f1-pw{gap:1px}
@@ -961,7 +961,7 @@ body.tv .pn-uf .uf-list{display:none}
 .eq .eq-t thead tr.eq-tot td small,.eq .eq-t thead tr.eq-avg td small{font-weight:500}
 .eq .eq-t th{border-bottom:1px solid #454d57}
 .eq-top .eq-ti{display:flex;flex-direction:column;gap:1px;border-bottom:0;padding-bottom:4px;position:relative}
-.eq-top .eq-tn{font-size:12px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.eq-top .eq-tn{font-size:12px;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
 .eq-top .eq-tv{display:flex;gap:10px;align-items:baseline;font-size:11.5px;font-variant-numeric:tabular-nums}
 .eq-top .eq-tv b{color:var(--q-gold)}.eq-top .eq-tv em{font-style:normal;color:#cbd5e1}.eq-top .eq-tv i{font-style:normal;margin-left:auto;color:#7fc8e3;font-weight:700}
 .eq-top .eq-ti u{display:block;height:3px;border-radius:99px;background:linear-gradient(90deg,var(--q-gold),#7a5a1a);text-decoration:none;max-width:100%}
@@ -988,7 +988,7 @@ body.tv .eq-t td small{font-size:.9vh}
 body.tv .eq-av{width:2vh;height:2vh}
 body.tv .eq .eq-t td.nw,body.tv .eq .eq-t thead tr.eq-tot td,body.tv .eq .eq-t thead tr.eq-avg td{white-space:normal}
 body.tv .eq .eq-t th{white-space:normal;line-height:1.1}
-body.tv .eq-ell{white-space:normal;max-width:12vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.tv .eq-ell{white-space:normal;max-width:12vw;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical}
 .eq .eq-t thead td.eq-lab{white-space:nowrap!important}.eq .eq-t thead td.eq-lab small{display:inline;margin-left:10px}
 body.tv .eq .eq-t thead tr.eq-tot td,body.tv .eq .eq-t thead tr.eq-avg td{white-space:nowrap!important}
 .pn-charts.pn-day{grid-template-columns:minmax(0,1fr)}.pn-charts.pn-day .pn-ch{display:none}.pn-charts.pn-day .pn-uf .uf-wrap{display:flex;gap:14px;align-items:stretch;height:100%}.pn-charts.pn-day .pn-uf .uf-card{flex:0 0 auto;width:min(46%,60vh);aspect-ratio:1/1;max-height:none}.pn-charts.pn-day .pn-uf .uf-list{display:flex!important;flex:1;justify-content:center}
@@ -5493,7 +5493,7 @@ dz.addEventListener("dragleave",()=>$("drop").classList.remove("on"));
 dz.addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("on");importFile(e.dataTransfer.files[0])});
 
 /* ================= INÍCIO ================= */
-window.addEventListener("message",async ev=>{if(ev.origin!==window.location.origin||!ev.data)return;if(ev.data.type==="FAROL_ATR_SYNC_STATUS"){const d=ev.data;if(d.phase==="save"){if(d.ok)flash("ok","BASE SALVA NA NUVEM E SINCRONIZADA PARA TODOS OS DISPOSITIVOS.");else flash("err","ERRO AO SALVAR NA NUVEM (EXECUTE A MIGRAÇÃO farol_atr_bases NO SUPABASE): "+esc(d.error||"erro"))}else if(d.phase==="load"){if(d.empty&&DATA.length){try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"FAROL_ATR_BASE_UPLOADED",payload:{rows:DATA,stamp:STAMP,src:SRC}},window.location.origin)}}catch(e){}}else if(!DATA.length){if(d.error)flash("err","NÃO FOI POSSÍVEL BUSCAR A BASE NA NUVEM: "+esc(d.error));else flash("info","NENHUMA BASE ANEXADA NA NUVEM AINDA. ANEXE O ATUA.XLS NO COMPUTADOR PARA SINCRONIZAR.")}}return}if(ev.data.type!=="FAROL_ATR_LOAD_REMOTE_BASE")return;const p=ev.data.payload;if(!p||!Array.isArray(p.rows)||!p.rows.length)return;const curS=(STAMP&&STAMP.d?STAMP.d*1440+(STAMP.t||0):0),remS=(p.stamp&&p.stamp.d?p.stamp.d*1440+(p.stamp.t||0):0);if(DATA.length&&curS>remS)return;if(DATA.length&&curS===remS&&SRC===p.src)return;DATA=p.rows;DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});STAMP=p.stamp;SRC=p.src||"ATUA.XLSX";await IDB.put({rows:DATA,stamp:STAMP,src:SRC});resetPeriodos();setStamp();render();flash("ok","ÚLTIMA BASE ATUA SINCRONIZADA: "+nf(DATA.length)+" CT-E ("+esc(SRC)+").")});
+window.addEventListener("message",async ev=>{if(ev.origin!==window.location.origin||!ev.data)return;if(ev.data.type==="FAROL_ATR_SYNC_STATUS"){const d=ev.data;if(d.phase==="save"){if(d.ok)flash("ok","BASE SALVA NA NUVEM E SINCRONIZADA PARA TODOS OS DISPOSITIVOS.");else flash("err","ERRO AO SALVAR NA NUVEM: "+esc(d.error||"erro"))}else if(d.phase==="load"){if(d.empty&&DATA.length){try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"FAROL_ATR_BASE_UPLOADED",payload:{rows:DATA,stamp:STAMP,src:SRC}},window.location.origin)}}catch(e){}}else if(!DATA.length){if(d.error)flash("err","NÃO FOI POSSÍVEL BUSCAR A BASE NA NUVEM: "+esc(d.error));else flash("info","NENHUMA BASE ANEXADA NA NUVEM AINDA. ANEXE O ATUA.XLS NO COMPUTADOR PARA SINCRONIZAR.")}}return}if(ev.data.type!=="FAROL_ATR_LOAD_REMOTE_BASE")return;const p=ev.data.payload;if(!p||!Array.isArray(p.rows)||!p.rows.length)return;const curS=(STAMP&&STAMP.d?STAMP.d*1440+(STAMP.t||0):0),remS=(p.stamp&&p.stamp.d?p.stamp.d*1440+(p.stamp.t||0):0);if(DATA.length&&curS>remS)return;if(DATA.length&&curS===remS&&SRC===p.src)return;DATA=p.rows;DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});STAMP=p.stamp;SRC=p.src||"ATUA.XLSX";await IDB.put({rows:DATA,stamp:STAMP,src:SRC});resetPeriodos();setStamp();render();flash("ok","ÚLTIMA BASE ATUA SINCRONIZADA: "+nf(DATA.length)+" CT-E ("+esc(SRC)+").")});
 (async function boot(){
   render();
   const saved=await IDB.get();
