@@ -27,6 +27,20 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_11_29_v2_116_79',
+    version: 'v2.116.79',
+    date: '29/11/2026',
+    title: 'Envio Automático da Base Local do Computador para a Nuvem',
+    summary: 'Se a nuvem estiver vazia e o computador já tiver uma base ATUA carregada localmente, o Farol ATR envia essa base automaticamente para o Supabase ao abrir.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Sincronização Automática Inicial',
+        description: 'Ao abrir o Farol ATR no computador com base local em cache e tabela farol_atr_bases vazia, a base é enviada automaticamente para a nuvem sem precisar anexar o arquivo novamente.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_11_29_v2_116_78',
     version: 'v2.116.78',
     date: '29/11/2026',
