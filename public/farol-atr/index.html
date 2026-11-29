@@ -3112,6 +3112,7 @@ function fitChips(){fitCamp();const c=document.querySelector(".cc-ctl>.cc-mchips
 function fitEmb(){const s=document.querySelector("section.emb");if(!s)return;s.style.zoom="";s.style.height="";if(!document.body.classList.contains("tv"))return;
   const H=innerHeight-Math.max(0,s.getBoundingClientRect().top),h=Math.max(s.scrollHeight,s.offsetHeight);if(h>H+2){const z=Math.max(.7,Math.floor(H/h*1000)/1000);s.style.zoom=z;s.style.height=(100/z)+"vh"}}
 function fitF1(){
+  const f1El=$("f1");if(f1El){f1El.style.zoom=(!TV&&innerWidth>=1100)?String(Math.min(0.78,Math.max(0.66,Math.floor((innerWidth/2500)*1000)/1000))):""}
   fitEmb();fitChips();fitTitle();fitTot();setTimeout(fitTrack,0);
   const body=document.querySelector(".f1-body");if(!body)return;
   const parts=[...body.querySelectorAll(":scope>.f1-col,:scope>.f1-edw")];

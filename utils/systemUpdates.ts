@@ -27,6 +27,20 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_11_29_v2_116_74',
+    version: 'v2.116.74',
+    date: '29/11/2026',
+    title: 'Proporção Padrão 100% na Aba Embarcador',
+    summary: 'Ajuste automático de escala da aba Embarcador no Farol ATR para manter a visão completa em 3 colunas e cabeçalho GP em uma linha já no zoom 100% do navegador.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Enquadramento Panorâmico no Zoom 100%',
+        description: 'Configurada a proporção automática da seção Embarcador em telas desktop para exibir Faturamento, Caminhões, Veículo, Top 9 Clientes, Mapa e UFs lado a lado sem necessidade de diminuir o zoom do navegador.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_11_29_v2_116_73',
     version: 'v2.116.73',
     date: '29/11/2026',
