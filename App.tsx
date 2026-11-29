@@ -41,6 +41,7 @@ const FreightQuotePage = React.lazy(() => import('./pages/FreightQuotePage'));
 const AtuaReconciliationPage = React.lazy(() => import('./pages/AtuaReconciliationPage'));
 const AIAssistantPage = React.lazy(() => import('./pages/AIAssistantPage'));
 const FarolAtrPage = React.lazy(() => import('./pages/FarolAtrPage'));
+const FarolAtrLoginPage = React.lazy(() => import('./pages/FarolAtrLoginPage'));
 const ToolsHistoryPage = React.lazy(() => import('./pages/ToolsHistoryPage'));
 const FreightOffersHistoryPage = React.lazy(() => import('./pages/FreightOffersHistoryPage'));
 const BranchesPage = React.lazy(() => import('./pages/BranchesPage'));
@@ -5076,7 +5077,7 @@ const App: React.FC = () => {
           <Route path="/freight-quote" element={guard('freight-quote', <FreightQuotePage currentUser={currentUser} cargos={cargos} products={products} />)} />
           <Route path="/atua-reconciliation" element={guard('atua-reconciliation', <AtuaReconciliationPage currentUser={currentUser} shipments={visibleShipments} cargos={cargos} clients={clients} drivers={drivers} vehicles={vehicles} users={visibleUsers} branches={branches} stays={stays} companyLogo={companyLogo} />)} />
           <Route path="/ai-assistant" element={guard('ai-assistant', <AIAssistantPage currentUser={currentUser} profilePermissions={profilePermissions} shipments={visibleShipments} cargos={cargos} clients={clients} drivers={drivers} />)} />
-          <Route path="/farol-atr" element={guard('farol-atr', <FarolAtrPage />)} />
+          <Route path="/farol-atr" element={guard('farol-atr', <FarolAtrPage currentUser={currentUser} />)} />
           <Route path="/tools-history" element={guard('tools-history', <ToolsHistoryPage currentUser={currentUser} shipments={shipments} cargos={cargos} clients={clients} />)} />
           <Route path="/branches" element={guard('branches', <BranchesPage branches={branches} onSaveBranch={handleSaveBranch} onDeleteBranch={handleDeleteBranch} currentUser={currentUser} profilePermissions={profilePermissions} />)} />
           <Route path="/risk-management" element={guard('risk-management', <RiskManagementPage shipments={visibleShipments} cargos={cargos} clients={clients} products={products} drivers={drivers} vehicles={vehicles} owners={owners} users={visibleUsers} currentUser={currentUser} companyLogo={companyLogo} riskQueryOptions={riskQueryOptions} onSaveRiskQueryOption={handleSaveRiskQueryOption} onDeleteRiskQueryOption={handleDeleteRiskQueryOption} onRestoreRiskQueryDefaults={handleRestoreRiskQueryDefaults} profilePermissions={profilePermissions} onUpdatePrice={handleUpdateShipmentPrice} onUpdateShipmentData={handleUpdateShipmentData} onAddAttachments={handleAddShipmentAttachments} onDeleteAttachment={handleDeleteShipmentAttachment} onModalStateChange={setIsAnyModalOpen} onSwapCargo={handleSwapCargo} />)} />
@@ -5106,10 +5107,51 @@ const App: React.FC = () => {
     })();
 
   if (isFarolAtrHost) {
+    if (isAuthChecking || isLoading) {
+      return (
+        <div className="w-screen h-screen flex flex-col items-center justify-center gap-4 bg-[#0c1710] text-[#edf4ee]">
+          <img src="/farol-atr/fotos/logo.png" alt="Agromercantil" className="h-16 w-auto rounded-xl shadow-lg" />
+          <div className="w-8 h-8 border-4 border-[#27422d] border-t-[#f7941d] rounded-full animate-spin" />
+          <p className="text-sm font-semibold text-[#c5dec2]">Carregando Farol ATR...</p>
+        </div>
+      );
+    }
+
+    if (!currentUser) {
+      return (
+        <React.Suspense fallback={<PageLoadingFallback />}>
+          <FarolAtrLoginPage
+            onLogin={handleLogin}
+            users={visibleUsers}
+            profilePermissions={profilePermissions}
+          />
+        </React.Suspense>
+      );
+    }
+
+    if (!can('read', currentUser, 'farol-atr', profilePermissions)) {
+      return (
+        <div className="w-screen h-screen flex flex-col items-center justify-center gap-4 bg-[#0c1710] text-[#edf4ee] p-6 text-center">
+          <img src="/farol-atr/fotos/logo.png" alt="Agromercantil" className="h-16 w-auto rounded-xl shadow-lg" />
+          <h2 className="text-lg font-bold text-[#f7941d]">Acesso não autorizado</h2>
+          <p className="text-sm text-[#9cb3a0] max-w-md">
+            O usuário <strong>{currentUser.name}</strong> não possui permissão para acessar o Farol ATR.
+          </p>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="px-5 py-2.5 rounded-xl bg-[#2e6b27] hover:bg-[#387d2f] text-white font-bold text-sm border-b-2 border-[#f7941d] cursor-pointer"
+          >
+            Sair / Trocar Usuário
+          </button>
+        </div>
+      );
+    }
+
     return (
       <React.Suspense fallback={<PageLoadingFallback />}>
         <div className="w-screen h-screen overflow-hidden flex flex-col bg-[#0c120f]">
-          <FarolAtrPage />
+          <FarolAtrPage currentUser={currentUser} onLogout={handleLogout} showLogoutButton />
         </div>
       </React.Suspense>
     );

@@ -1,14 +1,66 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { LogOut } from 'lucide-react';
+import { fetchLatestFarolAtrBase, saveLatestFarolAtrBase } from '../services/farolAtrService';
+import type { User } from '../types';
 
-const FarolAtrPage: React.FC = () => {
+interface FarolAtrPageProps {
+  currentUser?: User | null;
+  onLogout?: () => void;
+  showLogoutButton?: boolean;
+}
+
+const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
+  currentUser,
+  onLogout,
+  showLogoutButton = false,
+}) => {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const pushLatestBaseToIframe = useCallback(async () => {
+    const remoteBase = await fetchLatestFarolAtrBase();
+    if (!remoteBase || !iframeRef.current?.contentWindow) return;
+    iframeRef.current.contentWindow.postMessage(
+      { type: 'FAROL_ATR_LOAD_REMOTE_BASE', payload: remoteBase },
+      window.location.origin
+    );
+  }, []);
+
+  useEffect(() => {
+    const handleMessage = async (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || !event.data) return;
+
+      if (event.data.type === 'FAROL_ATR_REQUEST_REMOTE_BASE') {
+        await pushLatestBaseToIframe();
+      } else if (event.data.type === 'FAROL_ATR_BASE_UPLOADED' && event.data.payload?.rows?.length) {
+        await saveLatestFarolAtrBase(event.data.payload, currentUser);
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [currentUser, pushLatestBaseToIframe]);
+
   return (
-    <div className="flex flex-col flex-1 w-full h-full bg-[#0c120f]">
+    <div className="relative flex flex-col flex-1 w-full h-full bg-[#0c120f]">
       <iframe
+        ref={iframeRef}
         src="/farol-atr/index.html"
         title="Farol ATR"
+        onLoad={pushLatestBaseToIframe}
         className="w-full h-full flex-1 border-0 bg-[#0c120f]"
         allow="fullscreen; clipboard-read; clipboard-write"
       />
+      {showLogoutButton && onLogout && (
+        <button
+          type="button"
+          onClick={onLogout}
+          title="Sair do Farol ATR"
+          className="fixed bottom-3 right-3 z-50 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#163f18]/85 hover:bg-[#163f18] text-white border border-[#f7941d]/60 shadow-lg opacity-65 hover:opacity-100 transition-all cursor-pointer backdrop-blur-sm"
+        >
+          <LogOut className="w-3.5 h-3.5 text-[#f7941d]" />
+          <span>Sair</span>
+        </button>
+      )}
     </div>
   );
 };

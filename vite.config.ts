@@ -20,33 +20,27 @@ export default defineConfig({
       },
       manifest: {
         id: '/',
-        name: 'DLLOG Transportes',
-        short_name: 'DLLOG',
-        description: 'Sistema de Gestão Logística DLLOG Transportes',
+        name: 'Agromercantil · Farol ATR',
+        short_name: 'Agromercantil',
+        description: 'Agromercantil - Soluções Inteligentes para o Agro',
         start_url: '/',
         scope: '/',
-        theme_color: '#A67142',
-        background_color: '#12100F',
+        theme_color: '#163f18',
+        background_color: '#0c1710',
         display: 'standalone',
         orientation: 'any',
         icons: [
           {
-            src: '/pwa-192x192.png',
+            src: '/farol-atr/fotos/logo.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any'
           },
           {
-            src: '/pwa-512x512.png',
+            src: '/farol-atr/fotos/logo.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any'
-          },
-          {
-            src: '/pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'maskable'
           }
         ]
       },

@@ -27,6 +27,39 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_11_29_v2_116_76',
+    version: 'v2.116.76',
+    date: '29/11/2026',
+    title: 'Prévia de Compartilhamento (Open Graph) Agromercantil',
+    summary: 'Substituição dos metadados Open Graph, Twitter, título, favicon e manifesto PWA para exibir a marca e a logo da Agromercantil ao compartilhar o link https://agromercantil.vercel.app/.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Metadados de Link (WhatsApp e Redes Sociais)',
+        description: 'Configurados og:title, og:site_name, og:description e og:image apontando para a logo oficial Agromercantil (/farol-atr/fotos/logo.png), removendo o título e a logo DLLOG Transportes da prévia.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_11_29_v2_116_75',
+    version: 'v2.116.75',
+    date: '29/11/2026',
+    title: 'Login Exclusivo Farol ATR & Sincronização da Última Base ATUA',
+    summary: 'Exigência de autenticação com página de login própria (logo Agromercantil) no domínio Farol ATR e persistência compartilhada da última base ATUA anexada via Supabase.',
+    items: [
+      {
+        category: 'security',
+        title: 'Página de Login Dedicada Farol ATR',
+        description: 'Criada a tela de login com a logo oficial Agromercantil e paleta da marca para autenticação prévia de usuários com permissão ao Farol ATR.'
+      },
+      {
+        category: 'feature',
+        title: 'Sincronização Global da Última Base ATUA',
+        description: 'Ao anexar um arquivo ATUA no Farol ATR, os dados processados são salvos no Supabase (farol_atr_bases) e carregados automaticamente no frontend para todos os acessos.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_11_29_v2_116_74',
     version: 'v2.116.74',
     date: '29/11/2026',

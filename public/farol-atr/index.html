@@ -5468,7 +5468,7 @@ async function importFile(file){
     const valid=rows.filter(r=>r.de||r.db);
     if(!valid.length)throw new Error("NENHUMA LINHA COM DATA DE EMISSÃO OU EMBARQUE VÁLIDA FOI ENCONTRADA.");
     DATA=rows;const n=new Date();STAMP={d:dnum(n.getFullYear(),n.getMonth()+1,n.getDate()),t:n.getHours()*60+n.getMinutes()};SRC=file.name;
-    await IDB.put({rows:DATA,stamp:STAMP,src:SRC});
+    await IDB.put({rows:DATA,stamp:STAMP,src:SRC});try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"FAROL_ATR_BASE_UPLOADED",payload:{rows:DATA,stamp:STAMP,src:SRC}},window.location.origin)}}catch(e){}
     resetPeriodos();setStamp();render();
     try{BC&&BC.postMessage({t:"base",at:Date.now()})}catch(e){}
     flash("ok",`BASE ATUALIZADA: ${nf(rows.length)} CT-E DE ${esc(file.name)}. ${log.join(" · ")}.`);
@@ -5502,7 +5502,8 @@ dz.addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("on
     try{const res=await fetch("atua_seed.json");const seed=await res.json();DATA=fromSeed(seed);const p=pDate(seed.stamp);STAMP=p;SRC="FAROL_ATR.XLSX (ÚLTIMO REFRESH)"}
     catch(e){flash("err","NÃO CONSEGUI CARREGAR A BASE INICIAL. USE ATUALIZAR BASE PARA CARREGAR O ATUA.XLS.")}
   }
-  setStamp();render();
+  setStamp();render();try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"FAROL_ATR_REQUEST_REMOTE_BASE"},window.location.origin)}}catch(e){}
+window.addEventListener("message",async ev=>{if(ev.origin!==window.location.origin||!ev.data||ev.data.type!=="FAROL_ATR_LOAD_REMOTE_BASE")return;const p=ev.data.payload;if(!p||!Array.isArray(p.rows)||!p.rows.length)return;const curS=(STAMP&&STAMP.d?STAMP.d*1440+(STAMP.t||0):0),remS=(p.stamp&&p.stamp.d?p.stamp.d*1440+(p.stamp.t||0):0);if(DATA.length&&curS>remS)return;if(DATA.length&&curS===remS&&SRC===p.src)return;DATA=p.rows;DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});STAMP=p.stamp;SRC=p.src||"ATUA.XLSX";await IDB.put({rows:DATA,stamp:STAMP,src:SRC});resetPeriodos();setStamp();render();flash("ok","ÚLTIMA BASE ATUA SINCRONIZADA: "+nf(DATA.length)+" CT-E ("+esc(SRC)+").")});
 })();
 </script>
 
