@@ -27,6 +27,30 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_11_29_v2_116_81',
+    version: 'v2.116.81',
+    date: '29/11/2026',
+    title: 'Farol ATR: Grid F1 e Cards Verticais Organizados no Mobile',
+    summary: 'Reorganização completa do cabeçalho do Campeonato ATR, cards de MCF/Projeção, barra de totais e linhas de ranking (Faturamento e Caminhões) no modo vertical do celular.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Cabeçalho do Campeonato ATR sem Sobreposição',
+        description: 'No celular em pé, logo, título, cards de Projeção (Faturamento/Caminhões) e cards de % MCF (Total, PJ e PF) agora empilham em grade simétrica sem cortar nem sobrepor textos.'
+      },
+      {
+        category: 'fix',
+        title: 'Cards de Ranking de Embarcadores no Formato Mobile',
+        description: 'Removida a largura mínima de 760px nas linhas de Faturamento e Caminhões; posição, faixa, foto, nome e métricas agora se distribuem em card vertical limpo de 2 colunas.'
+      },
+      {
+        category: 'improvement',
+        title: 'Barra de Totais e Tabela "Está em Dia?" Legíveis',
+        description: 'A barra de totais quebra linhas naturalmente sem cortes à direita e a tabela "Está em Dia?" ganha rolagem horizontal suave.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_11_29_v2_116_80',
     version: 'v2.116.80',
     date: '29/11/2026',
