@@ -217,13 +217,14 @@ const UsersPage: React.FC<UsersPageProps> = ({
     const message = [
       `Olá, *${targetUser.name}*! 👋`,
       '',
-      'Segue seus dados de acesso ao sistema *DLLOG Transportes*:',
+      'Seguem seus dados de acesso ao sistema *Transcunha*:',
       '',
-      '🔗 *Link:* https://dllog.space',
+      '🔗 *Link de Acesso:* https://agromercantil.vercel.app/',
       `👤 *Usuário:* ${targetUser.email}`,
       `🔑 *Senha:* ${passwordText}`,
       '',
-      'Qualquer dúvida, estou à disposição!'
+      '_Recomendamos alterar sua senha no primeiro acesso._',
+      'Qualquer dúvida, estamos à disposição! 🚛💨'
     ].join('\n');
 
     try {

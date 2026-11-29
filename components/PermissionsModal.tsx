@@ -39,6 +39,7 @@ const PAGE_NAMES: Record<Page, string> = {
   'freight-quote': 'Cotação de Frete',
   'atua-reconciliation': 'Auditoria Atua TMS',
   'ai-assistant': 'Assistente de IA',
+  'farol-atr': 'Farol ATR',
   'tools-history': 'Histórico de Ferramentas',
   'freight-offers-history': 'Histórico de Ofertas',
   'branches': 'Filiais',
@@ -60,13 +61,13 @@ const CATEGORIES = [
   { name: 'Relatórios', pages: ['reports'] as Page[] },
   { name: 'Cadastros', pages: ['clients', 'owners', 'embarcadores', 'drivers', 'vehicles', 'locations', 'products', 'users-register', 'branches', 'risk-query-types'] as Page[] },
   { name: 'Configurações', pages: ['appearance'] as Page[] },
-  { name: 'Ferramentas', pages: ['layover-calculator', 'freight-quote', 'atua-reconciliation', 'ai-assistant', 'freight-offers-history', 'tools-history', 'system-monitor', 'messenger'] as Page[] }
+  { name: 'Ferramentas', pages: ['layover-calculator', 'freight-quote', 'atua-reconciliation', 'ai-assistant', 'farol-atr', 'freight-offers-history', 'tools-history', 'system-monitor', 'messenger'] as Page[] }
 ];
 
 const READ_ONLY_PAGES = [
   'dashboard', 'reports', 'appearance', 
   'operational-map', 'shipment-history', 'load-history', 
-  'tools-history', 'freight-offers-history', 'system-monitor'
+  'tools-history', 'freight-offers-history', 'system-monitor', 'farol-atr'
 ] as Page[];
 
 const PERMISSION_NAMES: Record<keyof CrudPermissions, string> = {

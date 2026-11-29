@@ -119,13 +119,15 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
     const { name, value, type } = e.target;
     let formattedValue = autoFormatInput(name, value);
 
-    // Se estiver digitando no campo de login e for dígitos de CPF (ou motorista), formata como CPF
+    // Se estiver digitando no campo de login e contiver apenas dígitos/pontuação de CPF, formata como CPF;
+    // caso contrário permite identificadores como "nome.sobrenome" ou e-mails (sem espaços)
     if (name === 'email') {
-      const cleanDigits = value.replace(/\D/g, '');
-      if ((isMotorista || cleanDigits.length >= 3) && cleanDigits.length <= 11 && !value.includes('@') && !value.includes('.')) {
-        if (/^\d+$/.test(value.replace(/\D/g, ''))) {
-          formattedValue = formatCPF(value);
-        }
+      const trimmed = value.trim();
+      const cleanDigits = trimmed.replace(/\D/g, '');
+      if (/^[\d.-]+$/.test(trimmed) && (isMotorista || cleanDigits.length >= 3) && cleanDigits.length <= 11) {
+        formattedValue = formatCPF(trimmed);
+      } else {
+        formattedValue = value.replace(/\s+/g, '');
       }
     }
 
@@ -164,9 +166,16 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
       return;
     }
 
+    const cleanLogin = (user.email || '').trim();
+    if (!cleanLogin) {
+      showToast('Informe o usuário, nome.sobrenome, CPF ou e-mail de acesso.', 'warning');
+      return;
+    }
+
     const cleanBranchId = user.branchId && user.branchId.trim() !== '' ? user.branchId.trim() : undefined;
     const userToSave: any = { 
       ...user,
+      email: cleanLogin,
       branchId: cleanBranchId,
       filialId: cleanBranchId,
     };
@@ -254,14 +263,14 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
                 value={user.email} 
                 onChange={handleChange} 
                 type="text" 
-                placeholder={isMotorista ? "000.000.000-00 (CPF do Motorista)" : "Usuário, CPF ou E-mail de Acesso"} 
+                placeholder={isMotorista ? "000.000.000-00 (CPF do Motorista)" : "nome.sobrenome, CPF ou E-mail de Acesso"} 
                 className="p-2 w-full border rounded dark:bg-gray-700 dark:border-gray-600 text-sm font-mono" 
                 required 
               />
               <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1">
                 {isMotorista 
                   ? 'Login do motorista no aplicativo (utilize o CPF ou identificador sem necessidade de "@").' 
-                  : 'Identificador para login (pode ser nome de usuário, CPF ou e-mail, sem obrigatoriedade de "@").'}
+                  : 'Identificador para login (ex: nome.sobrenome, CPF ou e-mail, sem obrigatoriedade de "@").'}
               </p>
             </div>
 

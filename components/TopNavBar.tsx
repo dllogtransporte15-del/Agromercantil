@@ -124,6 +124,7 @@ const navItems: NavItem[] = [
       { id: 'freight-quote', label: 'Precificação & Cotações', icon: MapIcon },
       { id: 'atua-reconciliation', label: 'Auditoria Atua TMS', icon: Scale },
       { id: 'ai-assistant', label: 'Assessor IA & Conhecimento', icon: Sparkles },
+      { id: 'farol-atr', label: 'Farol ATR', icon: TrendingUp },
       { id: 'messenger', label: 'Mensageiro WhatsApp', icon: Send },
       { id: 'tools-history', label: 'Histórico de Cotações', icon: HistoryIcon },
       { id: 'freight-offers-history', label: 'Histórico de Ofertas', icon: HistoryIcon },
@@ -383,7 +384,7 @@ const TopNavBar: React.FC<TopNavBarProps> = ({
              </div>
 
               {/* Botão de Novidades / Atualizações do Sistema */}
-              {user.profile !== UserProfile.Cliente && (
+              {user.profile !== UserProfile.Cliente && user.profile !== UserProfile.FarolAtr && (
                 <button
                   type="button"
                   onClick={onOpenUpdates}
@@ -545,7 +546,7 @@ const TopNavBar: React.FC<TopNavBarProps> = ({
                           <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Site</span>
                       </button>
 
-                      {user.profile !== UserProfile.Cliente && (
+                      {user.profile !== UserProfile.Cliente && user.profile !== UserProfile.FarolAtr && (
                         <button 
                           onClick={() => {
                             handleDropdownToggle('user');

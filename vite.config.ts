@@ -15,7 +15,8 @@ export default defineConfig({
       includeAssets: ['icon.png', 'icon.svg', 'pwa-192x192.png', 'pwa-512x512.png'],
       workbox: {
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10 MiB limit to allow caching
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}']
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        navigateFallbackDenylist: [/^\/farol-atr\//]
       },
       manifest: {
         id: '/',

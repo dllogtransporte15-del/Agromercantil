@@ -2,7 +2,7 @@
 import type { User, Page, ProfilePermissions, CrudPermissions } from './types';
 import { UserProfile } from './types';
 
-const allPages: Page[] = ['dashboard', 'clients', 'owners', 'embarcadores', 'drivers', 'vehicles', 'loads', 'locations', 'products', 'shipments', 'financial', 'reports', 'operational-loads', 'operational-map', 'users-register', 'corporate-email', 'commissions', 'appearance', 'shipment-history', 'load-history', 'layover-calculator', 'freight-quote', 'atua-reconciliation', 'ai-assistant', 'tools-history', 'branches', 'system-monitor', 'freight-offers-history', 'risk-management', 'risk-query-types', 'whatsapp', 'messenger'];
+const allPages: Page[] = ['dashboard', 'clients', 'owners', 'embarcadores', 'drivers', 'vehicles', 'loads', 'locations', 'products', 'shipments', 'financial', 'reports', 'operational-loads', 'operational-map', 'users-register', 'corporate-email', 'commissions', 'appearance', 'shipment-history', 'load-history', 'layover-calculator', 'freight-quote', 'atua-reconciliation', 'ai-assistant', 'farol-atr', 'tools-history', 'branches', 'system-monitor', 'freight-offers-history', 'risk-management', 'risk-query-types', 'whatsapp', 'messenger'];
 
 const createPermissions = (pages: Page[], readOnly = false): { [key in Page]?: CrudPermissions } => {
   const permissions: { [key in Page]?: CrudPermissions } = {};
@@ -49,6 +49,7 @@ export const INITIAL_PERMISSIONS: ProfilePermissions = {
   [UserProfile.Motorista]: createPermissions(['operational-loads', 'shipment-history'], true),
   [UserProfile.Aluno]: createPermissions([], true),
   [UserProfile.GerenciadoraDeRisco]: createPermissionsWithoutDelete(gerenciadoraDeRiscoPages),
+  [UserProfile.FarolAtr]: createPermissions(['farol-atr'], true),
   [UserProfile.Demonstracao]: createPermissions(allPages, true),
 };
 

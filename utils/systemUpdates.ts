@@ -27,6 +27,148 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_11_29_v2_116_73',
+    version: 'v2.116.73',
+    date: '29/11/2026',
+    title: 'Suporte a Login no Formato "nome.sobrenome"',
+    summary: 'Aprimoramento do formulário de cadastro de usuários para aceitar identificadores no formato nome.sobrenome sem máscara indevida de CPF.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Criação de Login "nome.sobrenome"',
+        description: 'O campo Usuário / E-mail de Acesso agora preserva identificadores com ponto e letras (ex: nome.sobrenome), mantendo a formatação automática de CPF apenas quando houver dígitos.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_11_29_v2_116_72',
+    version: 'v2.116.72',
+    date: '29/11/2026',
+    title: 'Novo Perfil Interno: Farol ATR',
+    summary: 'Criação do perfil interno exclusivo "Farol ATR" com acesso restrito somente à ferramenta Farol ATR e sem exibição do modal/botões de Atualizações do Sistema.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Perfil Interno "Farol ATR"',
+        description: 'Adicionado UserProfile.FarolAtr em INTERNAL_PROFILES com permissão exclusiva de leitura para a página farol-atr e redirecionamento automático para /farol-atr após o login.'
+      },
+      {
+        category: 'security',
+        title: 'Ocultação de Atualizações do Sistema',
+        description: 'Usuários com perfil Farol ATR não recebem o modal de novidades/atualizações do sistema e não visualizam os botões de Atualizações na barra superior.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_11_29_v2_116_71',
+    version: 'v2.116.71',
+    date: '29/11/2026',
+    title: 'Correção de Sobreposição na Aba Embarcador (Farol ATR)',
+    summary: 'Ajuste do grid de métricas na aba Embarcador para evitar sobreposição entre colunas e exibição de iniciais estilizadas nos avatares sem foto.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Métricas da Aba Embarcador Alinhadas',
+        description: 'Ativada quebra automática (flex-wrap) para os indicadores de cada embarcador fora do Modo TV e contenção por coluna, eliminando qualquer texto sobreposto sobre os painéis de Veículo e Top 9 Clientes.'
+      },
+      {
+        category: 'improvement',
+        title: 'Iniciais Visíveis nos Avatares',
+        description: 'Substituído o fallback de avatar por iniciais centralizadas com fundo verde Agromercantil.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_11_29_v2_116_70',
+    version: 'v2.116.70',
+    date: '29/11/2026',
+    title: 'Layout Sem Cortes e Interatividade no Farol ATR',
+    summary: 'Ajuste responsivo completo do Farol ATR para eliminar colunas cortadas no PGAV, corrigir avatares sem foto e tornar linhas, cards e gráficos interativos.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Campos e Colunas 100% Visíveis',
+        description: 'Removido o limite fixo de largura, reduzido o espaçamento lateral do PGAV e ativado o ajuste automático de escala da grade para exibir todas as colunas sem cortes.'
+      },
+      {
+        category: 'improvement',
+        title: 'Interatividade e Fallback de Avatares',
+        description: 'Clicar em qualquer filial ou analista no PGAV atualiza instantaneamente o painel Meta por Dia; adicionadas micro-interações em cards/tabelas e iniciais estilizadas quando não houver foto.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_11_29_v2_116_69',
+    version: 'v2.116.69',
+    date: '29/11/2026',
+    title: 'Modelo de Mensagem "Copiar Acesso" Atualizado',
+    summary: 'Atualização do texto padrão copiado pelo botão "Copiar Acesso" na gestão de usuários para o novo modelo com o link https://agromercantil.vercel.app/.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Novo Template de Acesso Transcunha',
+        description: 'O botão Copiar Acesso agora gera a mensagem personalizada com o link https://agromercantil.vercel.app/, usuário, senha e recomendação de troca de senha no primeiro acesso.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_11_29_v2_116_68',
+    version: 'v2.116.68',
+    date: '29/11/2026',
+    title: 'Identidade Visual Agromercantil no Farol ATR',
+    summary: 'Atualização da logomarca padrão do Farol ATR para a nova marca Agromercantil e aplicação completa da paleta verde floresta, verde agro e laranja no frontend.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Logo Oficial Agromercantil no Farol ATR',
+        description: 'Substituída a imagem padrão em public/farol-atr/fotos/logo.png e ajustado o enquadramento dos containers de logo no cabeçalho e relatórios.'
+      },
+      {
+        category: 'improvement',
+        title: 'Paleta de Cores Alinhada à Marca',
+        description: 'Aplicados os tons da logo (#163f18, #689f38, #8bc34a e #f7941d) nas variáveis de tema claro/escuro, barra superior, abas ativas, botões e Modo TV.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_11_29_v2_116_67',
+    version: 'v2.116.67',
+    date: '29/11/2026',
+    title: 'Acesso Direto e Exclusivo ao Farol ATR em agromercantil.vercel.app',
+    summary: 'Configuração de roteamento por domínio para que o endereço agromercantil.vercel.app abra diretamente e exclusivamente o Farol ATR em tela cheia.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Domínio Dedicado para Farol ATR',
+        description: 'Ao acessar agromercantil.vercel.app, o sistema exibe o Farol ATR em tela inteira sem passar pela tela de login ou pelos demais módulos do DLLOG.'
+      },
+      {
+        category: 'improvement',
+        title: 'Modo Tela Cheia no Módulo Interno',
+        description: 'Removido o zoom e os espaçamentos na rota /farol-atr dentro do DLLOG para aproveitamento total da janela.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_11_29_v2_116_66',
+    version: 'v2.116.66',
+    date: '29/11/2026',
+    title: 'Nova Ferramenta: Farol ATR Integrado',
+    summary: 'Inclusão completa do painel analítico Farol ATR dentro de Módulos & Utilitários, com suporte a importação XLSX/CSV, Modo TV, DRE, comissões, metas, lotes e calculadoras.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Farol ATR em Módulos & Utilitários',
+        description: 'Nova rota /farol-atr com barra de ações (Recarregar, Tela Cheia e Nova Aba) e isolamento completo de estilos e banco local (IndexedDB) para preservar 100% das abas e relatórios.'
+      },
+      {
+        category: 'improvement',
+        title: 'Controle de Acesso e PWA',
+        description: 'Permissão dedicada para Farol ATR adicionada nos perfis de acesso e exclusão da rota estática no fallback de navegação do Service Worker.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_11_26_v2_116_65',
     version: 'v2.116.65',
     date: '26/11/2026',

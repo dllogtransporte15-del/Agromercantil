@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { can } from '../auth';
 import { useToast } from '../hooks/useToast';
-import type { Page, ProfilePermissions, User, UserProfile } from '../types';
+import { Page, ProfilePermissions, User, UserProfile } from '../types';
 
 interface ProtectedRouteProps {
   currentUser: User | null;
@@ -67,8 +67,13 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return <Navigate to={unauthenticatedRedirectTo} state={{ from: location }} replace />;
   }
 
+  const effectiveRedirectTo =
+    currentUser?.profile === UserProfile.FarolAtr && redirectTo === '/'
+      ? '/farol-atr'
+      : redirectTo;
+
   if (!isAuthorized) {
-    return <Navigate to={redirectTo} replace />;
+    return <Navigate to={effectiveRedirectTo} replace />;
   }
 
   return <>{children}</>;
