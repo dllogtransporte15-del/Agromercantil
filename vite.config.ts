@@ -16,6 +16,9 @@ export default defineConfig({
       workbox: {
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10 MiB limit to allow caching
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
+        // O Farol ATR (iframe estático) nunca deve vir do cache do Service Worker,
+        // senão o celular continua rodando uma versão antiga que não sincroniza a base.
+        globIgnores: ['farol-atr/**/*.html', 'farol-atr/**/*.json'],
         navigateFallbackDenylist: [/^\/farol-atr\//]
       },
       manifest: {

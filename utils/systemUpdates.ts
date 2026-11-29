@@ -27,6 +27,30 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_11_29_v2_116_78',
+    version: 'v2.116.78',
+    date: '29/11/2026',
+    title: 'Farol ATR: Última Base ATUA Sempre Atualizada no Celular',
+    summary: 'O celular deixa de usar uma versão antiga do Farol ATR guardada em cache e a falta da tabela de sincronização no Supabase agora é informada com clareza.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Fim do Cache Antigo do Farol ATR no Mobile',
+        description: 'O HTML do Farol ATR saiu do pré-cache do Service Worker (PWA), recebe cabeçalho no-cache na Vercel e é carregado com parâmetro de versão, garantindo que o celular sempre rode a versão que sincroniza a última base ATUA da nuvem.'
+      },
+      {
+        category: 'fix',
+        title: 'Migração farol_atr_bases Idempotente',
+        description: 'O script da tabela farol_atr_bases agora pode ser executado várias vezes, concede acesso à Data API e recarrega o schema do PostgREST automaticamente.'
+      },
+      {
+        category: 'improvement',
+        title: 'Mensagem Clara Quando a Tabela Não Existe',
+        description: 'Se a tabela de sincronização não existir no Supabase, o Farol ATR exibe exatamente qual script executar em vez de um erro técnico.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_11_29_v2_116_77',
     version: 'v2.116.77',
     date: '29/11/2026',

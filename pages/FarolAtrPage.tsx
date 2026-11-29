@@ -2,6 +2,11 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { LogOut } from 'lucide-react';
 import { fetchLatestFarolAtrBaseWithStatus, saveLatestFarolAtrBase } from '../services/farolAtrService';
 import type { User } from '../types';
+import { SYSTEM_RELEASES } from '../utils/systemUpdates';
+
+// Cache-busting: o parâmetro de versão força o navegador/Service Worker a buscar sempre
+// o HTML mais recente do Farol ATR (evita versões antigas presas no celular).
+const FAROL_IFRAME_SRC = `/farol-atr/index.html?v=${encodeURIComponent(SYSTEM_RELEASES[0]?.version || 'dev')}`;
 
 interface FarolAtrPageProps {
   currentUser?: User | null;
@@ -68,7 +73,7 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
     <div className="relative flex flex-col flex-1 w-full h-full bg-[#0c120f]">
       <iframe
         ref={iframeRef}
-        src="/farol-atr/index.html"
+        src={FAROL_IFRAME_SRC}
         title="Farol ATR"
         onLoad={pushLatestBaseToIframe}
         className="w-full h-full flex-1 border-0 bg-[#0c120f]"

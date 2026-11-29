@@ -1,4 +1,6 @@
--- Execute no SQL Editor do Supabase (arquivo: supabase/migrations/20261129_farol_atr_bases.sql)
+-- Farol ATR · última base ATUA.XLS compartilhada entre todos os dispositivos (desktop e mobile)
+-- Execute no SQL Editor do Supabase do projeto de PRODUÇÃO (ekwirxblsnmflsamkgnx).
+-- Script idempotente: pode ser executado mais de uma vez sem erro.
 CREATE TABLE IF NOT EXISTS public.farol_atr_bases (
     id TEXT PRIMARY KEY DEFAULT 'latest',
     file_name TEXT NOT NULL,
@@ -13,6 +15,19 @@ CREATE TABLE IF NOT EXISTS public.farol_atr_bases (
 
 ALTER TABLE public.farol_atr_bases ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Permitir leitura de farol_atr_bases" ON public.farol_atr_bases FOR SELECT USING (true);
-CREATE POLICY "Permitir inserção em farol_atr_bases" ON public.farol_atr_bases FOR INSERT WITH CHECK (true);
-CREATE POLICY "Permitir atualização em farol_atr_bases" ON public.farol_atr_bases FOR UPDATE USING (true) WITH CHECK (true);
+-- Garante exposição na Data API (REST) para o app
+GRANT SELECT, INSERT, UPDATE ON public.farol_atr_bases TO anon, authenticated;
+
+DROP POLICY IF EXISTS "Permitir leitura de farol_atr_bases" ON public.farol_atr_bases;
+DROP POLICY IF EXISTS "Permitir inserção em farol_atr_bases" ON public.farol_atr_bases;
+DROP POLICY IF EXISTS "Permitir atualização em farol_atr_bases" ON public.farol_atr_bases;
+
+CREATE POLICY "Permitir leitura de farol_atr_bases" ON public.farol_atr_bases
+    FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Permitir inserção em farol_atr_bases" ON public.farol_atr_bases
+    FOR INSERT TO anon, authenticated WITH CHECK (id = 'latest');
+CREATE POLICY "Permitir atualização em farol_atr_bases" ON public.farol_atr_bases
+    FOR UPDATE TO anon, authenticated USING (id = 'latest') WITH CHECK (id = 'latest');
+
+-- Recarrega o cache de schema do PostgREST para a tabela ficar disponível imediatamente
+NOTIFY pgrst, 'reload schema';

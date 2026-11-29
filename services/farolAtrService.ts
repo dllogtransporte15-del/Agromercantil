@@ -19,6 +19,17 @@ export interface FarolAtrSaveResult {
   error?: string;
 }
 
+const MISSING_TABLE_MSG =
+  'A TABELA farol_atr_bases NÃO EXISTE NO SUPABASE. EXECUTE O SCRIPT supabase/migrations/20261129_farol_atr_bases.sql NO SQL EDITOR E ANEXE O ATUA.XLS DE NOVO NO COMPUTADOR.';
+
+function friendlyError(error: { code?: string; message?: string } | null | undefined): string {
+  if (!error) return 'erro desconhecido';
+  if (error.code === 'PGRST205' || error.code === '42P01' || /farol_atr_bases/i.test(error.message || '')) {
+    return MISSING_TABLE_MSG;
+  }
+  return error.message || 'erro desconhecido';
+}
+
 export async function fetchLatestFarolAtrBase(): Promise<FarolAtrBasePayload | null> {
   const res = await fetchLatestFarolAtrBaseWithStatus();
   return res.data;
@@ -34,7 +45,7 @@ export async function fetchLatestFarolAtrBaseWithStatus(): Promise<FarolAtrFetch
 
     if (error) {
       console.warn('Erro ao buscar última base do Farol ATR no Supabase:', error.message);
-      return { data: null, error: error.message };
+      return { data: null, error: friendlyError(error) };
     }
 
     if (!data || !Array.isArray(data.rows_json) || data.rows_json.length === 0) {
@@ -78,7 +89,7 @@ export async function saveLatestFarolAtrBase(
 
     if (error) {
       console.warn('Erro ao salvar base do Farol ATR no Supabase:', error.message);
-      return { ok: false, error: error.message };
+      return { ok: false, error: friendlyError(error) };
     }
     return { ok: true };
   } catch (err: any) {
