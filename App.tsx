@@ -614,8 +614,34 @@ const App: React.FC = () => {
 
   // Removido persistência local da rota, agora controlada pela URL
 
+  const isFarolAtrHost =
+    typeof window !== 'undefined' &&
+    (() => {
+      const host = window.location.hostname.toLowerCase();
+      return host === 'agromercantil.vercel.app' || (host.includes('agromercantil') && host.includes('vercel.app'));
+    })();
+
   // UI Effects (Branding & Theme)
   useEffect(() => {
+    if (isFarolAtrHost) {
+      const iconHref = '/farol-atr/fotos/logo.png';
+      const existingLinks = document.querySelectorAll("link[rel*='icon']");
+      if (existingLinks.length > 0) {
+        existingLinks.forEach((el) => {
+          const link = el as HTMLLinkElement;
+          link.type = 'image/png';
+          link.href = iconHref;
+        });
+      } else {
+        const link = document.createElement('link');
+        link.type = 'image/png';
+        link.rel = 'icon';
+        link.href = iconHref;
+        document.getElementsByTagName('head')[0].appendChild(link);
+      }
+      return;
+    }
+
     if (companyLogo) {
       localStorage.setItem('trancunha_companyLogo', companyLogo);
       const link = (document.querySelector("link[rel*='icon']") as HTMLLinkElement) || document.createElement('link');
@@ -626,7 +652,7 @@ const App: React.FC = () => {
         document.getElementsByTagName('head')[0].appendChild(link);
       }
     }
-  }, [companyLogo]);
+  }, [companyLogo, isFarolAtrHost]);
 
   // Notification Sound Generator using Web Audio API
   const playNotificationSound = useCallback(() => {
@@ -658,6 +684,11 @@ const App: React.FC = () => {
   // Notifications in document title (bell in tab) and sound alert
   const lastPendingCountRef = useRef(0);
   useEffect(() => {
+    if (isFarolAtrHost) {
+      document.title = 'Agromercantil · Farol ATR';
+      return;
+    }
+
     if (!currentUser || !freightOffers) {
       document.title = "DLLOG Transportes";
       return;
@@ -5098,13 +5129,6 @@ const App: React.FC = () => {
       </React.Suspense>
     );
   };
-
-  const isFarolAtrHost =
-    typeof window !== 'undefined' &&
-    (() => {
-      const host = window.location.hostname.toLowerCase();
-      return host === 'agromercantil.vercel.app' || (host.includes('agromercantil') && host.includes('vercel.app'));
-    })();
 
   if (isFarolAtrHost) {
     if (isAuthChecking || isLoading) {

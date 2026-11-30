@@ -217,7 +217,7 @@ const UsersPage: React.FC<UsersPageProps> = ({
     const message = [
       `Olá, *${targetUser.name}*! 👋`,
       '',
-      'Seguem seus dados de acesso ao sistema *Transcunha*:',
+      'Seguem seus dados de acesso ao sistema *Farol ATR*:',
       '',
       '🔗 *Link de Acesso:* https://agromercantil.vercel.app/',
       `👤 *Usuário:* ${targetUser.email}`,

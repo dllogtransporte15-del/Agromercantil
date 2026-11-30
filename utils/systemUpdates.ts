@@ -27,6 +27,34 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_11_29_v2_116_84',
+    version: 'v2.116.84',
+    date: '29/11/2026',
+    title: 'Identidade Exclusiva Agromercantil na Aba do Navegador',
+    summary: 'Ao acessar por agromercantil.vercel.app, o título da aba e o favicon agora exibem exclusivamente a marca e logo da Agromercantil.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Título e Favicon da Agromercantil no Domínio Farol ATR',
+        description: 'Impedida a sobrescrita dinâmica do título da aba ("DLLOG Transportes") e do favicon quando o acesso ocorre pelo domínio agromercantil.vercel.app, mantendo "Agromercantil · Farol ATR" e o ícone da Agromercantil.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_11_29_v2_116_83',
+    version: 'v2.116.83',
+    date: '29/11/2026',
+    title: 'Usuários: Texto "Copiar Acesso" Atualizado para Farol ATR',
+    summary: 'A mensagem copiada pelo botão "Copiar Acesso" na gestão de usuários agora referencia o sistema Farol ATR.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Nome do Sistema na Mensagem de Acesso',
+        description: 'Substituído "Transcunha" por "Farol ATR" na mensagem de credenciais copiada para envio pelo WhatsApp.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_11_29_v2_116_82',
     version: 'v2.116.82',
     date: '29/11/2026',
