@@ -50,6 +50,7 @@ export const INITIAL_PERMISSIONS: ProfilePermissions = {
   [UserProfile.Aluno]: createPermissions([], true),
   [UserProfile.GerenciadoraDeRisco]: createPermissionsWithoutDelete(gerenciadoraDeRiscoPages),
   [UserProfile.FarolAtr]: createPermissions(['farol-atr'], true),
+  [UserProfile.FarolAtrEmbarcador]: createPermissions(['farol-atr'], true),
   [UserProfile.Demonstracao]: createPermissions(allPages, true),
 };
 
@@ -61,6 +62,10 @@ if (INITIAL_PERMISSIONS[UserProfile.Fiscal] && INITIAL_PERMISSIONS[UserProfile.F
 if (INITIAL_PERMISSIONS[UserProfile.Embarcador] && INITIAL_PERMISSIONS[UserProfile.Embarcador]!['shipments']) {
     INITIAL_PERMISSIONS[UserProfile.Embarcador]!['shipments']!.create = true;
 }
+
+export const isFarolAtrOnlyProfile = (profile?: UserProfile | string | null): boolean => {
+  return profile === UserProfile.FarolAtr || profile === UserProfile.FarolAtrEmbarcador;
+};
 
 export const isDeveloperUser = (user: User | null | undefined): boolean => {
   if (!user) return false;

@@ -27,6 +27,49 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_01_v2_116_86',
+    version: 'v2.116.86',
+    date: '01/12/2026',
+    title: 'Farol ATR: CT-es Complementares no Faturamento sem Impacto em Ordens',
+    summary: 'Exibição dedicada dos CT-es complementares no faturamento e resultado com seus respectivos impactos, garantindo que não alterem a contagem de ordens/caminhões.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Impacto de CT-es Complementares no Faturamento',
+        description: 'A barra de totais e os cards da torre de Faturamento na aba Embarcador, bem como o KPI de Resultado, passaram a destacar a quantidade, o valor somado ao faturamento, a participação percentual e o impacto no lucro líquido dos CT-es complementares.'
+      },
+      {
+        category: 'fix',
+        title: 'Contagem de Ordens Isolada de CT-es Complementares',
+        description: 'Todos os contadores de ordens e caminhões (PGAV, Embarcador, Período, Ano, Analista e Resultado) passaram a ignorar linhas do tipo COMPLEMENTO, mantendo-as apenas nos cálculos financeiros.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_01_v2_116_85',
+    version: 'v2.116.85',
+    date: '01/12/2026',
+    title: 'Farol ATR: Cadastro de Usuários no Cabeçalho & Perfil Embarcador',
+    summary: 'Adicionado botão de cadastro de usuários exclusivos no cabeçalho do Farol ATR e criado o novo perfil exclusivo "Farol ATR - Embarcador" com visualização restrita aos próprios relatórios e sem acesso ao DRE.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Cadastro de Usuários Exclusivos no Cabeçalho',
+        description: 'Usuários gestores do Farol ATR agora podem cadastrar novos acessos exclusivos (Farol ATR ou Embarcador) diretamente pelo botão "+ USUÁRIO" no cabeçalho, com sugestão automática de login (nome.sobrenome) e cópia para WhatsApp.'
+      },
+      {
+        category: 'feature',
+        title: 'Novo Perfil Exclusivo "Embarcador" (Farol ATR)',
+        description: 'Criado o perfil UserProfile.FarolAtrEmbarcador com acesso restrito exclusivamente ao Farol ATR, filtrando todas as métricas e relatórios apenas para o embarcador logado.'
+      },
+      {
+        category: 'security',
+        title: 'Restrição da Aba DRE para Embarcadores',
+        description: 'A aba DRE (e seu seletor no Modo TV) fica oculta e bloqueada para usuários do perfil Embarcador do Farol ATR.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_11_29_v2_116_84',
     version: 'v2.116.84',
     date: '29/11/2026',

@@ -79,6 +79,7 @@ export enum UserProfile {
   Demonstracao = "Demonstração",
   GerenciadoraDeRisco = "Gerenciadora de Risco",
   FarolAtr = "Farol ATR",
+  FarolAtrEmbarcador = "Farol ATR - Embarcador",
 }
 
 export const INTERNAL_PROFILES: UserProfile[] = [
@@ -94,6 +95,7 @@ export const INTERNAL_PROFILES: UserProfile[] = [
   UserProfile.Embarcador,
   UserProfile.Agenciador,
   UserProfile.FarolAtr,
+  UserProfile.FarolAtrEmbarcador,
   UserProfile.Demonstracao,
 ];
 

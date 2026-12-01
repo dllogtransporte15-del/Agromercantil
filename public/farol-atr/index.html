@@ -2650,6 +2650,36 @@ td.pl-mot{max-width:240px;overflow:hidden;text-overflow:ellipsis}
   .cc-ctl>.cc-months{grid-template-columns:repeat(3,minmax(0,1fr))}
   .kpis{grid-template-columns:minmax(0,1fr)}
 }
+/* ===== CT-E COMPLEMENTARES NO FATURAMENTO ===== */
+.f1-cp b{font-weight:700}.f1-cp b.g{color:#7bc67e}.f1-cp b.r{color:#f0a3a3}.f1-cp em{font-style:normal;font-size:.88em;color:var(--f-mu);margin-left:3px}
+.f1-tot-cp{background:rgba(247,148,29,.12);border:1px solid rgba(247,148,29,.35);border-radius:4px;padding:1px 8px;color:#fde68a}
+body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+/* ===== CADASTRO DE USUÁRIOS EXCLUSIVOS FAROL ATR ===== */
+.u-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.28);border:1px solid rgba(247,148,29,.45);font-size:11px;font-weight:700;color:#edf4ee;letter-spacing:.03em}
+.u-badge em{font-style:normal;font-size:9.5px;padding:1px 6px;border-radius:99px;background:#f7941d;color:#111;font-weight:800;letter-spacing:.05em}
+.u-ov{position:fixed;inset:0;z-index:120;background:rgba(5,10,7,.76);backdrop-filter:blur(4px);display:grid;place-items:center;padding:14px}
+.u-bx{width:min(520px,100%);max-height:92vh;overflow:auto;background:#132217;color:#edf4ee;border:1px solid #27422d;border-top:3px solid #f7941d;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.55);display:flex;flex-direction:column}
+.u-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:linear-gradient(180deg,#163f18,#245721);border-bottom:1px solid #27422d}
+.u-hd b{font-size:15px;letter-spacing:.04em;color:#fff}.u-hd small{display:block;font-size:11px;color:#c5dec2;font-weight:500}
+.u-x{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25);color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-weight:800}
+.u-bd{padding:16px;display:flex;flex-direction:column;gap:12px}
+.u-fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.u-fg{grid-template-columns:1fr}}
+.u-bd label{color:#c5dec2;font-size:10.5px;letter-spacing:.07em}
+.u-bd input,.u-bd select{width:100%;max-width:none;background:#0c1710;border:1.5px solid #2d4e34;color:#fff;padding:8px 10px;border-radius:7px;font-family:var(--display);font-size:13.5px}
+.u-bd input:focus,.u-bd select:focus{border-color:#f7941d;outline:none}
+.u-hint{font-size:11px;color:#9cb3a0;line-height:1.4;margin-top:-4px}
+.u-ft{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding-top:4px}
+.u-msg{padding:8px 11px;border-radius:7px;font-size:12px;font-weight:600;line-height:1.4}
+.u-msg.ok{background:#1b381e;border:1px solid #43a047;color:#a5d6a7}
+.u-msg.err{background:#3a1716;border:1px solid #ef4444;color:#fca5a5}
+.u-ls{border-top:1px solid #27422d;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.u-ls>small{font-size:10px;font-weight:700;letter-spacing:.08em;color:#9cb3a0}
+.u-li{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0c1710;border:1px solid #233a28;border-radius:6px;padding:6px 10px;font-size:12px}
+.u-li b{color:#fff}.u-li span{color:#9cb3a0;font-family:var(--mono);font-size:11px}
+.u-tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.u-tag.adm{background:#1b381e;color:#8bc34a;border:1px solid #2e6b27}
+.u-tag.emb{background:#3b260b;color:#f7941d;border:1px solid #9a5b13}
 </style>
 
 <header class="top">
@@ -2659,6 +2689,8 @@ td.pl-mot{max-width:240px;overflow:hidden;text-overflow:ellipsis}
       <div class="upd">
         <div class="stamp" id="stamp">CARREGANDO BASE…</div>
         <span class="drop" id="drop">SOLTE O ATUA.XLS AQUI</span>
+        <span class="u-badge" id="userBadge" hidden></span>
+        <button class="btn ghost" id="btnUsers" type="button" hidden title="Cadastrar novo usuário exclusivo do Farol ATR">👤 + USUÁRIO</button>
         <button class="thbtn" type="button" title="Trocar cor do sistema">🎨 TEMA</button>
         <button class="btn" id="btnUp" type="button">ATUALIZAR BASE (ATUA.XLS)</button>
         <input type="file" id="file" accept=".xls,.xlsx,.xlsm" hidden>
@@ -2671,6 +2703,45 @@ td.pl-mot{max-width:240px;overflow:hidden;text-overflow:ellipsis}
   <div id="flash" hidden></div>
   <section id="view"></section>
 </main>
+<div class="u-ov" id="userModal" hidden>
+  <div class="u-bx" role="dialog" aria-modal="true" aria-labelledby="uModalTitle">
+    <div class="u-hd">
+      <div><b id="uModalTitle">👤 CADASTRAR USUÁRIO · FAROL ATR</b><small>Acesso exclusivo para o sistema Farol ATR (sem acesso ao DLLOG)</small></div>
+      <button type="button" class="u-x" id="uClose" aria-label="Fechar">✕</button>
+    </div>
+    <form class="u-bd" id="uForm">
+      <div id="uMsg" class="u-msg" hidden></div>
+      <label>NOME COMPLETO (PARA EMBARCADOR, USE O MESMO NOME DA BASE ATUA)
+        <input type="text" id="uName" list="uNamesDl" placeholder="Ex: Fabio Henrique Domingues" required>
+        <datalist id="uNamesDl"></datalist>
+      </label>
+      <div class="u-fg">
+        <label>LOGIN / USUÁRIO (EX: nome.sobrenome)
+          <input type="text" id="uLogin" placeholder="nome.sobrenome" required>
+        </label>
+        <label>SENHA DE ACESSO
+          <input type="text" id="uPass" placeholder="Ex: agro2026" required>
+        </label>
+      </div>
+      <label>PERFIL EXCLUSIVO DO FAROL ATR
+        <select id="uProfile">
+          <option value="Farol ATR - Embarcador">Embarcador (apenas seus próprios relatórios · sem DRE)</option>
+          <option value="Farol ATR">Farol ATR (acesso completo ao Farol ATR)</option>
+        </select>
+      </label>
+      <div class="u-hint" id="uHint">No perfil <b>Embarcador</b>, o usuário visualiza apenas os próprios relatórios e não possui acesso à aba <b>DRE</b>.</div>
+      <div class="u-ft">
+        <button type="button" class="btn ghost" id="uCopy" hidden>📋 COPIAR ACESSO (WHATSAPP)</button>
+        <button type="button" class="btn ghost" id="uCancel">CANCELAR</button>
+        <button type="submit" class="btn" id="uSave">CADASTRAR USUÁRIO</button>
+      </div>
+      <div class="u-ls" id="uListBox" hidden>
+        <small>USUÁRIOS EXCLUSIVOS FAROL ATR CADASTRADOS</small>
+        <div id="uList"></div>
+      </div>
+    </form>
+  </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
@@ -2842,7 +2913,9 @@ const hojeBase=()=>STAMP?STAMP.d:todayN();
 const tn=r=>r.kg/1000;
 const sum=(a,f)=>{let s=0;for(const x of a)s+=f(x);return s};
 const mcf=a=>{let n=0,d=0;for(const r of a){n+=r.fe*r.pr;d+=r.fe}return d?n/d:0};
-const ords=a=>uniq(a.map(r=>r.o));
+const isComp=r=>/COMPLEMENT/i.test(r&&r.tipo||"");
+const compStats=(rows,totG)=>{const rs=rows.filter(isComp),n=rs.length,G=sum(rs,r=>r.fp||0),fe=sum(rs,r=>r.fe||0),res=sum(rs,r=>r.rs||0),base=totG!=null?totG:sum(rows,r=>r.fp||0);return{n,G,fe,res,pctG:dv(G,base)}};
+const ords=a=>uniq(a.filter(r=>r.o&&!isComp(r)).map(r=>r.o));
 const catOf=c=>{const u=up(c);if(!u)return"(sem categoria)";if(u.startsWith("NAO ASSOCIADO"))return"TERCEIRO";if(u.startsWith("ASSOCIADO - AGREGADO"))return"AGREGADO";return c.trim()};
 const isPF=r=>r.enq==="TAC";
 const UPU=s=>up(s);
@@ -2872,7 +2945,7 @@ function monthStats(M1){
   const list=[...by.keys()].sort();
   const tPl=new Set();let tRv=0;
   for(const r of DATA){if(!r.u||r.db<M1||r.db>=E)continue;tRv+=r.fe;const isN=r.pl&&!old.has(pL(r.pl));if(isN)tPl.add(pL(r.pl));
-    const x=by.get(r.u)||get(r.u);x.cam.add(r.o);x.rv+=r.fe;if(isN)x.pls.add(pL(r.pl))}
+    const x=by.get(r.u)||get(r.u);if(!isComp(r))x.cam.add(r.o);x.rv+=r.fe;if(isN)x.pls.add(pL(r.pl))}
   const calc=a=>{const x=by.get(a)||{a,rows:[],cam:new Set(),pls:new Set(),rv:0};const s=f=>sum(x.rows,r=>r[f]||0);
     const cA=s("cA"),cB=s("cB"),f1=s("f1"),f2=s("f2"),G=s("fp"),O=s("rs"),t=sum(x.rows,tn),cam=x.cam.size,pn=x.pls.size;
     const v=gate(cam,G,cA,cB,f1,f2),Q=Math.max(...v)+bonusOf(pn,cam);
@@ -2889,7 +2962,7 @@ function yearStats(Y){
   const J=dnum(Y,1,1),N=dnum(Y+1,1,1),A=new Map(),C=CFG.com;
   for(const r of DATA){if(!r.u||r.de<J||r.de>=N)continue;const m=dparts(r.de)[1]-1;let x=A.get(r.u);
     if(!x){x=Array.from({length:12},()=>({o:new Set(),cA:0,cB:0,f1:0,f2:0,fp:0}));A.set(r.u,x)}
-    const c=x[m];c.o.add(r.o);c.cA+=r.cA;c.cB+=r.cB;c.f1+=r.f1;c.f2+=r.f2;c.fp+=r.fp||0}
+    const c=x[m];if(!isComp(r))c.o.add(r.o);c.cA+=r.cA;c.cB+=r.cB;c.f1+=r.f1;c.f2+=r.f2;c.fp+=r.fp||0}
   const by={};for(const[a,x]of A){const ne=x.map(c=>c.o.size),com=x.map((c,i)=>{const n=ne[i],ct=n>=C.tB?c.cB:n>=C.tA?c.cA:0,
       x1=c.fp>=C.f1&&(C.reqCam!=="SIM"||n>=C.tA)?c.f1:0,x2=c.fp>=C.f2&&(C.reqCam!=="SIM"||n>=C.tB)?c.f2:0;return Math.max(ct,x1,x2)});
     by[a]={ne,com,tot:com.reduce((s,v)=>s+v,0)}}
@@ -2992,7 +3065,7 @@ function viewProd(){
   const camStrip=(()=>{const TD=todayN();if(!TD)return "";
     const M0=isAno?J:M1,MEe=isAno?dnum(Y,12,31):ME-1,D0=Math.min(TD,MEe),curM=isAno?dparts(TD)[0]===Y:M1===som(TD),wk=[];
     const ok=r=>r.u&&match(r);
-    const cnt=(x,y)=>{const o=new Set();for(const r of DATA)if(r.db>=x&&r.db<=y&&ok(r))o.add(r.o);return o.size};
+    const cnt=(x,y)=>{const o=new Set();for(const r of DATA)if(r.db>=x&&r.db<=y&&ok(r)&&!isComp(r))o.add(r.o);return o.size};
     const fat=(x,y)=>{let g=0;for(const r of DATA)if(r.de>=x&&r.de<=y&&ok(r))g+=r.fp||0;return g};
     if(isAno){for(let m=1;m<=12;m++){const s=dnum(Y,m,1);wk.push([MESC[m-1],s,nextM(s)-1,1])}}
     else for(let s=M0,k=1;s<=MEe;k++){const[a,b,c]=dparts(s),e=Math.min(MEe,s+6-(new Date(a,b-1,c).getDay()+0)%7);wk.push([`SEMANA ${k} · ${String(dparts(s)[2]).padStart(2,"0")}–${String(dparts(e)[2]).padStart(2,"0")}`,s,e,1]);s=e+1}
@@ -3096,14 +3169,14 @@ const BR_MAP={"RR":{"d":"M301,15 L296,15 L296,17 L291,22 L278,29 L272,31 L266,30
 const UF_LBL={"RR":[280,52],"AP":[423,69],"AM":[224,151],"PA":[404,169],"MA":[518,165],"CE":[604,166],"PI":[557,210],"PE":[599,213],"TO":[473,250],"BA":[571,272],"MT":[364,286],"RO":[255,247],"AC":[169,242],"GO":[431,343],"MS":[379,384],"MG":[531,356],"SP":[466,416],"PR":[420,457],"SC":[445,497],"RS":[402,531]};
 
 function tomPanel(M1,k,E,only){const nw=n=>({n,o:new Set(),G:0,fe:0,pw:0,kg:0,J:{o:new Set(),fe:0,pw:0,G:0},F:{o:new Set(),fe:0,pw:0,G:0}}),A={AG:nw("AGROMERCANTIL"),OT:nw("OUTROS")};
-  for(const r of DATA){if(!r.u||(only&&!only.has(r.u)))continue;const x=A[tomN(r.tom)==="AGROMERCANTIL"?"AG":"OT"],y=isPF(r)?x.F:x.J;if(r.db>=M1&&r.db<E){x.o.add(r.o);y.o.add(r.o)}if(r.de>=M1&&r.de<E){x.G+=r.fp||0;x.fe+=r.fe;x.pw+=r.fe*r.pr;x.kg+=r.kg;y.fe+=r.fe;y.pw+=r.fe*r.pr;y.G+=r.fp||0}}
+  for(const r of DATA){if(!r.u||(only&&!only.has(r.u)))continue;const x=A[tomN(r.tom)==="AGROMERCANTIL"?"AG":"OT"],y=isPF(r)?x.F:x.J;if(r.db>=M1&&r.db<E&&!isComp(r)){x.o.add(r.o);y.o.add(r.o)}if(r.de>=M1&&r.de<E){x.G+=r.fp||0;x.fe+=r.fe;x.pw+=r.fe*r.pr;x.kg+=r.kg;y.fe+=r.fe;y.pw+=r.fe*r.pr;y.G+=r.fp||0}}
   const L=[A.AG,A.OT].map(x=>({...x,cam:Math.round(x.o.size*k),G:x.G*k,kg:x.kg*k,m:dv(x.pw,x.fe)})),tG=sum(L,x=>x.G),tC=sum(L,x=>x.cam),tK=sum(L,x=>x.kg),mt=CFG.atr.metaMCF||.11,cl=m=>m>=mt?"g":m>=mt-.02?"y":"r";
   const row=(l,v,p)=>`<div class="tm-r tm-i"><small>${l}</small><b>${v}</b><em>${pct(p,0)}</em><span class="tm-b"><i style="width:${Math.min(100,p*100)}%"></i></span></div>`;
   return `<div class="uf-card tm-p"><div class="cl10-h">🏢 TOMADOR · % DO MÊS</div>${L.map(x=>`<div class="tm-c"><div class="tm-n">${x.n}</div><div class="tm-m ${cl(x.m)}"><small>% MCF</small><b>${x.fe?pct(x.m):"—"}</b></div>${row("FAT.",kM(x.G),dv(x.G,tG))}${row("CAM.",nf(x.cam),dv(x.cam,tC))}<div class="tm-pq"><small></small><small>CAM.</small><small>% CAM.</small><small>% MCF</small>${[["PJ",x.J,CFG.com.mPJ||.08],["PF",x.F,CFG.com.mPF||.12]].map(([l,y,m])=>{const c=y.o.size,mm=dv(y.pw,y.fe),cc=mm>=m?"g":mm>=m-.02?"y":"r";return `<b class="tm-pl">${l}</b><b>${nf(Math.round(c*k))}</b><b>${pct(dv(c,x.o.size),0)}</b><em class="${y.fe?cc:""}">${y.fe?pct(mm):"—"}</em>`}).join("")}</div></div>`).join("")}</div>`}
 function ufMap(M1,k,E0,only,extra,tom){
   const E=E0||nextM(M1),agg={};
   for(const r of DATA){const u=tr(r.uf).toUpperCase();if(!u||!r.u||(only&&!only.has(r.u)))continue;const x=agg[u]=agg[u]||{o:new Set(),G:0,fe:0,fm:0,kg:0,rs:0,pw:0};
-    if(r.db>=M1&&r.db<E)x.o.add(r.o);if(r.de>=M1&&r.de<E){x.G+=r.fp||0;x.fe+=r.fe;x.fm+=r.fm;x.kg+=r.kg;x.rs+=r.rs;x.pw+=r.fe*r.pr}}
+    if(r.db>=M1&&r.db<E&&!isComp(r))x.o.add(r.o);if(r.de>=M1&&r.de<E){x.G+=r.fp||0;x.fe+=r.fe;x.fm+=r.fm;x.kg+=r.kg;x.rs+=r.rs;x.pw+=r.fe*r.pr}}
   const L=Object.entries(agg).map(([u,x])=>({u,cam:Math.round(x.o.size*k),G:x.G*k,fe:x.fe*k,fm:x.fm*k,kg:x.kg*k,rs:x.rs*k,pw:x.pw*k})).filter(x=>x.cam||x.G).sort((a,b)=>b.G-a.G);
   const tKg=L.reduce((a,x)=>a+x.kg,0),by=Object.fromEntries(L.map(x=>[x.u,x])),mx=Math.max(1,...L.map(x=>x.G)),tG=sum(L,x=>x.G),tC=sum(L,x=>x.cam);
   const grn=t=>{const a=[178,222,168],b=[46,139,62];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")})`};
@@ -3144,12 +3217,14 @@ function f1Board(rows0,prev,M1,st,proj){
   // HOJE / ONTEM: último dia com ordens no período e o dia anterior com ordens
   const EE=st.E||nextM(M1),GLD=DATA.reduce((m,r)=>r.de>m?r.de:m,0);let LD=0,PD=0;
   for(const r of DATA)if(r.de>=M1&&r.de<EE&&r.de>LD)LD=r.de;for(const r of DATA)if(r.de>=M1&&r.de<EE&&r.de<LD&&r.de>PD)PD=r.de;
-  const dayOf=d=>{const m={};if(!d)return m;for(const r of DATA){if(!r.u)continue;const x=m[r.u]=m[r.u]||{G:0,o:new Set()};if(r.de===d)x.G+=r.fp||0;if(r.db===d)x.o.add(r.o)}for(const k in m)m[k].cam=m[k].o.size;return m};
+  const dayOf=d=>{const m={};if(!d)return m;for(const r of DATA){if(!r.u)continue;const x=m[r.u]=m[r.u]||{G:0,o:new Set()};if(r.de===d)x.G+=r.fp||0;if(r.db===d&&!isComp(r))x.o.add(r.o)}for(const k in m)m[k].cam=m[k].o.size;return m};
   const DH=dayOf(LD),DO=dayOf(PD),lbH=LD===GLD?"HOJE":dfmt(LD).slice(0,5),lbO=LD===GLD&&PD?"ONTEM":dfmt(PD).slice(0,5);
   const sk=v=>kM(v).replace("R$ ","");
-  const VT={};{const seen=new Set();for(const r of DATA){if(!r.u||!r.db||r.db<M1||r.db>=EE||seen.has(r.o))continue;seen.add(r.o);const x=VT[r.u]=VT[r.u]||{n:0,m:{}};const k=EIXO[+r.eix]||"OUTROS";x.m[k]=(x.m[k]||0)+1;x.n++}}
+  const VT={};{const seen=new Set();for(const r of DATA){if(!r.u||!r.db||r.db<M1||r.db>=EE||isComp(r)||seen.has(r.o))continue;seen.add(r.o);const x=VT[r.u]=VT[r.u]||{n:0,m:{}};const k=EIXO[+r.eix]||"OUTROS";x.m[k]=(x.m[k]||0)+1;x.n++}}
   const PP={};for(const r of DATA){if(!r.u||!r.de||r.de<M1||r.de>=EE||!r.enq)continue;const x=PP[r.u]=PP[r.u]||{pf:{n:0,d:0,kg:0},pj:{n:0,d:0,kg:0},ag:{n:0,d:0,kg:0}};const g=isPF(r)?x.pf:x.pj;g.n+=r.fe*r.pr;g.d+=r.fe;g.kg+=r.kg;if(catOf(r.cat)==="AGREGADO"){x.ag.n+=r.fe*r.pr;x.ag.d+=r.fe;x.ag.kg+=r.kg}}
-  const TKE={};{for(const r of DATA){if(!r.u||!r.de||r.de<M1||r.de>=EE)continue;const x=TKE[r.u]=TKE[r.u]||{fe:0,o:new Set()};x.fe+=r.fe||0;x.G=(x.G||0)+(r.fp||0);x.kg=(x.kg||0)+(r.kg||0);x.o.add(r.o)}}
+  const TKE={};{for(const r of DATA){if(!r.u||!r.de||r.de<M1||r.de>=EE)continue;const x=TKE[r.u]=TKE[r.u]||{fe:0,o:new Set()};x.fe+=r.fe||0;x.G=(x.G||0)+(r.fp||0);x.kg=(x.kg||0)+(r.kg||0);if(!isComp(r))x.o.add(r.o)}}
+  const CP={};{const us=new Set(rows0.map(r=>r.x.a)),gt={};for(const r of DATA){if(!us.has(r.u)||!r.de||r.de<M1||r.de>=EE)continue;gt[r.u]=(gt[r.u]||0)+(r.fp||0);if(!isComp(r))continue;const x=CP[r.u]=CP[r.u]||{n:0,G:0,res:0};x.n++;x.G+=r.fp||0;x.res+=r.rs||0}for(const u in CP)CP[u].pctG=dv(CP[u].G,gt[u]||0)}
+  const cpCell=a=>{const c=CP[a];if(!c||!c.n)return "";const sg=c.G>=0?"+":"−";return `<span class="f1-k f1-cp" title="CT-es complementares somam no faturamento e resultado, sem impactar no número de ordens (${nf(c.n)} CT-e · LL ${brl(c.res,0)})"><small>🧾 COMPLEM. (${c.n} · 0 ORD.)</small><b class="${c.G>=0?"g":"r"}">${sg}${kM(Math.abs(c.G))}</b> <em>${pct(c.pctG)} fat.</em></span>`};
   const tkNm=a=>{const t=TKE[a],n=t?t.o.size:0;return `<span class="f1-tkn"><i>|</i>TICKET MÉDIO <b>${n?brl(dv(t.G,n),0):"—"}</b><i>|</i>TICKET EMPRESA/t <b>${t&&t.kg?brl(dv(t.fe,t.kg/1000),2):"—"}</b></span>`};
   const ppCell=a=>{const x=PP[a];if(!x)return `<span class="f1-k f1-pp"><span class="pp1"><span class="pps"><small>% MCF</small> —</span></span></span>`;const kg=x.pf.kg+x.pj.kg,m=CFG.atr.metaMCF||.11,c=(v,mt)=>v>=mt?"g":v>=mt-.02?"y":"r";
     const mT=dv(x.pf.n+x.pj.n,x.pf.d+x.pj.d),mF=dv(x.pf.n,x.pf.d),mJ=dv(x.pj.n,x.pj.d);
@@ -3173,7 +3248,7 @@ function f1Board(rows0,prev,M1,st,proj){
        ${avatar(a,"f1-av")}
        <div class="f1-main">
         <div class="f1-nm"><b>${esc(fnm(a))}</b>${key==="G"?tkNm(a):""}${fast===r?'<i class="f1-fast" title="MAIS PLACAS NOVAS">⏱</i>':""}${key==="cam"?`<span class="f1-gw"><span class="f1-lo" title="Hora da última ordem emitida">${loTxt(a)} O.C</span>${loGap(a)}</span><span class="f1-tw"><span class="f1-tyre ${tc}">${tl}</span><span class="f1-gap2 ${i===0?"ld":""}">${i===0?"LÍDER":"−"+fm(lead-r[key])}</span></span>`:`<span class="f1-gw"><span class="f1-gap2 ${i===0?"ld":""}">${i===0?"LÍDER":"−"+fm(lead-r[key])}</span></span>`}</div>
-        <div class="f1-dat"><span class="f1-v3"><span class="f1-l3"><b class="f1-cur">${zero?"—":fm(r[key])}</b><span class="f1-k"><small>${proj?"META DO "+PER:"DEVERIA HOJE"}</small>${fm(ex)}</span><span class="f1-k ${df>=0?"g":"r"}"><small>${proj?(df>=0?"ACIMA DA META":"ABAIXO DA META"):(df>=0?"ADIANTADO":"ATRASADO")}</small>${df>=0?"+":"−"}${fm(Math.abs(df))}</span><small class="f1-pc ${p>=1?"g":p>=fr?"y":"r"}">${pct(p,0)}<span>DA META</span></small>${(()=>{const kk=proj?1:st.D/Math.max(1,Math.min(st.d,st.D)),pv=key==="G"?r[key]*kk:Math.round(r[key]*kk),pp=dv(pv,gl);return `<span class="f1-k f1-pj ${pp>=1?"g":pp>=.9?"y":"r"}"><small>PROJEÇÃO · ${pct(pp,0)}</small>${fm(pv)}</span>`})()}${DAY?"":`<span class="f1-k f1-ho"><span class="f1-hg"><small>${lbH}</small><small>|</small><small>${lbO}</small>${(key==="G"?[sk((DH[a]||{}).G||0),sk((DO[a]||{}).G||0)]:[nf((DH[a]||{}).cam||0),nf((DO[a]||{}).cam||0)]).map((v,i)=>i?`<i>|</i><span>${v}</span>`:`<span>${v}</span>`).join("")}</span></span>`}${key==="G"?ppCell(a):""}${key==="cam"?(()=>{const pn=(proj?r.pn:r.x.pn)||0,cm=(proj?r.cam:r.x.cam)||0,mp=Math.ceil(CFG.calc.minPl*cm);return `<span class="f1-k f1-pn"><small>🆕 PLACAS NOVAS | %</small><span><b>${nf(pn)}</b> | <b class="${dv(pn,cm)>=CFG.calc.minPl?"g":"r"}">${pct(dv(pn,cm),1)}</b></span><em>META ${pct(CFG.calc.minPl,0)} = ${nf(mp)} PLACAS</em></span>`})():""}${key==="cam"?(()=>{const t=vtTop(a);return `<span class="f1-k f1-vt"><small>⚖️ TONS | 🚛 VEÍCULO</small><span class="vtw"><span class="vtt">${nf(r.t,0)} t</span><i>|</i>${t?`<span class="vtl" title="${t.k}">${t.k} <b>${pct(t.p,t.p>=.9995?0:1)}</b></span>`:"—"}</span></span>`})():""}</span><i class="f1-pb"><em style="width:${Math.min(100,p*100)}%"></em><u style="left:${fr*100}%"></u></i></span>
+        <div class="f1-dat"><span class="f1-v3"><span class="f1-l3"><b class="f1-cur">${zero?"—":fm(r[key])}</b><span class="f1-k"><small>${proj?"META DO "+PER:"DEVERIA HOJE"}</small>${fm(ex)}</span><span class="f1-k ${df>=0?"g":"r"}"><small>${proj?(df>=0?"ACIMA DA META":"ABAIXO DA META"):(df>=0?"ADIANTADO":"ATRASADO")}</small>${df>=0?"+":"−"}${fm(Math.abs(df))}</span><small class="f1-pc ${p>=1?"g":p>=fr?"y":"r"}">${pct(p,0)}<span>DA META</span></small>${(()=>{const kk=proj?1:st.D/Math.max(1,Math.min(st.d,st.D)),pv=key==="G"?r[key]*kk:Math.round(r[key]*kk),pp=dv(pv,gl);return `<span class="f1-k f1-pj ${pp>=1?"g":pp>=.9?"y":"r"}"><small>PROJEÇÃO · ${pct(pp,0)}</small>${fm(pv)}</span>`})()}${DAY?"":`<span class="f1-k f1-ho"><span class="f1-hg"><small>${lbH}</small><small>|</small><small>${lbO}</small>${(key==="G"?[sk((DH[a]||{}).G||0),sk((DO[a]||{}).G||0)]:[nf((DH[a]||{}).cam||0),nf((DO[a]||{}).cam||0)]).map((v,i)=>i?`<i>|</i><span>${v}</span>`:`<span>${v}</span>`).join("")}</span></span>`}${key==="G"?ppCell(a)+cpCell(a):""}${key==="cam"?(()=>{const pn=(proj?r.pn:r.x.pn)||0,cm=(proj?r.cam:r.x.cam)||0,mp=Math.ceil(CFG.calc.minPl*cm);return `<span class="f1-k f1-pn"><small>🆕 PLACAS NOVAS | %</small><span><b>${nf(pn)}</b> | <b class="${dv(pn,cm)>=CFG.calc.minPl?"g":"r"}">${pct(dv(pn,cm),1)}</b></span><em>META ${pct(CFG.calc.minPl,0)} = ${nf(mp)} PLACAS</em></span>`})():""}${key==="cam"?(()=>{const t=vtTop(a);return `<span class="f1-k f1-vt"><small>⚖️ TONS | 🚛 VEÍCULO</small><span class="vtw"><span class="vtt">${nf(r.t,0)} t</span><i>|</i>${t?`<span class="vtl" title="${t.k}">${t.k} <b>${pct(t.p,t.p>=.9995?0:1)}</b></span>`:"—"}</span></span>`})():""}</span><i class="f1-pb"><em style="width:${Math.min(100,p*100)}%"></em><u style="left:${fr*100}%"></u></i></span>
 </div>
        </div></li>`}).join("")}</ol></div>`};
   const prog=r=>(Math.min(1,dv(r.G,C.f1))+Math.min(1,dv(r.cam,C.tA)))/2;
@@ -3222,7 +3297,7 @@ function f1Board(rows0,prev,M1,st,proj){
        <div class="f1-st"><small>META TABELA A · ${nf(CFG.com.tA)} CAM. × ${N}</small><b>${tx}</b><em>${proj?"PROJETADO":"FEITO"} ${nf(cm)} · ${proj?"":"DEVERIA "+nf(dev,0)+" · "}META ${nf(mt,0)} CAM.</em></div></div>`})()}</div>
    </div>
    <div class="f1-sub"><div class="f1-tot"><span><b>${kM(totG)}</b> FATURADOS</span><span><b>${nf(totC)}</b> CAMINHÕES</span>${(()=>{const us=new Set(rows0.map(r=>r.x.a));let fe=0,fm=0,kg=0;for(const r of DATA)if(us.has(r.u)&&r.de>=M1&&r.de<EE){fe+=r.fe;fm+=r.fm;kg+=r.kg}fe*=kp;fm*=kp;kg*=kp;
-      return `<span>TICKET MÉDIO <b>${brl(dv(totG,totC),0)}</b></span><span>TICKET EMPRESA <b>${brl(dv(fe,totC),0)}</b></span><span>TICKET MOTORISTA <b>${brl(dv(fm,totC),0)}</b></span><span>EMPRESA/t <b>${brl(dv(fe,kg/1000),2)}</b></span><span>MOTORISTA/t <b>${brl(dv(fm,kg/1000),2)}</b></span><span class="f1-tot-h">${lbH} <b>${nf(rows0.reduce((t,r)=>t+((DH[r.x.a]||{}).cam||0),0))}</b> CAM. · <b>${kM(rows0.reduce((t,r)=>t+((DH[r.x.a]||{}).G||0),0))}</b></span>${(()=>{const tk=dv(fe,totC),mn=tk?Math.ceil(C.f1/tk):0;return mn?`<span class="f1-tot-m" title="Faturamento meta ${kM(C.f1)} ÷ ticket empresa ${brl(tk,0)}">CAMINHÕES MÍNIMO POR EMBARCADOR PARA META ${C.f1>=1e6?nf(C.f1/1e6,2).replace(/,00$/,"")+" MI":nf(C.f1/1000,0)+" MIL"} = <b>${nf(mn)}</b>/${PER} OU <b>${nf(mn/st.D,1)}</b> POR DIA</span>`:""})()}`})()}</div></div>
+      return `<span>TICKET MÉDIO <b>${brl(dv(totG,totC),0)}</b></span><span>TICKET EMPRESA <b>${brl(dv(fe,totC),0)}</b></span><span>TICKET MOTORISTA <b>${brl(dv(fm,totC),0)}</b></span><span>EMPRESA/t <b>${brl(dv(fe,kg/1000),2)}</b></span><span>MOTORISTA/t <b>${brl(dv(fm,kg/1000),2)}</b></span><span class="f1-tot-h">${lbH} <b>${nf(rows0.reduce((t,r)=>t+((DH[r.x.a]||{}).cam||0),0))}</b> CAM. · <b>${kM(rows0.reduce((t,r)=>t+((DH[r.x.a]||{}).G||0),0))}</b></span>${(()=>{const cp=compStats(DATA.filter(r=>us.has(r.u)&&r.de>=M1&&r.de<EE),totG);return cp.n?`<span class="f1-tot-cp" title="CT-es complementares somam no faturamento e no resultado, mas não impactam no número de ordens">🧾 COMPLEMENTARES <b>${nf(cp.n)} CT-E · ${cp.G>=0?"+":"−"}${kM(Math.abs(cp.G))}</b> (${pct(cp.pctG)} FAT. · LL ${cp.res>=0?"+":"−"}${kM(Math.abs(cp.res))} · 0 ORDENS)</span>`:""})()}${(()=>{const tk=dv(fe,totC),mn=tk?Math.ceil(C.f1/tk):0;return mn?`<span class="f1-tot-m" title="Faturamento meta ${kM(C.f1)} ÷ ticket empresa ${brl(tk,0)}">CAMINHÕES MÍNIMO POR EMBARCADOR PARA META ${C.f1>=1e6?nf(C.f1/1e6,2).replace(/,00$/,"")+" MI":nf(C.f1/1000,0)+" MIL"} = <b>${nf(mn)}</b>/${PER} OU <b>${nf(mn/st.D,1)}</b> POR DIA</span>`:""})()}`})()}</div></div>
    <div class="f1-body">
     ${tower(byG,"G","FATURAMENTO","💰")}
     ${tower(byC,"cam","CAMINHÕES","🚚")}
@@ -3231,7 +3306,7 @@ function f1Board(rows0,prev,M1,st,proj){
       <div class="ed-g ed-hd"><span>EMBARCADOR</span><span class="ed-s">FEZ</span><span>META</span><span>DEVERIA HOJE</span><span>SITUAÇÃO</span><span class="ed-s">FEZ</span><span>META</span><span>DEVERIA HOJE</span><span>SITUAÇÃO</span><span class="ed-s">FEZ</span><span>META ${pct(CFG.calc.minPl,0)}</span><span>SITUAÇÃO</span><span class="ed-s">FATURAMENTO</span><span>CAMINHÕES</span></div>
       <ol>${emdia}</ol></div></div>
     <div class="f1-track">
-     ${(()=>{const us=new Set(rows0.map(r=>r.x.a)),m=new Map(),mo=new Map(),AO=new Set();let T=0;for(const r of DATA){if(!us.has(r.u)||!r.de||r.de<M1||r.de>=EE)continue;const k=r.tom||"—";m.set(k,(m.get(k)||0)+r.kg*kp);(mo.get(k)||mo.set(k,new Set()).get(k)).add(r.o);AO.add(r.o);T+=r.kg*kp}
+     ${(()=>{const us=new Set(rows0.map(r=>r.x.a)),m=new Map(),mo=new Map(),AO=new Set();let T=0;for(const r of DATA){if(!us.has(r.u)||!r.de||r.de<M1||r.de>=EE)continue;const k=r.tom||"—";m.set(k,(m.get(k)||0)+r.kg*kp);if(!isComp(r)){(mo.get(k)||mo.set(k,new Set()).get(k)).add(r.o);AO.add(r.o)}T+=r.kg*kp}
       const L=[...m].sort((a,b)=>b[1]-a[1]),top=L.slice(0,9),othL=L.slice(9),oth=othL.reduce((a,x)=>a+x[1],0);if(othL.length)top.push(["OUTROS ("+othL.length+")",oth]);
       const cOf=k=>k.startsWith("OUTROS (")&&!mo.has(k)?(()=>{const s=new Set();othL.forEach(([n])=>mo.get(n).forEach(o=>s.add(o)));return s.size})():(mo.get(k)||new Set()).size;
       const mx=Math.max(1,...top.map(x=>x[1])),nm=t=>esc(t.replace(/\s+(S\.?\/?A\.?|LTDA\.?|EIRELI|ME)\b.*$/i,"").slice(0,24));
@@ -3451,7 +3526,7 @@ function viewCalc(){
      <div class="cc-months">${years.map(y=>`<button type="button" class="cc-yr" data-mes="Y${y}" aria-pressed="${YR===y}">ANO<small>${String(y).slice(2)}</small></button>`).join("")}${months.slice(0,12).map(m=>`<button type="button" data-mes="${diso(m)}" aria-pressed="${!YR&&!DAY&&m===M1}">${MESC[dparts(m)[1]-1]}<small>${String(dparts(m)[0]).slice(2)}</small></button>`).join("")}</div>${(()=>{const Nn=A.length,dd=Math.min(st.d,st.D),Cg=st.C||CFG.com;
       const usM=new Set(A.map(x=>x.a)),EEm=st.E||nextM(M1);let feM=0;for(const r of DATA)if(usM.has(r.u)&&r.de>=M1&&r.de<EEm)feM+=r.fe;
       const camM=A.reduce((t,x)=>t+(x.cam||0),0),tkM=dv(feM,camM),mnE=tkM?Math.ceil(Cg.f1/tkM):Cg.tA,mnT=mnE*Nn;const camP=(()=>{const TD=todayN();if(!TD)return "";const D0=YR?Math.min(TD,dnum(YR,12,31)):Math.min(TD,eom(M1)),isCur=D0===TD;const[wy,wm,wd]=dparts(D0),dow=(new Date(wy,wm-1,wd).getDay()+0)%7,mon=D0-dow,us=new Set(A.map(x=>x.a));
-        const cnt=(x,y)=>{const o=new Set();for(const r of DATA)if(r.db>=x&&r.db<=y&&us.has(r.u))o.add(r.o);return o.size};const fat=(x,y)=>{let g=0;for(const r of DATA)if(r.de>=x&&r.de<=y&&us.has(r.u))g+=r.fp||0;return g};
+        const cnt=(x,y)=>{const o=new Set();for(const r of DATA)if(r.db>=x&&r.db<=y&&us.has(r.u)&&!isComp(r))o.add(r.o);return o.size};const fat=(x,y)=>{let g=0;for(const r of DATA)if(r.de>=x&&r.de<=y&&us.has(r.u))g+=r.fp||0;return g};
         const M0=YR?dnum(YR,1,1):M1,ME=YR?dnum(YR,12,31):nextM(M1)-1,wk=[];
         if(YR){for(let m=1;m<=12;m++){const s=dnum(YR,m,1);wk.push([MES[m-1],s,nextM(s)-1,1])}}
         else for(let s=M0,k=1;s<=ME;k++){const[a,b,c]=dparts(s),e=Math.min(ME,s+6-(new Date(a,b-1,c).getDay()+0)%7);wk.push([`SEMANA ${k} · ${String(dparts(s)[2]).padStart(2,"0")}–${String(dparts(e)[2]).padStart(2,"0")}`,s,e,1]);s=e+1}
@@ -3549,7 +3624,7 @@ function pnBoard(A,M1,st,K){
   const D=E-M1,fat=new Array(dd).fill(0),cam=new Array(dd).fill(0),seen=new Set();
   const rs=DATA.filter(r=>r.u===a);
   for(const r of rs){if(r.de>=M1&&r.de<M1+dd)fat[r.de-M1]+=r.fp||0}
-  for(const r of rs.filter(r=>r.db>=M1&&r.db<M1+dd).sort((p,q)=>p.db-q.db)){if(!seen.has(r.o)){seen.add(r.o);cam[r.db-M1]++}}
+  for(const r of rs.filter(r=>r.db>=M1&&r.db<M1+dd).sort((p,q)=>p.db-q.db)){if(!isComp(r)&&!seen.has(r.o)){seen.add(r.o);cam[r.db-M1]++}}
   for(let i=1;i<dd;i++){fat[i]+=fat[i-1];cam[i]+=cam[i-1]}
   const card=(ico,tit,val,goal,fmt,exF,extra)=>{const p=dv(val,goal),ex=exF(goal*fr),df=val-ex,pv=fmt===kM?val*kk:Math.round(val*kk),pp=dv(pv,goal),falta=Math.max(0,goal-val);
     return `<div class="pn-card"><div class="pn-ct">${ico} ${tit}</div>
@@ -3743,7 +3818,7 @@ function viewATR(){
   const newCache=new Map();
   const isNew=r=>{if(!r.pl)return false;const ms=mk(r),key=r.pl+"|"+ms;if(newCache.has(key))return newCache.get(key);
     const[y]=dparts(ms),lim=Math.max(dnum(y,1,1),edate(ms,-CFG.lookback));let prv=0;for(const d of byPl[r.pl])if(d<ms)prv=d;else break;const v=prv<lim;newCache.set(key,v);return v};
-  const qn=a=>uniq(a.filter(r=>r.o).map(r=>r.o));
+  const qn=a=>uniq(a.filter(r=>r.o&&!isComp(r)).map(r=>r.o));
   const ct=m=>m===mkC?dparts(hoje)[2]:31;
   const W=(rs,m,c)=>rs.filter(r=>mk(r)===m&&dparts(r.db)[2]<=c);
   const TT=sum(ok,tn);
@@ -4270,6 +4345,7 @@ function rsRes(){
      ${k("💵","LUCRO LÍQUIDO",kM(T.rs),`${brl(dv(T.rs,T.ord),0)}/ordem`,T.rs<0?"bad":"good",vr(T.rs,prev.rs))}
      ${k("📊","% RESULTADO LÍQ.",pct(T.rl),`sobre frete empresa`,T.rl<0?"bad":T.rl>=.06?"good":"mid")}
      ${k("⚠️","PREJUÍZOS",nf(T.neg)+" CT-E",T.neg?brl(T.negV,0):"nenhum",T.neg?"bad":"good")}
+     ${(()=>{const cp=compStats(rows,T.G);return k("🧾","COMPLEMENTARES",kM(cp.G),`${nf(cp.n)} CT-E · ${pct(cp.pctG)} fat. · LL ${brl(cp.res,0)} · 0 ordens`,cp.n?(cp.res<0?"bad":"good"):"")})()}
    </div>
    <div class="eq-rx rs-rx">
     <div class="eq-rxc"><div class="eq-rxh"><small>📈 FATURAMENTO × LUCRO LÍQUIDO ${byM?"POR MÊS":"POR DIA"}</small><span class="rs-lg"><i class="f"></i>FATURAMENTO <i class="l"></i>LUCRO LÍQ. <i class="p"></i>% RL · vs período anterior: FAT ${vr(T.G,prev.G)||"—"} LL ${vr(T.rs,prev.rs)||"—"}</span></div>${chart}</div>
@@ -4332,12 +4408,12 @@ function viewPG(){
   // ticket empresa do mês -> meta de caminhões mínima
   // ticket médio empresa = frete empresa ÷ caminhões, ambos pela data de embarque.
   // Enquanto o mês não tem nenhum caminhão carregado, usa o ticket do mês passado.
-  const NS=new Set(names),tkOf=(a,b)=>{let fe=0;const o=new Set();for(const r of DATA)if(r.db>=a&&r.db<b&&NS.has(r.u)){fe+=r.fe;o.add(r.o)}return[fe,o.size]};
+  const NS=new Set(names),tkOf=(a,b)=>{let fe=0;const o=new Set();for(const r of DATA)if(r.db>=a&&r.db<b&&NS.has(r.u)){fe+=r.fe;if(!isComp(r))o.add(r.o)}return[fe,o.size]};
   let [feM,camM]=tkOf(M1,E),tkSrc=MESL[dparts(M1)[1]-1];if(!camM){[feM,camM]=tkOf(PM,M1);tkSrc=MESL[dparts(PM)[1]-1]+" (MÊS PASSADO)"}
   const tk=dv(feM,camM),mCam=tk?C.f1/tk:C.tA,mCamD=mCam/Dm,mFat=C.f1,mFatD=C.f1/Dm,cUp=v=>nf(Math.ceil(v-1e-9));
   const oldM=plateSet(Math.max(dnum(dparts(M1)[0]-1,1,1),edate(M1,-CFG.lookback)),M1),oldD=plateSet(edate(D,-CFG.lookback),D);
   const calc=us=>{const set=new Set(us),R=DATA.filter(r=>set.has(r.u));
-    const ord=(a,b)=>new Set(R.filter(r=>r.de>=a&&r.de<=b).map(r=>r.o)).size,car=(a,b)=>new Set(R.filter(r=>r.db>=a&&r.db<=b).map(r=>r.o)).size;
+    const ord=(a,b)=>new Set(R.filter(r=>r.de>=a&&r.de<=b&&!isComp(r)).map(r=>r.o)).size,car=(a,b)=>new Set(R.filter(r=>r.db>=a&&r.db<=b&&!isComp(r)).map(r=>r.o)).size;
     const fat=(a,b)=>R.filter(r=>r.de>=a&&r.de<=b).reduce((t,r)=>t+(r.fp||0),0),mc=(a,b)=>{let n=0,d=0;for(const r of R)if(r.de>=a&&r.de<=b&&r.fe>0&&Math.abs(r.pr)<=1){n+=r.fe*r.pr;d+=r.fe}return d?n/d:0};
     const nov=(a,b,old)=>{const rb=R.filter(r=>r.db>=a&&r.db<=b&&r.pl),pl=new Set(rb.filter(r=>!old.has(pL(r.pl))).map(r=>pL(r.pl))),o=new Set(rb.filter(r=>!old.has(pL(r.pl))).map(r=>r.o)),tot=new Set(rb.map(r=>r.o)).size;return[pl.size,o.size,tot]};
     const n=us.length;
@@ -4347,7 +4423,7 @@ function viewPG(){
   // meta dinâmica do dia: o que falta da meta do mês (até o dia anterior) ÷ dias que restam no mês (contando o dia)
   const need=(goal,done,d)=>Math.max(0,goal-done)/Math.max(1,E-d);
   // meta de caminhões congelada por dia: usa o ticket médio conhecido ATÉ O DIA ANTERIOR (dia d não muda quando os dias passam)
-  const dFe=new Array(Dm).fill(0),dO=new Array(Dm).fill(0);{const sO=new Set();for(const r of DATA.filter(r=>r.db>=M1&&r.db<E&&NS.has(r.u)).sort((a,b)=>a.db-b.db)){dFe[r.db-M1]+=r.fe;if(!sO.has(r.o)){sO.add(r.o);dO[r.db-M1]++}}}
+  const dFe=new Array(Dm).fill(0),dO=new Array(Dm).fill(0);{const sO=new Set();for(const r of DATA.filter(r=>r.db>=M1&&r.db<E&&NS.has(r.u)).sort((a,b)=>a.db-b.db)){dFe[r.db-M1]+=r.fe;if(!isComp(r)&&!sO.has(r.o)){sO.add(r.o);dO[r.db-M1]++}}}
   const tkPrev=(()=>{const[f,o]=tkOf(PM,M1);return dv(f,o)})();
   // "foto" da meta de cada dia: depois que o dia passa, o valor fica guardado e não muda mais
   const SNAP=LS.get("pg-snap",{});let snapD=false;
@@ -4382,7 +4458,7 @@ function viewPG(){
   const sOpts=[["T","TOTAL",names],...C2.flatMap(([c,us])=>[["c:"+c,"📍 "+c,us],...us.map(a=>["a:"+a,"   👤 "+tr(a).toUpperCase(),[a]])])];
   window.__pgSide=key=>{const o=sOpts.find(x=>x[0]===key)||sOpts[0],us=o[2],set=new Set(us),n=us.length||1,gC=mCam*n,gF=mFat*n,cd=new Array(Dm).fill(0),fd=new Array(Dm).fill(0),seen=new Set();
     const kd=new Array(Dm).fill(0);let aK=0;
-    for(const r of DATA){if(!set.has(r.u))continue;if(r.db>=M1&&r.db<E){kd[r.db-M1]+=r.kg;if(!seen.has(r.o)){seen.add(r.o);cd[r.db-M1]++}}if(r.de>=M1&&r.de<E)fd[r.de-M1]+=r.fp||0}
+    for(const r of DATA){if(!set.has(r.u))continue;if(r.db>=M1&&r.db<E){kd[r.db-M1]+=r.kg;if(!isComp(r)&&!seen.has(r.o)){seen.add(r.o);cd[r.db-M1]++}}if(r.de>=M1&&r.de<E)fd[r.de-M1]+=r.fp||0}
     const tF0=v=>`${nf(v/1000,0)} t`;
     // 3 melhores e 3 piores dias úteis (seg–sex) já fechados: pelas toneladas embarcadas (número mostrado), desempate por caminhões
     const cand=[];for(let i=0;i<Dm;i++){const d=M1+i;if(d>=D)break;const[a1,b1,c1]=dparts(d),w=new Date(a1,b1-1,c1).getDay();if(w>=1&&w<=5)cand.push(i)}
@@ -5613,15 +5689,29 @@ function bindDRE(){{/* ordem das colunas do DRE MÊS A MÊS: MÊS, LUCRO, VOLUME
 }
 const TABS=[["pgav","📊 PGAV",viewPG,bindPG],["comissao","EMBARCADOR",viewCalc,bindCalc],["periodo","PERÍODO",()=>viewMetas("P"),()=>bindMetas("P")],["ano","ANO",()=>viewMetas("A"),()=>bindMetas("A")],
   ["analista","ANALISTA ATR",viewATR,bindATR],["clientes","CLIENTES TOMADOR",viewCli,bindCli],["placas","ANÁLISE PLACAS",viewPla,bindPla],["resultado","💰 RESULTADO",viewRes,bindRes],["dre","📑 DRE",viewDRE,bindDRE],["lotes","📦 LOTES",viewLT,bindLT],["metas","🎯 METAS",viewMT,bindMT],["calc","🧮 CALCULADORA",viewCF,bindCF],["mcf","📈 % MCF",viewMF,bindMF]];
-const curTab=()=>{const h=location.hash.slice(1);return TABS.find(t=>t[0]===h)||TABS[0]};
+let RAW_DATA=[],USER_CTX=null,LAST_CREATED_USER=null;
+const normUser=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9\s]/g," ").replace(/\s+/g," ").trim();
+const matchEmbarcador=(rowU,userName)=>{const a=normUser(rowU),b=normUser(userName);if(!a||!b)return false;if(a===b||a.startsWith(b+" ")||b.startsWith(a+" "))return true;const ta=a.split(" ").filter(x=>x.length>1),tb=b.split(" ").filter(x=>x.length>1);return tb.length>0&&tb.every(t=>ta.includes(t))};
+const isEmbOnly=()=>Boolean(USER_CTX&&USER_CTX.isEmbarcadorOnly);
+const visibleTabs=()=>isEmbOnly()?TABS.filter(t=>t[0]!=="dre"):TABS;
+function applyUserScope(){DATA=isEmbOnly()?RAW_DATA.filter(r=>matchEmbarcador(r.u,USER_CTX.name)):RAW_DATA}
+function applyUserUi(){
+  const canMgr=Boolean(USER_CTX&&USER_CTX.canManageUsers),emb=isEmbOnly();
+  if($("btnUsers"))$("btnUsers").hidden=!canMgr;
+  if($("btnUp"))$("btnUp").hidden=emb;
+  if($("drop"))$("drop").hidden=emb;
+  const b=$("userBadge");
+  if(b){if(USER_CTX&&USER_CTX.name){b.hidden=false;b.innerHTML=esc(USER_CTX.name)+(emb?` <em>EMBARCADOR</em>`:"")}else b.hidden=true}
+}
+const curTab=()=>{const h=location.hash.slice(1),vt=visibleTabs();return vt.find(t=>t[0]===h)||vt[0]};
 function render(){
-  const t=curTab();
-  $("tabs").innerHTML=TABS.map(x=>`<button class="tab" role="tab" aria-selected="${x===t}" data-t="${x[0]}">${x[1]}</button>`).join("");
+  const t=curTab(),vt=visibleTabs();
+  $("tabs").innerHTML=vt.map(x=>`<button class="tab" role="tab" aria-selected="${x===t}" data-t="${x[0]}">${x[1]}</button>`).join("");
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{location.hash=b.dataset.t});
   let tg=$("tvGuide");if(!tg){tg=document.createElement("div");tg.id="tvGuide";document.body.appendChild(tg)}
-  tg.innerHTML=`<span>📺</span><select id="tvg_sel" aria-label="Escolher aba">${TABS.map(x=>`<option value="${x[0]}" ${x===t?"selected":""}>${x[1].replace(/^\S+\s(?=[A-Z])/,"")}</option>`).join("")}</select><button type="button" class="thbtn"></button><button type="button" id="tvg_out" title="Sair do modo TV">✕</button>`;THEME.apply();
+  tg.innerHTML=`<span>📺</span><select id="tvg_sel" aria-label="Escolher aba">${vt.map(x=>`<option value="${x[0]}" ${x===t?"selected":""}>${x[1].replace(/^\S+\s(?=[A-Z])/,"")}</option>`).join("")}</select><button type="button" class="thbtn"></button><button type="button" id="tvg_out" title="Sair do modo TV">✕</button>`;THEME.apply();
   $("tvg_sel").onchange=e=>{location.hash=e.target.value};$("tvg_out").onclick=()=>setTV(false);
-  if(!DATA.length){$("view").innerHTML=`<div class="msg info">NENHUMA BASE CARREGADA. CLIQUE EM "ATUALIZAR BASE (ATUA.XLS)" E ESCOLHA O ARQUIVO EXPORTADO DO SISTEMA.</div>`;return}
+  if(!DATA.length){$("view").innerHTML=isEmbOnly()&&RAW_DATA.length?`<div class="msg info">NENHUM RELATÓRIO ENCONTRADO PARA O EMBARCADOR <b>${esc(USER_CTX.name)}</b> NA BASE ATUAL.</div>`:`<div class="msg info">NENHUMA BASE CARREGADA. CLIQUE EM "ATUALIZAR BASE (ATUA.XLS)" E ESCOLHA O ARQUIVO EXPORTADO DO SISTEMA.</div>`;return}
   document.body.appendChild(tg);
   try{$("view").innerHTML=t[2]();t[3]()}catch(e){console.error(e);$("view").innerHTML=`<div class="msg err">ERRO AO MONTAR A ABA: ${esc(e.message)}</div>`}
   // menu do modo TV fica ao lado do botão "SAIR DO MODO TV"
@@ -5648,8 +5738,8 @@ async function importFile(file){
     const {rows,log}=powerQuery(aoa);
     const valid=rows.filter(r=>r.de||r.db);
     if(!valid.length)throw new Error("NENHUMA LINHA COM DATA DE EMISSÃO OU EMBARQUE VÁLIDA FOI ENCONTRADA.");
-    DATA=rows;const n=new Date();STAMP={d:dnum(n.getFullYear(),n.getMonth()+1,n.getDate()),t:n.getHours()*60+n.getMinutes()};SRC=file.name;
-    await IDB.put({rows:DATA,stamp:STAMP,src:SRC});try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"FAROL_ATR_BASE_UPLOADED",payload:{rows:DATA,stamp:STAMP,src:SRC}},window.location.origin)}}catch(e){}
+    RAW_DATA=rows;applyUserScope();const n=new Date();STAMP={d:dnum(n.getFullYear(),n.getMonth()+1,n.getDate()),t:n.getHours()*60+n.getMinutes()};SRC=file.name;
+    await IDB.put({rows:RAW_DATA,stamp:STAMP,src:SRC});try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"FAROL_ATR_BASE_UPLOADED",payload:{rows:RAW_DATA,stamp:STAMP,src:SRC}},window.location.origin)}}catch(e){}
     resetPeriodos();setStamp();render();
     try{BC&&BC.postMessage({t:"base",at:Date.now()})}catch(e){}
     flash("ok",`BASE ATUALIZADA: ${nf(rows.length)} CT-E DE ${esc(file.name)}. ${log.join(" · ")}.`);
@@ -5664,7 +5754,7 @@ function resetPeriodos(){ // nova base: todas as abas voltam para o mês mais re
 }
 const BC=("BroadcastChannel" in window)?new BroadcastChannel("farol-atr"):null;
 if(BC)BC.onmessage=async ev=>{if(!ev.data||ev.data.t!=="base")return;
-  try{const sv=await IDB.get();if(sv&&sv.rows&&sv.rows.length){DATA=sv.rows;DATA.forEach(r=>r.tom=tomN(r.tom));STAMP=sv.stamp;SRC=sv.src||"";CFG=Object.assign(CFG,LS.get("farol-cfg",{}));setStamp();render();
+  try{const sv=await IDB.get();if(sv&&sv.rows&&sv.rows.length){RAW_DATA=sv.rows;RAW_DATA.forEach(r=>r.tom=tomN(r.tom));applyUserScope();STAMP=sv.stamp;SRC=sv.src||"";CFG=Object.assign(CFG,LS.get("farol-cfg",{}));setStamp();render();
     flash("ok","BASE ATUALIZADA EM OUTRA JANELA: "+nf(DATA.length)+" CT-E.")}}catch(e){console.error(e)}};
 $("btnUp").onclick=()=>$("file").click();
 $("file").onchange=e=>{importFile(e.target.files[0]);e.target.value=""};
@@ -5673,15 +5763,60 @@ dz.addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("o
 dz.addEventListener("dragleave",()=>$("drop").classList.remove("on"));
 dz.addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("on");importFile(e.dataTransfer.files[0])});
 
+/* ================= CADASTRO DE USUÁRIOS EXCLUSIVOS FAROL ATR ================= */
+(()=>{
+  const modal=$("userModal"),form=$("uForm"),btn=$("btnUsers"),closeBtn=$("uClose"),cancelBtn=$("uCancel"),
+    msg=$("uMsg"),uName=$("uName"),uLogin=$("uLogin"),uPass=$("uPass"),uProfile=$("uProfile"),
+    uHint=$("uHint"),uCopy=$("uCopy"),uSave=$("uSave"),dl=$("uNamesDl");
+  let loginEdited=false;
+  const slug=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9\s]/g,"").split(/\s+/).filter(Boolean).slice(0,2).join(".");
+  const showMsg=(cls,txt)=>{msg.className="u-msg "+cls;msg.textContent=txt;msg.hidden=false};
+  const openModal=()=>{
+    msg.hidden=true;uCopy.hidden=true;LAST_CREATED_USER=null;loginEdited=false;form.reset();
+    if(dl){const ns=[...new Set(RAW_DATA.map(r=>String(r.u||"").trim()).filter(Boolean))].sort();dl.innerHTML=ns.map(n=>`<option value="${esc(n)}">`).join("")}
+    modal.hidden=false;uName.focus();
+    try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_LIST_USERS"},window.location.origin)}catch(e){}
+  };
+  const closeModal=()=>{modal.hidden=true};
+  if(btn)btn.onclick=openModal;
+  if(closeBtn)closeBtn.onclick=closeModal;
+  if(cancelBtn)cancelBtn.onclick=closeModal;
+  if(modal)modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+  if(uName)uName.addEventListener("input",()=>{if(!loginEdited)uLogin.value=slug(uName.value)});
+  if(uLogin)uLogin.addEventListener("input",()=>{loginEdited=Boolean(uLogin.value.trim());uLogin.value=uLogin.value.replace(/\s+/g,"")});
+  if(uProfile)uProfile.addEventListener("change",()=>{
+    uHint.innerHTML=uProfile.value==="Farol ATR - Embarcador"
+      ?"No perfil <b>Embarcador</b>, o usuário visualiza apenas os próprios relatórios e não possui acesso à aba <b>DRE</b>."
+      :"No perfil <b>Farol ATR</b>, o usuário possui acesso completo às abas e gestão do Farol ATR.";
+  });
+  if(uCopy)uCopy.onclick=async()=>{
+    if(!LAST_CREATED_USER)return;
+    const tx=[`Olá, *${LAST_CREATED_USER.name}*! 👋`,"","Seguem seus dados de acesso ao sistema *Farol ATR*:","","🔗 *Link de Acesso:* https://agromercantil.vercel.app/",`👤 *Usuário:* ${LAST_CREATED_USER.email}`,`🔑 *Senha:* ${LAST_CREATED_USER.password}`,"","_Recomendamos alterar sua senha no primeiro acesso._","Qualquer dúvida, estamos à disposição! 🚛💨"].join("\n");
+    try{await navigator.clipboard.writeText(tx);showMsg("ok","Mensagem de acesso copiada para o WhatsApp!")}catch(e){window.prompt("Copie os dados de acesso:",tx)}
+  };
+  if(form)form.onsubmit=e=>{
+    e.preventDefault();msg.hidden=true;
+    const payload={name:uName.value.trim(),email:uLogin.value.trim().replace(/\s+/g,""),password:uPass.value.trim(),profile:uProfile.value};
+    if(!payload.name||!payload.email||!payload.password){showMsg("err","Preencha nome, login e senha.");return}
+    uSave.disabled=true;uSave.textContent="SALVANDO...";
+    try{window.parent.postMessage({type:"FAROL_ATR_CREATE_USER",payload},window.location.origin)}catch(err){uSave.disabled=false;uSave.textContent="CADASTRAR USUÁRIO";showMsg("err","Erro ao comunicar com o sistema.")}
+  };
+})();
+
 /* ================= INÍCIO ================= */
-window.addEventListener("message",async ev=>{if(ev.origin!==window.location.origin||!ev.data)return;if(ev.data.type==="FAROL_ATR_SYNC_STATUS"){const d=ev.data;if(d.phase==="save"){if(d.ok)flash("ok","BASE SALVA NA NUVEM E SINCRONIZADA PARA TODOS OS DISPOSITIVOS.");else flash("err","ERRO AO SALVAR NA NUVEM: "+esc(d.error||"erro"))}else if(d.phase==="load"){if(d.empty&&DATA.length){try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"FAROL_ATR_BASE_UPLOADED",payload:{rows:DATA,stamp:STAMP,src:SRC}},window.location.origin)}}catch(e){}}else if(!DATA.length){if(d.error)flash("err","NÃO FOI POSSÍVEL BUSCAR A BASE NA NUVEM: "+esc(d.error));else flash("info","NENHUMA BASE ANEXADA NA NUVEM AINDA. ANEXE O ATUA.XLS NO COMPUTADOR PARA SINCRONIZAR.")}}return}if(ev.data.type!=="FAROL_ATR_LOAD_REMOTE_BASE")return;const p=ev.data.payload;if(!p||!Array.isArray(p.rows)||!p.rows.length)return;const curS=(STAMP&&STAMP.d?STAMP.d*1440+(STAMP.t||0):0),remS=(p.stamp&&p.stamp.d?p.stamp.d*1440+(p.stamp.t||0):0);if(DATA.length&&curS>remS)return;if(DATA.length&&curS===remS&&SRC===p.src)return;DATA=p.rows;DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});STAMP=p.stamp;SRC=p.src||"ATUA.XLSX";await IDB.put({rows:DATA,stamp:STAMP,src:SRC});resetPeriodos();setStamp();render();flash("ok","ÚLTIMA BASE ATUA SINCRONIZADA: "+nf(DATA.length)+" CT-E ("+esc(SRC)+").")});
+window.addEventListener("message",async ev=>{if(ev.origin!==window.location.origin||!ev.data)return;
+  if(ev.data.type==="FAROL_ATR_USER_CONTEXT"){USER_CTX=ev.data.payload||null;applyUserUi();applyUserScope();setStamp();render();return}
+  if(ev.data.type==="FAROL_ATR_USERS_LIST"){const box=$("uListBox"),ls=$("uList"),arr=Array.isArray(ev.data.payload)?ev.data.payload:[];if(box&&ls){box.hidden=!arr.length;ls.innerHTML=arr.map(u=>`<div class="u-li"><div><b>${esc(u.name)}</b> <span>(${esc(u.email)})</span></div><span class="u-tag ${u.profile==="Farol ATR - Embarcador"?"emb":"adm"}">${u.profile==="Farol ATR - Embarcador"?"Embarcador":"Farol ATR"}</span></div>`).join("")}return}
+  if(ev.data.type==="FAROL_ATR_USER_CREATED"){const uSave=$("uSave"),uCopy=$("uCopy"),uMsg=$("uMsg");if(uSave){uSave.disabled=false;uSave.textContent="CADASTRAR USUÁRIO"}if(ev.data.ok){LAST_CREATED_USER=ev.data.user;if(uMsg){uMsg.className="u-msg ok";uMsg.textContent=`Usuário "${ev.data.user.name}" (${ev.data.user.email}) cadastrado com sucesso!`;uMsg.hidden=false}if(uCopy)uCopy.hidden=false;try{window.parent.postMessage({type:"FAROL_ATR_LIST_USERS"},window.location.origin)}catch(e){}}else{if(uMsg){uMsg.className="u-msg err";uMsg.textContent=ev.data.error||"Erro ao cadastrar usuário.";uMsg.hidden=false}}return}
+  if(ev.data.type==="FAROL_ATR_SYNC_STATUS"){const d=ev.data;if(d.phase==="save"){if(d.ok)flash("ok","BASE SALVA NA NUVEM E SINCRONIZADA PARA TODOS OS DISPOSITIVOS.");else flash("err","ERRO AO SALVAR NA NUVEM: "+esc(d.error||"erro"))}else if(d.phase==="load"){if(d.empty&&RAW_DATA.length){try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"FAROL_ATR_BASE_UPLOADED",payload:{rows:RAW_DATA,stamp:STAMP,src:SRC}},window.location.origin)}}catch(e){}}else if(!RAW_DATA.length){if(d.error)flash("err","NÃO FOI POSSÍVEL BUSCAR A BASE NA NUVEM: "+esc(d.error));else flash("info","NENHUMA BASE ANEXADA NA NUVEM AINDA. ANEXE O ATUA.XLS NO COMPUTADOR PARA SINCRONIZAR.")}}return}
+  if(ev.data.type!=="FAROL_ATR_LOAD_REMOTE_BASE")return;const p=ev.data.payload;if(!p||!Array.isArray(p.rows)||!p.rows.length)return;const curS=(STAMP&&STAMP.d?STAMP.d*1440+(STAMP.t||0):0),remS=(p.stamp&&p.stamp.d?p.stamp.d*1440+(p.stamp.t||0):0);if(RAW_DATA.length&&curS>remS)return;if(RAW_DATA.length&&curS===remS&&SRC===p.src)return;RAW_DATA=p.rows;RAW_DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});applyUserScope();STAMP=p.stamp;SRC=p.src||"ATUA.XLSX";await IDB.put({rows:RAW_DATA,stamp:STAMP,src:SRC});resetPeriodos();setStamp();render();flash("ok","ÚLTIMA BASE ATUA SINCRONIZADA: "+nf(DATA.length)+" CT-E ("+esc(SRC)+").")});
 (async function boot(){
   render();
   const saved=await IDB.get();
-  if(saved&&saved.rows&&saved.rows.length&&"fp" in saved.rows[0]){DATA=saved.rows;DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});STAMP=saved.stamp;SRC=saved.src||""}
+  if(saved&&saved.rows&&saved.rows.length&&"fp" in saved.rows[0]){RAW_DATA=saved.rows;RAW_DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});applyUserScope();STAMP=saved.stamp;SRC=saved.src||""}
   else{
     if(saved&&saved.rows&&saved.rows.length)flash("info","A VERSÃO NOVA PRECISA DO ATUA.XLS DE NOVO (AGORA LÊ VL_BASE_EMPRESA PARA A COMISSÃO). CLIQUE EM ATUALIZAR BASE.");
-    if(!(window.parent&&window.parent!==window)){try{const res=await fetch("atua_seed.json");const seed=await res.json();DATA=fromSeed(seed);const p=pDate(seed.stamp);STAMP=p;SRC="FAROL_ATR.XLSX (ÚLTIMO REFRESH)"}catch(e){flash("err","NÃO CONSEGUI CARREGAR A BASE INICIAL. USE ATUALIZAR BASE PARA CARREGAR O ATUA.XLS.")}}else{flash("info","SINCRONIZANDO ÚLTIMA BASE ANEXADA...")}
+    if(!(window.parent&&window.parent!==window)){try{const res=await fetch("atua_seed.json");const seed=await res.json();RAW_DATA=fromSeed(seed);applyUserScope();const p=pDate(seed.stamp);STAMP=p;SRC="FAROL_ATR.XLSX (ÚLTIMO REFRESH)"}catch(e){flash("err","NÃO CONSEGUI CARREGAR A BASE INICIAL. USE ATUALIZAR BASE PARA CARREGAR O ATUA.XLS.")}}else{flash("info","SINCRONIZANDO ÚLTIMA BASE ANEXADA...")}
 
   }
   setStamp();render();try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"FAROL_ATR_REQUEST_REMOTE_BASE"},window.location.origin)}}catch(e){}

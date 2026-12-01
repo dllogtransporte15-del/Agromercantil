@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { can } from '../auth';
+import { can, isFarolAtrOnlyProfile } from '../auth';
 import { useToast } from '../hooks/useToast';
 import { Page, ProfilePermissions, User, UserProfile } from '../types';
 
@@ -68,7 +68,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }
 
   const effectiveRedirectTo =
-    currentUser?.profile === UserProfile.FarolAtr && redirectTo === '/'
+    isFarolAtrOnlyProfile(currentUser?.profile) && redirectTo === '/'
       ? '/farol-atr'
       : redirectTo;
 

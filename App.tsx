@@ -8,7 +8,7 @@ import { CargoStatus, ShipmentStatus, UserProfile, TicketStatus, TicketPriority,
 import { formatId, isCteApplicableForStatus, getShipmentCte, getShipmentCteEmissionDate, findCargoById, findProductForCargo, checkRequiresRiskManagement } from './utils';
 import { extractFiscalDocNumbers, isCteDocType } from './utils/fiscalDocParser';
 import { calculateAdvanceAndBalance, ADVANCE_ELIGIBLE_STATUSES, isShipment100PercentAdvance, isShipment0PercentAdvance } from './utils/freightCalculation';
-import { INITIAL_PERMISSIONS, can, isDemoUser, isDeveloperUser, isAdminUser, filterVisibleUsers } from './auth';
+import { INITIAL_PERMISSIONS, can, isDemoUser, isDeveloperUser, isAdminUser, isFarolAtrOnlyProfile, filterVisibleUsers } from './auth';
 import { useToast } from './hooks/useToast';
 import { useAuthStore } from './hooks/store/useAuthStore';
 import { resolveAppUserFromSupabaseSession, signOutSupabase } from './services/supabaseAuthService';
@@ -352,7 +352,7 @@ const App: React.FC = () => {
 
   useEffect(() => {
     if (currentUser?.id && !isLoading) {
-      if (currentUser?.profile !== UserProfile.Cliente && currentUser?.profile !== UserProfile.FarolAtr && shouldShowUpdateModal(currentUser)) {
+      if (currentUser?.profile !== UserProfile.Cliente && !isFarolAtrOnlyProfile(currentUser?.profile) && shouldShowUpdateModal(currentUser)) {
         const timer = setTimeout(() => {
           setIsUpdateModalOpen(true);
         }, 800);
@@ -5082,9 +5082,9 @@ const App: React.FC = () => {
     return (
       <React.Suspense fallback={<PageLoadingFallback />}>
         <Routes>
-          <Route path="/login" element={<Navigate to={currentUser.profile === UserProfile.FarolAtr ? "/farol-atr" : "/"} replace />} />
-          <Route path="/" element={currentUser.profile === UserProfile.FarolAtr ? <Navigate to="/farol-atr" replace /> : guard(undefined, <DashboardPage cargos={cargos} shipments={visibleShipments} users={visibleUsers} currentUser={currentUser} clients={clients} products={products} companyLogo={companyLogo} vehicles={vehicles} drivers={drivers} owners={owners} onDeleteAttachment={handleDeleteShipmentAttachment} onUpdateAttachment={handleUpdateShipmentAttachment} onUpdateShipmentData={handleUpdateShipmentData} onAddAttachments={handleAddShipmentAttachments} onUpdateAnttAndBankDetails={handleUpdateShipmentAnttAndBankDetails} onUpdatePrice={handleUpdateShipmentPrice} onSwapCargo={handleSwapCargo} freightOffers={freightOffers} onSaveFreightOffer={handleSaveFreightOffer} onAcceptFreightOffer={handleAcceptFreightOffer} onConvertToCargo={(offer) => { setOfferToConvert(offer); setCurrentPage('loads'); }} onCreateShipment={handleCreateShipment} allShipments={shipments} riskQueryOptions={riskQueryOptions} realtimeStatus={realtimeStatus} lastSyncTime={lastSyncTime} onRefreshData={loadAllData} />)} />
-          <Route path="/dashboard" element={<Navigate to={currentUser.profile === UserProfile.FarolAtr ? "/farol-atr" : "/"} replace />} />
+          <Route path="/login" element={<Navigate to={isFarolAtrOnlyProfile(currentUser.profile) ? "/farol-atr" : "/"} replace />} />
+          <Route path="/" element={isFarolAtrOnlyProfile(currentUser.profile) ? <Navigate to="/farol-atr" replace /> : guard(undefined, <DashboardPage cargos={cargos} shipments={visibleShipments} users={visibleUsers} currentUser={currentUser} clients={clients} products={products} companyLogo={companyLogo} vehicles={vehicles} drivers={drivers} owners={owners} onDeleteAttachment={handleDeleteShipmentAttachment} onUpdateAttachment={handleUpdateShipmentAttachment} onUpdateShipmentData={handleUpdateShipmentData} onAddAttachments={handleAddShipmentAttachments} onUpdateAnttAndBankDetails={handleUpdateShipmentAnttAndBankDetails} onUpdatePrice={handleUpdateShipmentPrice} onSwapCargo={handleSwapCargo} freightOffers={freightOffers} onSaveFreightOffer={handleSaveFreightOffer} onAcceptFreightOffer={handleAcceptFreightOffer} onConvertToCargo={(offer) => { setOfferToConvert(offer); setCurrentPage('loads'); }} onCreateShipment={handleCreateShipment} allShipments={shipments} riskQueryOptions={riskQueryOptions} realtimeStatus={realtimeStatus} lastSyncTime={lastSyncTime} onRefreshData={loadAllData} />)} />
+          <Route path="/dashboard" element={<Navigate to={isFarolAtrOnlyProfile(currentUser.profile) ? "/farol-atr" : "/"} replace />} />
           <Route path="/clients" element={guard('clients', <ClientsPage clients={clients} setClients={setClients} onSaveClient={handleSaveClient} onDeleteClient={handleDeleteClient} onMergeClients={handleMergeClients} currentUser={currentUser} profilePermissions={profilePermissions} loadingOrderModels={loadingOrderModels} />)} />
           <Route path="/owners" element={guard('owners', <OwnersPage owners={owners} setOwners={setOwners} onSaveOwner={handleSaveOwner} currentUser={currentUser} profilePermissions={profilePermissions} vehicles={vehicles} drivers={drivers} shipments={shipments} />)} />
           <Route path="/drivers" element={guard('drivers', <DriversPage drivers={drivers} setDrivers={setDrivers} onSaveDriver={handleSaveDriver} owners={owners} currentUser={currentUser} profilePermissions={profilePermissions} shipments={visibleShipments} cargos={cargos} />)} />
@@ -5124,7 +5124,7 @@ const App: React.FC = () => {
           <Route path="/curso-embarcador" element={<ShipperCoursePage currentUser={currentUser} onBackToApp={currentUser?.profile !== UserProfile.Aluno ? () => navigate('/') : undefined} onLogout={handleLogout} />} />
           <Route path="/curso" element={<Navigate to="/curso-embarcador" replace />} />
           <Route path="/curso-aluno" element={<Navigate to="/curso-embarcador" replace />} />
-          <Route path="*" element={currentUser.profile === UserProfile.FarolAtr ? <Navigate to="/farol-atr" replace /> : guard(undefined, <DashboardPage cargos={cargos} shipments={visibleShipments} users={visibleUsers} currentUser={currentUser} clients={clients} products={products} companyLogo={companyLogo} vehicles={vehicles} drivers={drivers} onDeleteAttachment={handleDeleteShipmentAttachment} onUpdateAttachment={handleUpdateShipmentAttachment} onUpdateShipmentData={handleUpdateShipmentData} onAddAttachments={handleAddShipmentAttachments} onUpdateAnttAndBankDetails={handleUpdateShipmentAnttAndBankDetails} onUpdatePrice={handleUpdateShipmentPrice} onSwapCargo={handleSwapCargo} freightOffers={freightOffers} onSaveFreightOffer={handleSaveFreightOffer} onAcceptFreightOffer={handleAcceptFreightOffer} onDeleteFreightOffer={handleDeleteFreightOffer} onCreateShipment={handleCreateShipment} allShipments={shipments} riskQueryOptions={riskQueryOptions} realtimeStatus={realtimeStatus} lastSyncTime={lastSyncTime} onRefreshData={loadAllData} />)} />
+          <Route path="*" element={isFarolAtrOnlyProfile(currentUser.profile) ? <Navigate to="/farol-atr" replace /> : guard(undefined, <DashboardPage cargos={cargos} shipments={visibleShipments} users={visibleUsers} currentUser={currentUser} clients={clients} products={products} companyLogo={companyLogo} vehicles={vehicles} drivers={drivers} onDeleteAttachment={handleDeleteShipmentAttachment} onUpdateAttachment={handleUpdateShipmentAttachment} onUpdateShipmentData={handleUpdateShipmentData} onAddAttachments={handleAddShipmentAttachments} onUpdateAnttAndBankDetails={handleUpdateShipmentAnttAndBankDetails} onUpdatePrice={handleUpdateShipmentPrice} onSwapCargo={handleSwapCargo} freightOffers={freightOffers} onSaveFreightOffer={handleSaveFreightOffer} onAcceptFreightOffer={handleAcceptFreightOffer} onDeleteFreightOffer={handleDeleteFreightOffer} onCreateShipment={handleCreateShipment} allShipments={shipments} riskQueryOptions={riskQueryOptions} realtimeStatus={realtimeStatus} lastSyncTime={lastSyncTime} onRefreshData={loadAllData} />)} />
         </Routes>
       </React.Suspense>
     );
@@ -5366,7 +5366,7 @@ const App: React.FC = () => {
         onRefuseOrderRequest={handleRefuseOrderRequestFromNotification}
         onSaveFreightOffer={handleSaveFreightOffer}
         onOpenUpdates={() => {
-          if (currentUser?.profile !== UserProfile.Cliente && currentUser?.profile !== UserProfile.FarolAtr) {
+          if (currentUser?.profile !== UserProfile.Cliente && !isFarolAtrOnlyProfile(currentUser?.profile)) {
             setIsUpdateModalOpen(true);
           }
         }}
@@ -5496,7 +5496,7 @@ const App: React.FC = () => {
         />
       )}
       <SystemUpdateModal
-        isOpen={isUpdateModalOpen && currentUser?.profile !== UserProfile.Cliente && currentUser?.profile !== UserProfile.FarolAtr}
+        isOpen={isUpdateModalOpen && currentUser?.profile !== UserProfile.Cliente && !isFarolAtrOnlyProfile(currentUser?.profile)}
         onClose={() => setIsUpdateModalOpen(false)}
         currentUser={currentUser}
       />

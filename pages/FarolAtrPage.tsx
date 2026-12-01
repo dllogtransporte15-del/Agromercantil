@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { LogOut } from 'lucide-react';
+import { upsertUser } from '../lib/db';
+import { supabase } from '../supabase';
 import { fetchLatestFarolAtrBaseWithStatus, saveLatestFarolAtrBase } from '../services/farolAtrService';
-import type { User } from '../types';
+import { UserProfile, type User } from '../types';
 import { SYSTEM_RELEASES } from '../utils/systemUpdates';
 
 // Cache-busting: o parâmetro de versão força o navegador/Service Worker a buscar sempre
@@ -21,7 +23,29 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
 }) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
+  const pushUserContextToIframe = useCallback(() => {
+    const targetWindow = iframeRef.current?.contentWindow;
+    if (!targetWindow || !currentUser) return;
+
+    targetWindow.postMessage(
+      {
+        type: 'FAROL_ATR_USER_CONTEXT',
+        payload: {
+          id: currentUser.id,
+          name: currentUser.name,
+          email: currentUser.email,
+          profile: currentUser.profile,
+          isEmbarcadorOnly: currentUser.profile === UserProfile.FarolAtrEmbarcador,
+          canManageUsers: currentUser.profile !== UserProfile.FarolAtrEmbarcador,
+        },
+      },
+      window.location.origin
+    );
+  }, [currentUser]);
+
   const pushLatestBaseToIframe = useCallback(async () => {
+    pushUserContextToIframe();
+
     const { data: remoteBase, error } = await fetchLatestFarolAtrBaseWithStatus();
     const targetWindow = iframeRef.current?.contentWindow;
     if (!targetWindow) return;
@@ -43,7 +67,11 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
         window.location.origin
       );
     }
-  }, []);
+  }, [pushUserContextToIframe]);
+
+  useEffect(() => {
+    pushUserContextToIframe();
+  }, [pushUserContextToIframe]);
 
   useEffect(() => {
     const handleMessage = async (event: MessageEvent) => {
@@ -52,6 +80,7 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
       if (event.data.type === 'FAROL_ATR_REQUEST_REMOTE_BASE') {
         await pushLatestBaseToIframe();
       } else if (event.data.type === 'FAROL_ATR_BASE_UPLOADED' && event.data.payload?.rows?.length) {
+        if (currentUser?.profile === UserProfile.FarolAtrEmbarcador) return;
         const res = await saveLatestFarolAtrBase(event.data.payload, currentUser);
         iframeRef.current?.contentWindow?.postMessage(
           {
@@ -62,6 +91,88 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
           },
           window.location.origin
         );
+      } else if (event.data.type === 'FAROL_ATR_LIST_USERS') {
+        if (!currentUser || currentUser.profile === UserProfile.FarolAtrEmbarcador) return;
+        const { data } = await supabase
+          .from('app_users')
+          .select('id, name, email, profile, active')
+          .in('profile', [UserProfile.FarolAtr, UserProfile.FarolAtrEmbarcador])
+          .order('name', { ascending: true });
+        iframeRef.current?.contentWindow?.postMessage(
+          { type: 'FAROL_ATR_USERS_LIST', payload: data || [] },
+          window.location.origin
+        );
+      } else if (event.data.type === 'FAROL_ATR_CREATE_USER') {
+        const targetWindow = iframeRef.current?.contentWindow;
+        if (!currentUser || currentUser.profile === UserProfile.FarolAtrEmbarcador) {
+          targetWindow?.postMessage(
+            { type: 'FAROL_ATR_USER_CREATED', ok: false, error: 'Sem permissão para cadastrar usuários.' },
+            window.location.origin
+          );
+          return;
+        }
+
+        const raw = event.data.payload || {};
+        const cleanName = String(raw.name || '').trim();
+        const cleanLogin = String(raw.email || '').trim().replace(/\s+/g, '');
+        const cleanPassword = String(raw.password || '').trim();
+        const targetProfile =
+          raw.profile === UserProfile.FarolAtrEmbarcador
+            ? UserProfile.FarolAtrEmbarcador
+            : UserProfile.FarolAtr;
+
+        if (!cleanName || !cleanLogin || !cleanPassword) {
+          targetWindow?.postMessage(
+            { type: 'FAROL_ATR_USER_CREATED', ok: false, error: 'Preencha nome, login e senha.' },
+            window.location.origin
+          );
+          return;
+        }
+
+        try {
+          const { data: existing } = await supabase
+            .from('app_users')
+            .select('id')
+            .ilike('email', cleanLogin)
+            .maybeSingle();
+
+          if (existing?.id) {
+            targetWindow?.postMessage(
+              { type: 'FAROL_ATR_USER_CREATED', ok: false, error: `Já existe um usuário com o login "${cleanLogin}".` },
+              window.location.origin
+            );
+            return;
+          }
+
+          const newUser: User = {
+            id: `USR-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: cleanName,
+            email: cleanLogin,
+            password: cleanPassword,
+            profile: targetProfile,
+            active: true,
+          };
+
+          await upsertUser(newUser);
+
+          targetWindow?.postMessage(
+            {
+              type: 'FAROL_ATR_USER_CREATED',
+              ok: true,
+              user: { name: cleanName, email: cleanLogin, password: cleanPassword, profile: targetProfile },
+            },
+            window.location.origin
+          );
+        } catch (err: any) {
+          targetWindow?.postMessage(
+            {
+              type: 'FAROL_ATR_USER_CREATED',
+              ok: false,
+              error: err?.message || 'Não foi possível salvar o usuário.',
+            },
+            window.location.origin
+          );
+        }
       }
     };
 

@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { can, isDemoUser, isDeveloperUser, isInternalUser } from '../auth';
+import { can, isDemoUser, isDeveloperUser, isFarolAtrOnlyProfile, isInternalUser } from '../auth';
 import { ShipperCourseModal } from './ShipperCourseModal';
 import NotificationBell from './NotificationBell';
 import { DashboardIcon } from './icons/DashboardIcon';
@@ -384,7 +384,7 @@ const TopNavBar: React.FC<TopNavBarProps> = ({
              </div>
 
               {/* Botão de Novidades / Atualizações do Sistema */}
-              {user.profile !== UserProfile.Cliente && user.profile !== UserProfile.FarolAtr && (
+              {user.profile !== UserProfile.Cliente && !isFarolAtrOnlyProfile(user.profile) && (
                 <button
                   type="button"
                   onClick={onOpenUpdates}
@@ -546,7 +546,7 @@ const TopNavBar: React.FC<TopNavBarProps> = ({
                           <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">Site</span>
                       </button>
 
-                      {user.profile !== UserProfile.Cliente && user.profile !== UserProfile.FarolAtr && (
+                      {user.profile !== UserProfile.Cliente && !isFarolAtrOnlyProfile(user.profile) && (
                         <button 
                           onClick={() => {
                             handleDropdownToggle('user');
