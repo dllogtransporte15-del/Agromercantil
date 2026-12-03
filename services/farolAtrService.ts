@@ -19,10 +19,15 @@ export interface FarolAtrSaveResult {
   error?: string;
 }
 
+export type FarolAtrBaseKey = 'latest' | 'cad_oc' | 'cad_mdfe';
+
 const TABLE = 'farol_atr_bases';
 const LATEST_ID = 'latest';
 // Cada pedaço fica pequeno o suficiente para gravar bem abaixo do statement_timeout do Supabase.
 const CHUNK_CHARS = 350_000;
+
+const chunkPrefixFor = (key: FarolAtrBaseKey) =>
+  key === 'latest' ? 'chunk_' : `chunk_${key}_`;
 
 const MISSING_TABLE_MSG =
   'A TABELA farol_atr_bases NÃO EXISTE NO SUPABASE. EXECUTE O SCRIPT supabase/migrations/20261129_farol_atr_bases.sql NO SQL EDITOR E ANEXE O ATUA.XLS DE NOVO NO COMPUTADOR.';
@@ -84,20 +89,23 @@ export async function fetchLatestFarolAtrBase(): Promise<FarolAtrBasePayload | n
   return res.data;
 }
 
-export async function fetchLatestFarolAtrBaseWithStatus(): Promise<FarolAtrFetchResult> {
+export async function fetchLatestFarolAtrBaseWithStatus(
+  key: FarolAtrBaseKey = LATEST_ID
+): Promise<FarolAtrFetchResult> {
   try {
     const { data: meta, error } = await supabase
       .from(TABLE)
       .select('file_name, stamp_d, stamp_t, updated_at, updated_by_name, data_version, chunk_count, encoding')
-      .eq('id', LATEST_ID)
+      .eq('id', key)
       .maybeSingle();
 
     if (error) {
-      console.warn('Erro ao buscar última base do Farol ATR no Supabase:', error.message);
+      console.warn(`Erro ao buscar base (${key}) do Farol ATR no Supabase:`, error.message);
       return { data: null, error: friendlyError(error) };
     }
     if (!meta || !meta.data_version || !meta.chunk_count) return { data: null };
 
+    const prefix = chunkPrefixFor(key);
     // Busca os pedaços um a um (consultas curtas, sem risco de timeout)
     const parts: string[] = new Array(meta.chunk_count);
     await Promise.all(
@@ -105,7 +113,7 @@ export async function fetchLatestFarolAtrBaseWithStatus(): Promise<FarolAtrFetch
         const { data: chunk, error: chunkErr } = await supabase
           .from(TABLE)
           .select('data_chunk')
-          .eq('id', `chunk_${meta.data_version}_${i}`)
+          .eq('id', `${prefix}${meta.data_version}_${i}`)
           .maybeSingle();
         if (chunkErr) throw chunkErr;
         if (!chunk?.data_chunk) throw new Error(`Pedaço ${i + 1}/${meta.chunk_count} da base não encontrado`);
@@ -137,7 +145,8 @@ export async function fetchLatestFarolAtrBaseWithStatus(): Promise<FarolAtrFetch
 
 export async function saveLatestFarolAtrBase(
   payload: FarolAtrBasePayload,
-  currentUser?: User | null
+  currentUser?: User | null,
+  key: FarolAtrBaseKey = LATEST_ID
 ): Promise<FarolAtrSaveResult> {
   try {
     const json = JSON.stringify(payload.rows);
@@ -145,6 +154,7 @@ export async function saveLatestFarolAtrBase(
     const body = encoding === 'gzip-b64' ? await gzipToBase64(json) : json;
 
     const version = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const prefix = chunkPrefixFor(key);
     const chunks: string[] = [];
     for (let i = 0; i < body.length; i += CHUNK_CHARS) chunks.push(body.slice(i, i + CHUNK_CHARS));
 
@@ -163,7 +173,7 @@ export async function saveLatestFarolAtrBase(
     for (let i = 0; i < chunks.length; i++) {
       const { error } = await supabase.from(TABLE).insert({
         ...common,
-        id: `chunk_${version}_${i}`,
+        id: `${prefix}${version}_${i}`,
         chunk_index: i,
         chunk_count: chunks.length,
         row_count: 0,
@@ -171,17 +181,17 @@ export async function saveLatestFarolAtrBase(
         data_chunk: chunks[i],
       });
       if (error) {
-        console.warn(`Erro ao salvar pedaço ${i + 1}/${chunks.length} da base do Farol ATR:`, error.message);
-        await supabase.from(TABLE).delete().eq('data_version', version).like('id', 'chunk_%');
+        console.warn(`Erro ao salvar pedaço ${i + 1}/${chunks.length} (${key}) do Farol ATR:`, error.message);
+        await supabase.from(TABLE).delete().eq('data_version', version).like('id', `${prefix}%`);
         return { ok: false, error: friendlyError(error) };
       }
     }
 
-    // 2) Aponta a "latest" para a nova versão (troca atômica)
+    // 2) Aponta o registro principal para a nova versão (troca atômica)
     const { error: metaErr } = await supabase.from(TABLE).upsert(
       {
         ...common,
-        id: LATEST_ID,
+        id: key,
         chunk_index: null,
         chunk_count: chunks.length,
         row_count: payload.rows.length,
@@ -191,22 +201,29 @@ export async function saveLatestFarolAtrBase(
       { onConflict: 'id' }
     );
     if (metaErr) {
-      console.warn('Erro ao salvar base do Farol ATR no Supabase:', metaErr.message);
-      await supabase.from(TABLE).delete().eq('data_version', version).like('id', 'chunk_%');
+      console.warn(`Erro ao salvar base (${key}) do Farol ATR no Supabase:`, metaErr.message);
+      await supabase.from(TABLE).delete().eq('data_version', version).like('id', `${prefix}%`);
       return { ok: false, error: friendlyError(metaErr) };
     }
 
-    // 3) Remove pedaços de versões anteriores (falha aqui não afeta a base atual)
-    const { error: cleanErr } = await supabase
-      .from(TABLE)
-      .delete()
-      .like('id', 'chunk_%')
-      .neq('data_version', version);
-    if (cleanErr) console.warn('Não foi possível limpar versões antigas do Farol ATR:', cleanErr.message);
+    // 3) Remove pedaços de versões anteriores apenas desta chave
+    let cleanQ = supabase.from(TABLE).delete().like('id', `${prefix}%`).neq('data_version', version);
+    if (key === 'latest') cleanQ = cleanQ.not('id', 'like', 'chunk_cad_%');
+    const { error: cleanErr } = await cleanQ;
+    if (cleanErr) console.warn(`Não foi possível limpar versões antigas (${key}) do Farol ATR:`, cleanErr.message);
 
     return { ok: true };
   } catch (err: any) {
-    console.warn('Falha ao persistir base do Farol ATR no Supabase:', err);
+    console.warn(`Falha ao persistir base (${key}) do Farol ATR no Supabase:`, err);
     return { ok: false, error: friendlyError(err) || 'Falha ao salvar no Supabase' };
+  }
+}
+
+export async function clearFarolAtrBase(key: 'cad_oc' | 'cad_mdfe'): Promise<void> {
+  try {
+    await supabase.from(TABLE).delete().eq('id', key);
+    await supabase.from(TABLE).delete().like('id', `${chunkPrefixFor(key)}%`);
+  } catch (err) {
+    console.warn(`Falha ao limpar base (${key}) do Farol ATR:`, err);
   }
 }

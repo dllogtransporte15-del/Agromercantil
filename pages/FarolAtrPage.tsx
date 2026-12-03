@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef } from 'react';
 import { LogOut } from 'lucide-react';
 import { upsertUser } from '../lib/db';
 import { supabase } from '../supabase';
-import { fetchLatestFarolAtrBaseWithStatus, saveLatestFarolAtrBase } from '../services/farolAtrService';
+import { clearFarolAtrBase, fetchLatestFarolAtrBaseWithStatus, saveLatestFarolAtrBase } from '../services/farolAtrService';
 import { UserProfile, type User } from '../types';
 import { SYSTEM_RELEASES } from '../utils/systemUpdates';
 
@@ -46,9 +46,20 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
   const pushLatestBaseToIframe = useCallback(async () => {
     pushUserContextToIframe();
 
-    const { data: remoteBase, error } = await fetchLatestFarolAtrBaseWithStatus();
+    const [{ data: remoteBase, error }, { data: cadOc }, { data: cadMdfe }] = await Promise.all([
+      fetchLatestFarolAtrBaseWithStatus('latest'),
+      fetchLatestFarolAtrBaseWithStatus('cad_oc'),
+      fetchLatestFarolAtrBaseWithStatus('cad_mdfe'),
+    ]);
     const targetWindow = iframeRef.current?.contentWindow;
     if (!targetWindow) return;
+
+    if (cadOc || cadMdfe) {
+      targetWindow.postMessage(
+        { type: 'FAROL_ATR_LOAD_CAD_BASE', payload: { oc: cadOc || null, mdfe: cadMdfe || null } },
+        window.location.origin
+      );
+    }
 
     if (remoteBase) {
       targetWindow.postMessage(
@@ -91,6 +102,28 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
           },
           window.location.origin
         );
+      } else if (event.data.type === 'FAROL_ATR_CAD_UPLOADED' && event.data.payload?.rows?.length) {
+        if (currentUser?.profile === UserProfile.FarolAtrEmbarcador) return;
+        const p = event.data.payload;
+        const key = p.kind === 'MDFE' ? 'cad_mdfe' : 'cad_oc';
+        const res = await saveLatestFarolAtrBase(
+          { rows: p.rows, stamp: p.stamp || { d: 0, t: 0 }, src: p.name || key.toUpperCase() },
+          currentUser,
+          key
+        );
+        iframeRef.current?.contentWindow?.postMessage(
+          {
+            type: 'FAROL_ATR_CAD_SYNC_STATUS',
+            kind: p.kind,
+            ok: res.ok,
+            error: res.error,
+          },
+          window.location.origin
+        );
+      } else if (event.data.type === 'FAROL_ATR_CAD_CLEARED') {
+        if (currentUser?.profile === UserProfile.FarolAtrEmbarcador) return;
+        const key = event.data.payload?.kind === 'MDFE' ? 'cad_mdfe' : 'cad_oc';
+        await clearFarolAtrBase(key);
       } else if (event.data.type === 'FAROL_ATR_LIST_USERS') {
         if (!currentUser || currentUser.profile === UserProfile.FarolAtrEmbarcador) return;
         const { data } = await supabase

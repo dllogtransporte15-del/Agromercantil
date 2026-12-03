@@ -2732,6 +2732,16 @@ body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
 :root[data-theme="dark"] .cad-bdg.dd1{background:rgba(56,189,248,.18);color:#7dd3fc;border-color:rgba(56,189,248,.4)}
 :root[data-theme="dark"] .cad-bdg.at{background:rgba(168,85,247,.18);color:#d8b4fe;border-color:rgba(168,85,247,.4)}
 :root[data-theme="dark"] .cad-warn-tx{color:#facc15}
+.cad-lbtn{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.cad-lbtn:hover{background:var(--accent-soft);border-color:var(--ok)}
+.cad-qbtn{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.cad-qbtn:hover{color:var(--ok)}
+.cad-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+.cad-md{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(1120px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden}
+.cad-md-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
+.cad-md-hd h3{margin:0;font-size:15px;font-weight:800;color:var(--ink)}
+.cad-md-hd small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.cad-md-bd{overflow:auto;padding:12px 16px}
 </style>
 
 <header class="top">
@@ -5779,6 +5789,11 @@ function cadParseOC(aoa){
       u:tr(g(r,"nm_pessoa_usuario")),
       ctrc,ctrcK,
       placa,placaK:cadPlacaKey(placa),
+      carreta:s(g(r,"ds_placa_carreta")).toUpperCase(),
+      modelo:s(g(r,"nm_modelo")),
+      embCli:s(g(r,"nm_pessoa_embarque")),
+      cidOri:s(g(r,"nm_cidade_origem")),
+      ufOri:s(g(r,"ds_sigla_origem")).toUpperCase(),
       mot:s(g(r,"nm_pessoa_motorista")),tel:s(g(r,"nr_telefone_motorista")),
       peso:pNum(g(r,"vl_peso"))||0,sit:s(g(r,"id_situacao")),emb:s(g(r,"id_embarcado"))
     });
@@ -5879,15 +5894,18 @@ function viewCad(){
     if(r.dd){addD(r.dd,"prog");if(r.ddAuto)addD(r.dd,"dd1")}
     if(r.st==="ENTREGUE")addD((r.m&&r.m.encD)||r.dd,"ent");
   }
-  const dayRows=[...dayM.values()].sort((a,b)=>b.d-a.d).slice(0,25).map(x=>`<tr>
+  const dayRows=[...dayM.values()].sort((a,b)=>b.d-a.d).slice(0,25).map(x=>{
+    const qb=(k,h)=>x[k]?`<button type="button" class="cad-qbtn" data-cad-list="day" data-d="${x.d}" data-k="${k}" title="Listar veículos">${h}</button>`:h;
+    return `<tr>
     <td><b>${dfmt(x.d)}</b>${x.d===td?` <span class="cad-bdg trn">HOJE</span>`:x.d===tm?` <span class="cad-bdg dd1">AMANHÃ</span>`:""}</td>
-    <td class="r">${nf(x.oc)}</td>
-    <td class="r">${x.pend?`<span class="cad-bdg sem">${nf(x.pend)}</span>`:"0"}</td>
-    <td class="r">${x.car?`<b>${nf(x.car)}</b>`:"0"}</td>
-    <td class="r">${nf(x.lib)}</td>
-    <td class="r"><b>${nf(x.prog)}</b>${x.dd1?` <small style="opacity:.7">(${x.dd1} DD1)</small>`:""}</td>
-    <td class="r">${nf(x.ent)}</td>
-  </tr>`).join("");
+    <td class="r">${qb("oc",nf(x.oc))}</td>
+    <td class="r">${x.pend?qb("pend",`<span class="cad-bdg sem">${nf(x.pend)}</span>`):"0"}</td>
+    <td class="r">${x.car?qb("car",`<b>${nf(x.car)}</b>`):"0"}</td>
+    <td class="r">${qb("lib",nf(x.lib))}</td>
+    <td class="r">${qb("prog",`<b>${nf(x.prog)}</b>`)}${x.dd1?` <small style="opacity:.7">(${x.dd1} DD1)</small>`:""}</td>
+    <td class="r">${qb("ent",nf(x.ent))}</td>
+    <td class="r"><button type="button" class="cad-lbtn" data-cad-list="day" data-d="${x.d}" data-k="ALL">📋 Listar</button></td>
+  </tr>`}).join("");
   const cliM=new Map();
   for(const r of all){
     const k=r.destCli;
@@ -5899,15 +5917,17 @@ function viewCad(){
   }
   const cliRows=[...cliM.values()].sort((a,b)=>b.pend-a.pend||b.trn-a.trn||b.tot-a.tot).map(c=>{
     const pDates=[...c.pendDates].sort((a,b)=>a-b).slice(0,3).map(d=>dfmt(d).slice(0,5)).join(", ")+(c.pendDates.size>3?"…":"");
+    const qb=(k,n,h)=>n?`<button type="button" class="cad-qbtn" data-cad-list="cli" data-cli="${esc(c.cli)}" data-k="${k}" title="Listar veículos">${h}</button>`:h;
     return `<tr class="clk ${CAD_ST.cli===c.cli?"sel":""}" data-cad-cli="${esc(c.cli)}">
     <td><b>${esc(c.cli)}</b><br><small style="opacity:.75">${esc(c.cid)}${c.uf?" / "+esc(c.uf):""}</small></td>
-    <td class="r">${nf(c.tot)}</td>
-    <td class="r">${c.pend?`<span class="cad-bdg sem">${nf(c.pend)}</span>${pDates?`<br><small style="opacity:.75">${pDates}</small>`:""}`:"0"}</td>
-    <td class="r"><b>${nf(c.car)}</b></td>
-    <td class="r">${c.trn?`<span class="cad-bdg ${c.atr?"atr":"trn"}">${nf(c.trn)}</span>`:"0"}</td>
-    <td class="r">${c.ent?`<span class="cad-bdg ent">${nf(c.ent)}</span>`:"0"}</td>
+    <td class="r">${qb("tot",c.tot,nf(c.tot))}</td>
+    <td class="r">${c.pend?qb("pend",c.pend,`<span class="cad-bdg sem">${nf(c.pend)}</span>`)+(pDates?`<br><small style="opacity:.75">${pDates}</small>`:""):"0"}</td>
+    <td class="r">${qb("car",c.car,`<b>${nf(c.car)}</b>`)}</td>
+    <td class="r">${c.trn?qb("trn",c.trn,`<span class="cad-bdg ${c.atr?"atr":"trn"}">${nf(c.trn)}</span>`):"0"}</td>
+    <td class="r">${c.ent?qb("ent",c.ent,`<span class="cad-bdg ent">${nf(c.ent)}</span>`):"0"}</td>
     <td>${c.nx?dfmt(c.nx):"—"}</td>
     <td class="r">${nf(c.peso/1000,1)} t</td>
+    <td class="r"><button type="button" class="cad-lbtn" data-cad-list="cli" data-cli="${esc(c.cli)}" data-k="ALL">📋 Listar</button></td>
   </tr>`}).join("");
   const detRows=filt.slice(0,250).map(r=>{
     const m=r.m;
@@ -5953,10 +5973,10 @@ function viewCad(){
     </div>
     <div class="cad-g2">
       <div class="cad-card"><h3>📆 CADÊNCIA DIÁRIA (A CARREGAR × CARREGADOS × DESCARGAS) <small>${dayM.size} DIAS</small></h3>
-        <div class="cad-tw"><table class="cad-tbl"><thead><tr><th>DATA</th><th class="r">OCs</th><th class="r">A CARREGAR</th><th class="r">CARREGADOS</th><th class="r">MDF-E</th><th class="r">PROG. DESC.</th><th class="r">ENCERRADOS</th></tr></thead><tbody>${dayRows}</tbody></table></div>
+        <div class="cad-tw"><table class="cad-tbl"><thead><tr><th>DATA</th><th class="r">OCs</th><th class="r">A CARREGAR</th><th class="r">CARREGADOS</th><th class="r">MDF-E</th><th class="r">PROG. DESC.</th><th class="r">ENCERRADOS</th><th class="r">LISTAGEM</th></tr></thead><tbody>${dayRows}</tbody></table></div>
       </div>
       <div class="cad-card"><h3>🏭 PROGRAMAÇÃO POR CLIENTE DE DESTINO <small>${CAD_ST.cli?`<button type="button" class="cad-btn sec" id="cad_cli_clr">LIMPAR CLIENTE</button>`:`${cliM.size} CLIENTES · CLIQUE P/ FILTRAR`}</small></h3>
-        <div class="cad-tw"><table class="cad-tbl"><thead><tr><th>CLIENTE DESTINO</th><th class="r">OCs</th><th class="r">A CARREGAR (QUANDO)</th><th class="r">CARREGADOS</th><th class="r">TRÂNSITO</th><th class="r">ENTREGUE</th><th>PRÓX. DESC.</th><th class="r">PESO</th></tr></thead><tbody>${cliRows}</tbody></table></div>
+        <div class="cad-tw"><table class="cad-tbl"><thead><tr><th>CLIENTE DESTINO</th><th class="r">OCs</th><th class="r">A CARREGAR (QUANDO)</th><th class="r">CARREGADOS</th><th class="r">TRÂNSITO</th><th class="r">ENTREGUE</th><th>PRÓX. DESC.</th><th class="r">PESO</th><th class="r">LISTAGEM</th></tr></thead><tbody>${cliRows}</tbody></table></div>
       </div>
     </div>
     <div class="cad-flt">
@@ -5979,13 +5999,16 @@ async function cadImport(kind,file){
     const sh=wb.Sheets[wb.SheetNames[0]];
     const aoa=XLSX.utils.sheet_to_json(sh,{header:1,raw:true,defval:null});
     const now=new Date(),at=now.toLocaleDateString("pt-BR")+" "+now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+    const stamp={d:todayN(),t:now.getHours()*60+now.getMinutes()};
     if(kind==="OC"){
       const rows=cadParseOC(aoa);
-      CAD_OC={rows,name:file.name,at};await IDB.put(CAD_OC,"cad_oc");
+      CAD_OC={rows,name:file.name,at,stamp};await IDB.put(CAD_OC,"cad_oc");
+      try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_CAD_UPLOADED",payload:{kind:"OC",rows,name:file.name,stamp}},window.location.origin)}catch(e){}
       flash("ok",`ORDENS DE CARREGAMENTO IMPORTADAS: ${nf(rows.length)} REGISTROS (${esc(file.name)}).`);
     }else{
       const rows=cadParseMDFE(aoa);
-      CAD_MDFE={rows,name:file.name,at};await IDB.put(CAD_MDFE,"cad_mdfe");
+      CAD_MDFE={rows,name:file.name,at,stamp};await IDB.put(CAD_MDFE,"cad_mdfe");
+      try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_CAD_UPLOADED",payload:{kind:"MDFE",rows,name:file.name,stamp}},window.location.origin)}catch(e){}
       flash("ok",`MANIFESTO DETALHADO (MDF-E) IMPORTADO: ${nf(rows.length)} REGISTROS (${esc(file.name)}).`);
     }
     render();
@@ -5995,16 +6018,87 @@ function bindCad(){
   bindTV();
   const bOc=$("cad_oc_btn"),iOc=$("cad_oc_in"),cOc=$("cad_oc_clr");
   if(bOc&&iOc){bOc.onclick=()=>iOc.click();iOc.onchange=e=>{cadImport("OC",e.target.files[0]);e.target.value=""}}
-  if(cOc)cOc.onclick=async()=>{CAD_OC=null;await IDB.put(null,"cad_oc");render()};
+  if(cOc)cOc.onclick=async()=>{CAD_OC=null;await IDB.put(null,"cad_oc");try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_CAD_CLEARED",payload:{kind:"OC"}},window.location.origin)}catch(e){}render()};
   const bMf=$("cad_mf_btn"),iMf=$("cad_mf_in"),cMf=$("cad_mf_clr");
   if(bMf&&iMf){bMf.onclick=()=>iMf.click();iMf.onchange=e=>{cadImport("MDFE",e.target.files[0]);e.target.value=""}}
-  if(cMf)cMf.onclick=async()=>{CAD_MDFE=null;await IDB.put(null,"cad_mdfe");render()};
+  if(cMf)cMf.onclick=async()=>{CAD_MDFE=null;await IDB.put(null,"cad_mdfe");try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_CAD_CLEARED",payload:{kind:"MDFE"}},window.location.origin)}catch(e){}render()};
   const q=$("cad_q");if(q)q.oninput=()=>{CAD_ST.q=q.value;render();const nq=$("cad_q");if(nq){nq.focus();nq.setSelectionRange(nq.value.length,nq.value.length)}};
   const st=$("cad_st");if(st)st.onchange=()=>{CAD_ST.st=st.value;render()};
   const tp=$("cad_tp");if(tp)tp.onchange=()=>{CAD_ST.tp=tp.value;render()};
   const dt=$("cad_dt");if(dt)dt.onchange=()=>{CAD_ST.dt=dt.value;render()};
   const cc=$("cad_cli_clr");if(cc)cc.onclick=()=>{CAD_ST.cli="";render()};
   document.querySelectorAll("[data-cad-cli]").forEach(tr=>tr.onclick=()=>{const v=tr.dataset.cadCli;CAD_ST.cli=CAD_ST.cli===v?"":v;render()});
+  document.querySelectorAll("[data-cad-list]").forEach(b=>b.onclick=ev=>{
+    ev.stopPropagation();
+    const all=cadReconcile(),mode=b.dataset.cadList,k=b.dataset.k||"ALL";
+    let list=[],title="";
+    if(mode==="day"){
+      const d=+b.dataset.d;
+      const lbls={ALL:"Todos os movimentos do dia",oc:"OCs geradas",pend:"A Carregar (Sem CT-e)",car:"Já Carregados (Com CT-e)",lib:"MDF-e Liberados",prog:"Programados para Descarga",ent:"Entregues / Encerrados"};
+      list=all.filter(r=>{
+        if(k==="oc")return r.de===d;
+        if(k==="pend")return !r.loaded&&(r.db||r.de)===d;
+        if(k==="car")return r.loaded&&(r.db||r.de)===d;
+        if(k==="lib")return Boolean(r.m&&((r.m.me||r.de)===d));
+        if(k==="prog")return r.dd===d;
+        if(k==="ent")return r.st==="ENTREGUE"&&(((r.m&&r.m.encD)||r.dd)===d);
+        return r.de===d||(r.db||r.de)===d||r.dd===d||(r.m&&(r.m.me===d||r.m.encD===d));
+      });
+      title=`📅 ${dfmt(d)} · ${lbls[k]||"Listagem"}`;
+    }else{
+      const cli=b.dataset.cli;
+      const lbls={ALL:"Todas as ordens",tot:"Todas as ordens",pend:"A Carregar (Sem CT-e)",car:"Já Carregados (Com CT-e)",trn:"Em Trânsito",ent:"Entregues / Encerrados"};
+      list=all.filter(r=>r.destCli===cli&&(k==="ALL"||k==="tot"?true:k==="pend"?!r.loaded:k==="car"?r.loaded:k==="trn"?r.st==="TRANSITO":k==="ent"?r.st==="ENTREGUE":true));
+      title=`🏭 ${cli} · ${lbls[k]||"Listagem"}`;
+    }
+    cadOpenList(list,title);
+  });
+}
+function cadOpenList(list,title){
+  const prev=$("cadListModal");if(prev)prev.remove();
+  const totTon=list.reduce((s,r)=>s+(r.peso||0),0)/1000;
+  const rows=list.map(r=>{
+    const local=r.embCli?(r.embCli+(r.cidOri?" — "+r.cidOri+(r.ufOri?"/"+r.ufOri:""):"")):(r.cidOri?r.cidOri+(r.ufOri?" / "+r.ufOri:""):"—");
+    const stBdg=r.st==="A_CARREGAR"?`<span class="cad-bdg sem">🕒 A CARREGAR</span>`:r.atr?`<span class="cad-bdg atr">⚠️ ATRASO</span>`:r.st==="TRANSITO"?`<span class="cad-bdg trn">🚚 EM TRÂNSITO</span>`:r.st==="ENTREGUE"?`<span class="cad-bdg ent">✅ ENTREGUE</span>`:`<span class="cad-bdg dd1">📦 CARREGADO</span>`;
+    return `<tr>
+      <td><b>${esc(r.placa||"—")}</b>${r.carreta?`<br><small>Carreta: ${esc(r.carreta)}</small>`:""}</td>
+      <td>${esc(r.modelo||"—")}</td>
+      <td class="r"><b>${r.peso?nf(r.peso/1000,2)+" t":"—"}</b></td>
+      <td><b>${esc(r.mot||"—")}</b>${r.tel?`<br><small>📞 ${esc(r.tel)}</small>`:""}</td>
+      <td><b>${esc(local)}</b>${r.destCli?`<br><small>Destino: ${esc(r.destCli)}${r.cidDes?" ("+esc(r.cidDes)+")":""}</small>`:""}</td>
+      <td><b>OC ${esc(r.ordem)}</b><br><small>${r.de?dfmt(r.de):"—"}</small></td>
+      <td>${stBdg}</td>
+    </tr>`;
+  }).join("");
+  const ov=document.createElement("div");ov.id="cadListModal";ov.className="cad-ov";
+  ov.innerHTML=`<div class="cad-md" role="dialog" aria-modal="true">
+    <div class="cad-md-hd">
+      <div><h3>${esc(title)}</h3><small>${nf(list.length)} ${list.length===1?"veículo":"veículos"} · Total programado: <b>${nf(totTon,2)} t</b></small></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="cad-btn" id="cad_copy_list">📋 COPIAR LISTA</button>
+        <button type="button" class="cad-btn sec" id="cad_close_list">✕ FECHAR</button>
+      </div>
+    </div>
+    <div class="cad-md-bd">
+      <table class="cad-tbl">
+        <thead><tr><th>PLACA</th><th>TIPO DE VEÍCULO</th><th class="r">TON. PROG.</th><th>MOTORISTA / TELEFONE</th><th>ONDE VAI CARREGAR</th><th>OC / DATA</th><th>STATUS</th></tr></thead>
+        <tbody>${rows||`<tr><td colspan="7" style="text-align:center;padding:18px">NENHUM VEÍCULO NESTE FILTRO.</td></tr>`}</tbody>
+      </table>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  const close=()=>{ov.remove();document.removeEventListener("keydown",onEsc)};
+  const onEsc=e=>{if(e.key==="Escape")close()};
+  document.addEventListener("keydown",onEsc);
+  ov.onclick=e=>{if(e.target===ov)close()};
+  $("cad_close_list").onclick=close;
+  $("cad_copy_list").onclick=async()=>{
+    const txt=[`*${title}* (${list.length} veículos · ${nf(totTon,2)} t)`,"",...list.map((r,i)=>{
+      const loc=r.embCli?(r.embCli+(r.cidOri?" - "+r.cidOri:"")):(r.cidOri||"—");
+      return `${i+1}. *${r.placa||"—"}* (${r.modelo||"—"}) | ${nf((r.peso||0)/1000,2)} t | ${r.mot||"—"}${r.tel?" ("+r.tel+")":""} | Carregar: ${loc}`;
+    })].join("\n");
+    try{await navigator.clipboard.writeText(txt);$("cad_copy_list").textContent="✅ COPIADO!"}catch(e){window.prompt("Copie a listagem:",txt)}
+  };
 }
 const TABS=[["pgav","📊 PGAV",viewPG,bindPG],["comissao","EMBARCADOR",viewCalc,bindCalc],["periodo","PERÍODO",()=>viewMetas("P"),()=>bindMetas("P")],["ano","ANO",()=>viewMetas("A"),()=>bindMetas("A")],
   ["analista","ANALISTA ATR",viewATR,bindATR],["clientes","CLIENTES TOMADOR",viewCli,bindCli],["placas","ANÁLISE PLACAS",viewPla,bindPla],["resultado","💰 RESULTADO",viewRes,bindRes],["dre","📑 DRE",viewDRE,bindDRE],["lotes","📦 LOTES",viewLT,bindLT],["metas","🎯 METAS",viewMT,bindMT],["calc","🧮 CALCULADORA",viewCF,bindCF],["mcf","📈 % MCF",viewMF,bindMF],["cadencia","📅 CADÊNCIA / DESCARGAS",viewCad,bindCad]];
@@ -6128,6 +6222,28 @@ window.addEventListener("message",async ev=>{if(ev.origin!==window.location.orig
   if(ev.data.type==="FAROL_ATR_USERS_LIST"){const box=$("uListBox"),ls=$("uList"),arr=Array.isArray(ev.data.payload)?ev.data.payload:[];if(box&&ls){box.hidden=!arr.length;ls.innerHTML=arr.map(u=>`<div class="u-li"><div><b>${esc(u.name)}</b> <span>(${esc(u.email)})</span></div><span class="u-tag ${u.profile==="Farol ATR - Embarcador"?"emb":"adm"}">${u.profile==="Farol ATR - Embarcador"?"Embarcador":"Farol ATR"}</span></div>`).join("")}return}
   if(ev.data.type==="FAROL_ATR_USER_CREATED"){const uSave=$("uSave"),uCopy=$("uCopy"),uMsg=$("uMsg");if(uSave){uSave.disabled=false;uSave.textContent="CADASTRAR USUÁRIO"}if(ev.data.ok){LAST_CREATED_USER=ev.data.user;if(uMsg){uMsg.className="u-msg ok";uMsg.textContent=`Usuário "${ev.data.user.name}" (${ev.data.user.email}) cadastrado com sucesso!`;uMsg.hidden=false}if(uCopy)uCopy.hidden=false;try{window.parent.postMessage({type:"FAROL_ATR_LIST_USERS"},window.location.origin)}catch(e){}}else{if(uMsg){uMsg.className="u-msg err";uMsg.textContent=ev.data.error||"Erro ao cadastrar usuário.";uMsg.hidden=false}}return}
   if(ev.data.type==="FAROL_ATR_SYNC_STATUS"){const d=ev.data;if(d.phase==="save"){if(d.ok)flash("ok","BASE SALVA NA NUVEM E SINCRONIZADA PARA TODOS OS DISPOSITIVOS.");else flash("err","ERRO AO SALVAR NA NUVEM: "+esc(d.error||"erro"))}else if(d.phase==="load"){if(d.empty&&RAW_DATA.length){try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:"FAROL_ATR_BASE_UPLOADED",payload:{rows:RAW_DATA,stamp:STAMP,src:SRC}},window.location.origin)}}catch(e){}}else if(!RAW_DATA.length){if(d.error)flash("err","NÃO FOI POSSÍVEL BUSCAR A BASE NA NUVEM: "+esc(d.error));else flash("info","NENHUMA BASE ANEXADA NA NUVEM AINDA. ANEXE O ATUA.XLS NO COMPUTADOR PARA SINCRONIZAR.")}}return}
+  if(ev.data.type==="FAROL_ATR_CAD_SYNC_STATUS"){const d=ev.data;if(d.ok)flash("ok",`${d.kind==="MDFE"?"MDF-E":"ORDENS DE CARREGAMENTO"} SALVO NA NUVEM PARA TODOS OS DISPOSITIVOS.`);else flash("err","ERRO AO SALVAR CADÊNCIA NA NUVEM: "+esc(d.error||"erro"));return}
+  if(ev.data.type==="FAROL_ATR_LOAD_CAD_BASE"){
+    const p=ev.data.payload||{};let changed=false;
+    const fmtAt=u=>{if(!u)return "";try{const dt=new Date(u);return dt.toLocaleDateString("pt-BR")+" "+dt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}};
+    const stVal=s=>(s&&s.d?s.d*1440+(s.t||0):0);
+    if(p.oc&&Array.isArray(p.oc.rows)&&p.oc.rows.length){
+      const curS=CAD_OC?stVal(CAD_OC.stamp):0,remS=stVal(p.oc.stamp);
+      if(!CAD_OC||remS>curS||(remS===curS&&CAD_OC.name!==p.oc.src)){
+        CAD_OC={rows:p.oc.rows,name:p.oc.src||"OC.XLS",at:fmtAt(p.oc.updatedAt),stamp:p.oc.stamp};
+        await IDB.put(CAD_OC,"cad_oc");changed=true;
+      }
+    }
+    if(p.mdfe&&Array.isArray(p.mdfe.rows)&&p.mdfe.rows.length){
+      const curS=CAD_MDFE?stVal(CAD_MDFE.stamp):0,remS=stVal(p.mdfe.stamp);
+      if(!CAD_MDFE||remS>curS||(remS===curS&&CAD_MDFE.name!==p.mdfe.src)){
+        CAD_MDFE={rows:p.mdfe.rows,name:p.mdfe.src||"MDFE.XLS",at:fmtAt(p.mdfe.updatedAt),stamp:p.mdfe.stamp};
+        await IDB.put(CAD_MDFE,"cad_mdfe");changed=true;
+      }
+    }
+    if(changed&&curTab()[0]==="cadencia")render();
+    return;
+  }
   if(ev.data.type!=="FAROL_ATR_LOAD_REMOTE_BASE")return;const p=ev.data.payload;if(!p||!Array.isArray(p.rows)||!p.rows.length)return;const curS=(STAMP&&STAMP.d?STAMP.d*1440+(STAMP.t||0):0),remS=(p.stamp&&p.stamp.d?p.stamp.d*1440+(p.stamp.t||0):0);if(RAW_DATA.length&&curS>remS)return;if(RAW_DATA.length&&curS===remS&&SRC===p.src)return;RAW_DATA=p.rows;RAW_DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});applyUserScope();STAMP=p.stamp;SRC=p.src||"ATUA.XLSX";await IDB.put({rows:RAW_DATA,stamp:STAMP,src:SRC});resetPeriodos();setStamp();render();flash("ok","ÚLTIMA BASE ATUA SINCRONIZADA: "+nf(DATA.length)+" CT-E ("+esc(SRC)+").")});
 (async function boot(){
   render();
