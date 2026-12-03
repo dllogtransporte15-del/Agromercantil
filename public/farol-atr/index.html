@@ -5826,6 +5826,7 @@ function cadParseMDFE(aoa){
       placa,placaK:cadPlacaKey(placa),
       me,met,encD,encT,sit:s(g(r,"ds_situacao")),
       destCli:s(g(r,"nm_destinatario")),cidDes:s(g(r,"nm_cidade_destino")),
+      rem:s(g(r,"nm_remetente")),cidOri:s(g(r,"nm_cidade_origem")),
       peso:pNum(g(r,"vl_peso"))||0
     });
   }
@@ -6058,31 +6059,20 @@ function bindCad(){
 }
 function cadOpenList(list,title){
   const prev=$("cadListModal");if(prev)prev.remove();
-  const totTon=list.reduce((s,r)=>s+cadTon(r.peso),0);
-  const rows=list.map(r=>{
-    const local=r.embCli?(r.embCli+(r.cidOri?" — "+r.cidOri+(r.ufOri?"/"+r.ufOri:""):"")):(r.cidOri?r.cidOri+(r.ufOri?" / "+r.ufOri:""):("embCli" in r?"—":"Reimporte o OC"));
-    const modelo=r.modelo||("modelo" in r?"—":"Reimporte o OC");
-    const ton=cadTon(r.peso);
-    const stBdg=r.st==="A_CARREGAR"?`<span class="cad-bdg sem">🕒 A CARREGAR</span>`:r.atr?`<span class="cad-bdg atr">⚠️ ATRASO</span>`:r.st==="TRANSITO"?`<span class="cad-bdg trn">🚚 EM TRÂNSITO</span>`:r.st==="ENTREGUE"?`<span class="cad-bdg ent">✅ ENTREGUE</span>`:`<span class="cad-bdg dd1">📦 CARREGADO</span>`;
-    const carrD=(r.m&&r.m.me)||r.db||r.de,carrT=(r.m&&r.m.met>=0)?r.m.met:(r.dbt>=0?r.dbt:r.det);
-    const carrTx=carrD?`<b>${dfmt(carrD)}</b> ${cadFmtHM(carrT)}`:"—";
-    return `<tr>
-      <td><b>${esc(r.placa||"—")}</b>${r.carreta?`<br><small>Carreta: ${esc(r.carreta)}</small>`:""}</td>
-      <td>${esc(modelo)}</td>
-      <td class="r"><b>${ton?nf(ton,2)+" t":"—"}</b></td>
-      <td><b>${esc(r.mot||"—")}</b>${r.tel?`<br><small>📞 ${esc(r.tel)}</small>`:""}</td>
-      <td><b>${esc(local)}</b></td>
-      <td><b>${esc(r.destCli||"—")}</b>${r.cidDes?`<br><small>${esc(r.cidDes)}${r.ufDes?" / "+esc(r.ufDes):""}</small>`:""}</td>
-      <td>${esc(r.u||"—")}</td>
-      <td>${carrTx}${r.m?`<br><small>MDF-e ${esc(r.m.mdfe)}</small>`:""}</td>
-      <td><b>OC ${esc(r.ordem)}</b><br><small>${r.de?dfmt(r.de):"—"} ${cadFmtHM(r.det)}</small></td>
-      <td>${stBdg}</td>
-    </tr>`;
-  }).join("");
+  const expOf=r=>{
+    const nm=r.embCli||(r.m&&r.m.rem)||"";
+    const ci=r.cidOri||(r.m&&r.m.cidOri)||"";
+    return nm?(nm+(ci?" — "+ci+(r.ufOri?"/"+r.ufOri:""):"")):(ci?ci+(r.ufOri?" / "+r.ufOri:""):("embCli" in r?"—":"Reimporte o OC"));
+  };
+  const modOf=r=>r.modelo||("modelo" in r?"—":"Reimporte o OC");
+  const stLbl=r=>r.st==="A_CARREGAR"?"A CARREGAR":r.atr?"ATRASO":r.st==="TRANSITO"?"EM TRÂNSITO":r.st==="ENTREGUE"?"ENTREGUE":"CARREGADO";
+  const uniqSorted=fn=>[...new Set(list.map(fn).filter(v=>v&&v!=="—"))].sort((a,b)=>a.localeCompare(b));
+  const mods=uniqSorted(modOf),exps=uniqSorted(expOf),dess=uniqSorted(r=>r.destCli||""),embs=uniqSorted(r=>r.u||""),sts=uniqSorted(stLbl);
+  const fOpt=(arr,all)=>`<option value="">${all}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
   const ov=document.createElement("div");ov.id="cadListModal";ov.className="cad-ov";
   ov.innerHTML=`<div class="cad-md" role="dialog" aria-modal="true">
     <div class="cad-md-hd">
-      <div><h3>${esc(title)}</h3><small>${nf(list.length)} ${list.length===1?"veículo":"veículos"} · Total programado: <b>${nf(totTon,2)} t</b></small></div>
+      <div><h3>${esc(title)}</h3><small id="cml_sum"></small></div>
       <div style="display:flex;gap:8px;align-items:center">
         <button type="button" class="cad-btn" id="cad_copy_list">📋 COPIAR LISTA</button>
         <button type="button" class="cad-btn sec" id="cad_close_list">✕ FECHAR</button>
@@ -6090,22 +6080,74 @@ function cadOpenList(list,title){
     </div>
     <div class="cad-md-bd">
       <table class="cad-tbl">
-        <thead><tr><th>PLACA</th><th>TIPO DE VEÍCULO</th><th class="r">TON. PROG.</th><th>MOTORISTA / TELEFONE</th><th>ONDE VAI CARREGAR</th><th>DESTINO (DESCARGA)</th><th>EMBARCADOR</th><th>DATA / HORA CARREG.</th><th>OC / EMISSÃO</th><th>STATUS</th></tr></thead>
-        <tbody>${rows||`<tr><td colspan="10" style="text-align:center;padding:18px">NENHUM VEÍCULO NESTE FILTRO.</td></tr>`}</tbody>
+        <thead>
+          <tr><th>PLACA</th><th>TIPO DE VEÍCULO</th><th class="r">TON. PROG.</th><th>MOTORISTA / TELEFONE</th><th>ONDE VAI CARREGAR (EXPEDIDOR)</th><th>DESTINO (DESCARGA)</th><th>EMBARCADOR</th><th>DATA / HORA CARREG.</th><th>OC / EMISSÃO</th><th>STATUS</th></tr>
+          <tr class="cad-fhd">
+            <th><input id="cml_q" type="search" placeholder="Placa / Mot. / OC…" style="width:120px;padding:3px 6px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></th>
+            <th><select id="cml_mod" style="max-width:130px;padding:3px 5px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${fOpt(mods,"Todos")}</select></th>
+            <th></th>
+            <th></th>
+            <th><select id="cml_exp" style="max-width:180px;padding:3px 5px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${fOpt(exps,"Todos expedidores")}</select></th>
+            <th><select id="cml_des" style="max-width:180px;padding:3px 5px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${fOpt(dess,"Todos destinos")}</select></th>
+            <th><select id="cml_emb" style="max-width:140px;padding:3px 5px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${fOpt(embs,"Todos embarcadores")}</select></th>
+            <th></th>
+            <th></th>
+            <th><select id="cml_st" style="max-width:120px;padding:3px 5px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${fOpt(sts,"Todos")}</select></th>
+          </tr>
+        </thead>
+        <tbody id="cml_tb"></tbody>
       </table>
     </div>
   </div>`;
   document.body.appendChild(ov);
+  let curList=list;
+  const normTxt=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+  const draw=()=>{
+    const q=normTxt($("cml_q").value).trim(),md=$("cml_mod").value,ex=$("cml_exp").value,ds=$("cml_des").value,eb=$("cml_emb").value,st=$("cml_st").value;
+    curList=list.filter(r=>{
+      if(md&&modOf(r)!==md)return false;
+      if(ex&&expOf(r)!==ex)return false;
+      if(ds&&(r.destCli||"")!==ds)return false;
+      if(eb&&(r.u||"")!==eb)return false;
+      if(st&&stLbl(r)!==st)return false;
+      if(q){const h=normTxt([r.placa,r.carreta,r.mot,r.tel,r.ordem,expOf(r),r.destCli,r.u].join(" "));if(!h.includes(q))return false}
+      return true;
+    });
+    const totTon=curList.reduce((s,r)=>s+cadTon(r.peso),0);
+    $("cml_sum").innerHTML=`${nf(curList.length)} ${curList.length===1?"veículo":"veículos"}${curList.length!==list.length?` (de ${nf(list.length)})`:""} · Total programado: <b>${nf(totTon,2)} t</b>`;
+    $("cml_tb").innerHTML=curList.map(r=>{
+      const local=expOf(r),modelo=modOf(r),ton=cadTon(r.peso);
+      const stBdg=r.st==="A_CARREGAR"?`<span class="cad-bdg sem">🕒 A CARREGAR</span>`:r.atr?`<span class="cad-bdg atr">⚠️ ATRASO</span>`:r.st==="TRANSITO"?`<span class="cad-bdg trn">🚚 EM TRÂNSITO</span>`:r.st==="ENTREGUE"?`<span class="cad-bdg ent">✅ ENTREGUE</span>`:`<span class="cad-bdg dd1">📦 CARREGADO</span>`;
+      const carrD=(r.m&&r.m.me)||r.db||r.de,carrT=(r.m&&r.m.met>=0)?r.m.met:(r.dbt>=0?r.dbt:r.det);
+      const carrTx=carrD?`<b>${dfmt(carrD)}</b> ${cadFmtHM(carrT)}`:"—";
+      return `<tr>
+        <td><b>${esc(r.placa||"—")}</b>${r.carreta?`<br><small>Carreta: ${esc(r.carreta)}</small>`:""}</td>
+        <td>${esc(modelo)}</td>
+        <td class="r"><b>${ton?nf(ton,2)+" t":"—"}</b></td>
+        <td><b>${esc(r.mot||"—")}</b>${r.tel?`<br><small>📞 ${esc(r.tel)}</small>`:""}</td>
+        <td><b>${esc(local)}</b></td>
+        <td><b>${esc(r.destCli||"—")}</b>${r.cidDes?`<br><small>${esc(r.cidDes)}${r.ufDes?" / "+esc(r.ufDes):""}</small>`:""}</td>
+        <td>${esc(r.u||"—")}</td>
+        <td>${carrTx}${r.m?`<br><small>MDF-e ${esc(r.m.mdfe)}</small>`:""}</td>
+        <td><b>OC ${esc(r.ordem)}</b><br><small>${r.de?dfmt(r.de):"—"} ${cadFmtHM(r.det)}</small></td>
+        <td>${stBdg}</td>
+      </tr>`;
+    }).join("")||`<tr><td colspan="10" style="text-align:center;padding:18px">NENHUM VEÍCULO NESTE FILTRO.</td></tr>`;
+  };
+  draw();
+  $("cml_q").oninput=draw;
+  ["cml_mod","cml_exp","cml_des","cml_emb","cml_st"].forEach(id=>$(id).onchange=draw);
   const close=()=>{ov.remove();document.removeEventListener("keydown",onEsc)};
   const onEsc=e=>{if(e.key==="Escape")close()};
   document.addEventListener("keydown",onEsc);
   ov.onclick=e=>{if(e.target===ov)close()};
   $("cad_close_list").onclick=close;
   $("cad_copy_list").onclick=async()=>{
-    const txt=[`*${title}* (${list.length} veículos · ${nf(totTon,2)} t)`,"",...list.map((r,i)=>{
-      const loc=r.embCli?(r.embCli+(r.cidOri?" - "+r.cidOri:"")):(r.cidOri||"—");
+    const totTon=curList.reduce((s,r)=>s+cadTon(r.peso),0);
+    const txt=[`*${title}* (${curList.length} veículos · ${nf(totTon,2)} t)`,"",...curList.map((r,i)=>{
+      const loc=expOf(r);
       const cd=(r.m&&r.m.me)||r.db||r.de,ct=(r.m&&r.m.met>=0)?r.m.met:(r.dbt>=0?r.dbt:r.det);
-      return `${i+1}. *${r.placa||"—"}* (${r.modelo||"—"}) | ${nf(cadTon(r.peso),2)} t | ${r.mot||"—"}${r.tel?" ("+r.tel+")":""} | Carreg.: ${cd?dfmt(cd)+" "+cadFmtHM(ct):"—"} | Local: ${loc} -> Destino: ${r.destCli||"—"} | Emb.: ${r.u||"—"}`;
+      return `${i+1}. *${r.placa||"—"}* (${modOf(r)}) | ${nf(cadTon(r.peso),2)} t | ${r.mot||"—"}${r.tel?" ("+r.tel+")":""} | Carreg.: ${cd?dfmt(cd)+" "+cadFmtHM(ct):"—"} | Expedidor: ${loc} -> Destino: ${r.destCli||"—"} | Emb.: ${r.u||"—"}`;
     })].join("\n");
     try{await navigator.clipboard.writeText(txt);$("cad_copy_list").textContent="✅ COPIADO!"}catch(e){window.prompt("Copie a listagem:",txt)}
   };
@@ -6243,6 +6285,8 @@ window.addEventListener("message",async ev=>{if(ev.origin!==window.location.orig
         CAD_OC={rows:p.oc.rows,name:p.oc.src||"OC.XLS",at:fmtAt(p.oc.updatedAt),stamp:p.oc.stamp};
         await IDB.put(CAD_OC,"cad_oc");changed=true;
       }
+    }else if(CAD_OC&&Array.isArray(CAD_OC.rows)&&CAD_OC.rows.length&&!isEmbOnly()){
+      try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_CAD_UPLOADED",payload:{kind:"OC",rows:CAD_OC.rows,name:CAD_OC.name,stamp:CAD_OC.stamp}},window.location.origin)}catch(e){}
     }
     if(p.mdfe&&Array.isArray(p.mdfe.rows)&&p.mdfe.rows.length){
       const curS=CAD_MDFE?stVal(CAD_MDFE.stamp):0,remS=stVal(p.mdfe.stamp);
@@ -6250,6 +6294,8 @@ window.addEventListener("message",async ev=>{if(ev.origin!==window.location.orig
         CAD_MDFE={rows:p.mdfe.rows,name:p.mdfe.src||"MDFE.XLS",at:fmtAt(p.mdfe.updatedAt),stamp:p.mdfe.stamp};
         await IDB.put(CAD_MDFE,"cad_mdfe");changed=true;
       }
+    }else if(CAD_MDFE&&Array.isArray(CAD_MDFE.rows)&&CAD_MDFE.rows.length&&!isEmbOnly()){
+      try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_CAD_UPLOADED",payload:{kind:"MDFE",rows:CAD_MDFE.rows,name:CAD_MDFE.name,stamp:CAD_MDFE.stamp}},window.location.origin)}catch(e){}
     }
     if(changed&&curTab()[0]==="cadencia")render();
     return;

@@ -54,12 +54,10 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
     const targetWindow = iframeRef.current?.contentWindow;
     if (!targetWindow) return;
 
-    if (cadOc || cadMdfe) {
-      targetWindow.postMessage(
-        { type: 'FAROL_ATR_LOAD_CAD_BASE', payload: { oc: cadOc || null, mdfe: cadMdfe || null } },
-        window.location.origin
-      );
-    }
+    targetWindow.postMessage(
+      { type: 'FAROL_ATR_LOAD_CAD_BASE', payload: { oc: cadOc || null, mdfe: cadMdfe || null } },
+      window.location.origin
+    );
 
     if (remoteBase) {
       targetWindow.postMessage(
