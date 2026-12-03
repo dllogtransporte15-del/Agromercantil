@@ -5853,7 +5853,8 @@ function viewCad(){
     nEnt=all.filter(r=>r.st==="ENTREGUE").length,nAtr=all.filter(r=>r.atr).length,
     nHj=all.filter(r=>r.dd===td).length,nAm=all.filter(r=>r.dd===tm).length;
   const dates=[...new Set(all.flatMap(r=>[r.de,r.dd]).filter(Boolean))].sort((a,b)=>b-a);
-  const q=norm(CAD_ST.q);
+  const cadNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+  const q=cadNorm(CAD_ST.q).trim();
   const filt=all.filter(r=>{
     if(CAD_ST.st==="A_CARREGAR"&&r.loaded)return false;
     if(CAD_ST.st==="CARREGADOS"&&!r.loaded)return false;
@@ -5867,7 +5868,7 @@ function viewCad(){
     if(CAD_ST.dt==="AMANHA"&&r.dd!==tm)return false;
     if(/^\d+$/.test(CAD_ST.dt)&&r.dd!==+CAD_ST.dt&&r.de!==+CAD_ST.dt&&r.db!==+CAD_ST.dt)return false;
     if(CAD_ST.cli&&r.destCli!==CAD_ST.cli)return false;
-    if(q){const hay=norm([r.ordem,r.ctrc,r.placa,r.mot,r.destCli,r.cidDes,r.ufDes,r.u,r.m?r.m.mdfe:""].join(" "));if(!hay.includes(q))return false}
+    if(q){const hay=cadNorm([r.ordem,r.ctrc,r.placa,r.mot,r.destCli,r.cidDes,r.ufDes,r.u,r.m?r.m.mdfe:""].join(" "));if(!hay.includes(q))return false}
     return true;
   });
   const dayM=new Map();
