@@ -5788,8 +5788,8 @@ function cadParseOC(aoa){
     const ordem=s(g(r,"cd_ordem")??g(r,"nr_ordem"));if(!ordem)continue;
     const deObj=pDate(g(r,"dt_emissao")),dbObj=pDate(g(r,"dt_embarque")),hrEmb=cadTime(g(r,"hr_embarque"));
     const de=deObj?deObj.d:0,det=deObj?deObj.t:-1,db=dbObj?dbObj.d:0,dbt=hrEmb>=0?hrEmb:(dbObj?dbObj.t:-1);
-    const chegRaw=g(r,"dt_chegada_destino")??r[45];
-    const chegObj=pDate(chegRaw),chegHr=cadTime(g(r,"hr_chegada_destino")??r[46]);
+    const chegRaw=("dt_chegada_destino" in H)?g(r,"dt_chegada_destino"):r[45];
+    const chegObj=pDate(chegRaw),chegHr=cadTime(("hr_chegada_destino" in H)?g(r,"hr_chegada_destino"):r[46]);
     const hasAT=Boolean(chegObj&&chegObj.d>0);
     const baseD=db||de;
     const dd=hasAT?chegObj.d:(baseD?baseD+1:0);
@@ -5868,8 +5868,10 @@ function cadReconcile(){
     const enc=Boolean(m&&(m.encD>0||m.encT>=0||/encerrad/i.test(m.sit||"")));
     const loaded=Boolean(o.ctrcK||o.loaded);
     const st=!loaded&&!m?"A_CARREGAR":m?(enc?"ENTREGUE":"TRANSITO"):"CARREGADO_SEM_MDFE";
-    const atr=st==="TRANSITO"&&o.dd>0&&o.dd<td;
-    return {...o,m,loaded,st,atr};
+    const baseLoadD=(m&&m.me)||o.db||o.de;
+    const dd=o.ddAuto?(baseLoadD?baseLoadD+1:0):o.dd;
+    const atr=st==="TRANSITO"&&dd>0&&dd<td;
+    return {...o,dd,m,loaded,st,atr};
   });
 }
 function viewCad(){
