@@ -2680,59 +2680,58 @@ body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
 .u-tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap}
 .u-tag.adm{background:#1b381e;color:#8bc34a;border:1px solid #2e6b27}
 .u-tag.emb{background:#3b260b;color:#f7941d;border:1px solid #9a5b13}
-.com-obs{margin-top:6px;font-size:10px;line-height:1.25;font-weight:600;color:var(--cc-mu,var(--f-mu,#94a3b8));opacity:.9;letter-spacing:.01em}
-.cad{display:flex;flex-direction:column;gap:14px}
-.cad-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--pn,#111d15);border:1px solid var(--ln,#213829);border-radius:12px;padding:14px 16px}
-.cad-hd h2{margin:0;font-size:18px;font-weight:800;letter-spacing:.03em;color:var(--tx,#fff)}
-.cad-hd p{margin:3px 0 0;font-size:12px;color:var(--mu,#94a3b8)}
+.com-obs{margin-top:6px;font-size:10px;line-height:1.25;font-weight:600;color:var(--cc-mu,var(--mute,#9cb3a0));opacity:.92;letter-spacing:.01em}
+.cad{display:flex;flex-direction:column;gap:14px;color:var(--ink)}
+.cad-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.cad-hd h2{margin:0;font-size:18px;font-weight:800;letter-spacing:.03em;color:var(--ink)}
+.cad-hd p{margin:3px 0 0;font-size:12px;color:var(--mute)}
 .cad-imps{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
-.cad-imp{background:var(--pn,#111d15);border:1px dashed var(--ln,#2e4f38);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.cad-imp.ok{border-style:solid;border-color:#2e6b27}
-.cad-imp b{display:block;font-size:12px;font-weight:800;color:var(--tx,#fff);letter-spacing:.03em}
-.cad-imp small{display:block;font-size:11px;color:var(--mu,#94a3b8);margin-top:2px}
+.cad-imp{background:var(--panel);border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cad-imp.ok{border-style:solid;border-color:var(--ok)}
+.cad-imp b{display:block;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:.03em}
+.cad-imp small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
 .cad-imp-acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.cad-btn{background:#2e6b27;color:#fff;border:1px solid #43a047;border-radius:8px;padding:7px 12px;font-size:11px;font-weight:800;cursor:pointer;letter-spacing:.04em;white-space:nowrap}
-.cad-btn:hover{filter:brightness(1.1)}
-.cad-btn.sec{background:transparent;color:var(--mu,#94a3b8);border-color:var(--ln,#2e4f38)}
-.cad-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.cad-kpi{background:var(--pn,#111d15);border:1px solid var(--ln,#213829);border-radius:10px;padding:10px 12px}
-.cad-kpi small{display:block;font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--mu,#94a3b8)}
-.cad-kpi b{display:block;font-size:22px;font-weight:800;margin-top:3px;color:var(--tx,#fff);font-variant-numeric:tabular-nums}
-.cad-kpi em{display:block;font-style:normal;font-size:11px;color:var(--mu,#94a3b8);margin-top:2px}
-.cad-kpi.g b{color:#4ade80}.cad-kpi.y b{color:#facc15}.cad-kpi.r b{color:#f87171}.cad-kpi.b b{color:#38bdf8}
-.cad-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pn,#111d15);border:1px solid var(--ln,#213829);border-radius:10px;padding:10px 12px}
-.cad-flt input,.cad-flt select{background:var(--bg,#0b140e);color:var(--tx,#fff);border:1px solid var(--ln,#213829);border-radius:7px;padding:6px 10px;font-size:12px}
+.cad-btn{background:var(--accent);color:#fff;border:1px solid var(--ok);border-radius:7px;padding:7px 12px;font-size:11px;font-weight:800;cursor:pointer;letter-spacing:.04em;white-space:nowrap}
+.cad-btn:hover{filter:brightness(1.08)}
+.cad-btn.sec{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.cad-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cad-kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cad-kpi small{display:block;font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--mute)}
+.cad-kpi b{display:block;font-size:22px;font-weight:800;margin-top:3px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cad-kpi em{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:2px}
+.cad-kpi.g b{color:var(--ok)}.cad-kpi.y b{color:#d97706}.cad-kpi.r b{color:var(--bad)}.cad-kpi.b b{color:#0284c7}
+:root[data-theme="dark"] .cad-kpi.y b{color:#facc15}:root[data-theme="dark"] .cad-kpi.b b{color:#38bdf8}
+.cad-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cad-flt input,.cad-flt select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:12px;font-family:var(--display)}
 .cad-flt input{min-width:220px;flex:1}
 .cad-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px}
 @media(max-width:980px){.cad-g2{grid-template-columns:1fr}}
-.cad-card{background:var(--pn,#111d15);border:1px solid var(--ln,#213829);border-radius:12px;padding:12px 14px;overflow:hidden}
-.cad-card h3{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mu,#94a3b8);display:flex;justify-content:space-between;align-items:center}
+.cad-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:hidden;color:var(--ink)}
+.cad-card h3{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.cad-card h3 small{color:var(--mute);font-weight:700}
 .cad-tw{overflow:auto;max-height:460px}
-.cad-tbl{width:100%;border-collapse:collapse;font-size:12px}
-.cad-tbl th,.cad-tbl td{padding:7px 8px;border-bottom:1px solid var(--ln,#213829);text-align:left;vertical-align:middle;white-space:nowrap}
-.cad-tbl th{position:sticky;top:0;background:var(--pn,#111d15);font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--mu,#94a3b8);z-index:1}
+.cad-tbl{width:100%;border-collapse:collapse;font-size:12px;color:var(--ink)}
+.cad-tbl th,.cad-tbl td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+.cad-tbl td small{color:var(--mute)}
+.cad-tbl th{position:sticky;top:0;background:var(--soft);font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--ink);z-index:1}
 .cad-tbl td.r,.cad-tbl th.r{text-align:right}
-.cad-tbl tr.clk{cursor:pointer}.cad-tbl tr.clk:hover{background:rgba(255,255,255,.04)}
-.cad-tbl tr.sel{background:rgba(248,153,32,.14)}
-.cad-bdg{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.04em}
-.cad-bdg.ent{background:rgba(34,197,94,.16);color:#4ade80;border:1px solid rgba(34,197,94,.35)}
-.cad-bdg.trn{background:rgba(250,204,21,.16);color:#facc15;border:1px solid rgba(250,204,21,.35)}
-.cad-bdg.atr{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(239,68,68,.4)}
-.cad-bdg.sem{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}
-.cad-bdg.dd1{background:rgba(56,189,248,.16);color:#38bdf8;border:1px solid rgba(56,189,248,.35)}
-.cad-bdg.at{background:rgba(168,85,247,.16);color:#c084fc;border:1px solid rgba(168,85,247,.35)}
-body.agro .cad-hd,body.agro .cad-imp,body.agro .cad-kpi,body.agro .cad-flt,body.agro .cad-card{background:#fff;border-color:#d8e3da;color:#1b2e1f}
-body.agro .cad-tbl th{background:#f4f8f5;color:#4a6350}
-body.agro .cad-tbl td{border-color:#e5eee7}
-body.agro .cad-flt input,body.agro .cad-flt select{background:#f8fbf8;color:#1b2e1f;border-color:#cfe0d2}
-body.agro .cad-kpi b,body.agro .cad-hd h2,body.agro .cad-imp b{color:#1b2e1f}
-body.agro .cad-kpi.g b{color:#15803d}body.agro .cad-kpi.y b{color:#b45309}body.agro .cad-kpi.r b{color:#dc2626}body.agro .cad-kpi.b b{color:#0369a1}
-body.agro .cad-bdg.ent{color:#15803d;background:#dcfce7;border-color:#86efac}
-body.agro .cad-bdg.trn{color:#a16207;background:#fef9c3;border-color:#fde047}
-body.agro .cad-bdg.atr{color:#b91c1c;background:#fee2e2;border-color:#fca5a5}
-body.agro .cad-bdg.sem{color:#475569;background:#f1f5f9;border-color:#cbd5e1}
-body.agro .cad-bdg.dd1{color:#0369a1;background:#e0f2fe;border-color:#7dd3fc}
-body.agro .cad-bdg.at{color:#7e22ce;background:#f3e8ff;border-color:#d8b4fe}
+.cad-tbl tr.clk{cursor:pointer}.cad-tbl tr.clk:hover{background:var(--accent-soft)}
+.cad-tbl tr.sel{background:var(--warn-soft)}
+.cad-bdg{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.04em}
+.cad-bdg.ent{color:#15803d;background:#dcfce7;border:1px solid #86efac}
+.cad-bdg.trn{color:#92400e;background:#fef3c7;border:1px solid #fcd34d}
+.cad-bdg.atr{color:#b91c1c;background:#fee2e2;border:1px solid #fca5a5}
+.cad-bdg.sem{color:#334155;background:#e2e8f0;border:1px solid #cbd5e1}
+.cad-bdg.dd1{color:#0369a1;background:#e0f2fe;border:1px solid #7dd3fc}
+.cad-bdg.at{color:#6d28d9;background:#ede9fe;border:1px solid #c4b5fd}
+.cad-warn-tx{color:#b45309;font-weight:700}
+:root[data-theme="dark"] .cad-bdg.ent{background:rgba(34,197,94,.18);color:#4ade80;border-color:rgba(34,197,94,.4)}
+:root[data-theme="dark"] .cad-bdg.trn{background:rgba(250,204,21,.18);color:#fde047;border-color:rgba(250,204,21,.4)}
+:root[data-theme="dark"] .cad-bdg.atr{background:rgba(239,68,68,.2);color:#fca5a5;border-color:rgba(239,68,68,.45)}
+:root[data-theme="dark"] .cad-bdg.sem{background:rgba(148,163,184,.2);color:#e2e8f0;border-color:rgba(148,163,184,.4)}
+:root[data-theme="dark"] .cad-bdg.dd1{background:rgba(56,189,248,.18);color:#7dd3fc;border-color:rgba(56,189,248,.4)}
+:root[data-theme="dark"] .cad-bdg.at{background:rgba(168,85,247,.18);color:#d8b4fe;border-color:rgba(168,85,247,.4)}
+:root[data-theme="dark"] .cad-warn-tx{color:#facc15}
 </style>
 
 <header class="top">
@@ -5917,7 +5916,7 @@ function viewCad(){
     const libTx=m?`<b>MDF-e ${esc(m.mdfe)}</b><br><small>${m.me?dfmt(m.me):"—"} ${cadFmtHM(m.met)}</small>`:"—";
     const encTx=m&&(m.encD||m.encT>=0)?`<b>${m.encD?dfmt(m.encD):"—"}</b> ${cadFmtHM(m.encT)}`:"<small style='opacity:.65'>Em aberto (Cols X/Y)</small>";
     return `<tr>
-      <td><b>OC ${esc(r.ordem)}</b><br><small>${r.ctrc?"CT-e "+esc(r.ctrc):"<span style='color:#facc15'>Sem CT-e (Col. AI)</span>"}</small></td>
+      <td><b>OC ${esc(r.ordem)}</b><br><small>${r.ctrc?"CT-e "+esc(r.ctrc):"<span class='cad-warn-tx'>Sem CT-e (Col. AI)</span>"}</small></td>
       <td>${r.de?dfmt(r.de):"—"}${r.db&&r.db!==r.de?`<br><small>Emb. ${dfmt(r.db)} ${cadFmtHM(r.dbt)}</small>`:""}</td>
       <td>${libTx}</td>
       <td><b>${esc(r.destCli)}</b><br><small>${esc(r.cidDes)}${r.ufDes?" / "+esc(r.ufDes):""}</small></td>
