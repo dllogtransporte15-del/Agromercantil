@@ -27,6 +27,34 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_03_v2_116_91',
+    version: 'v2.116.91',
+    date: '03/12/2026',
+    title: 'Farol ATR: Botão Gerar Lista em PDF na Cadência / Descargas',
+    summary: 'Substituído o botão de cópia pela geração direta de PDF na listagem de veículos da aba Cadência / Descargas, ordenado por status e sem exibir telefone do motorista ou local de carregamento.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Geração de Lista em PDF (Cadência / Descargas)',
+        description: 'O botão Gerar Lista exporta em PDF os veículos filtrados ordenados por status, exibindo placa, tipo de veículo, toneladas programadas, nome do motorista, destino, embarcador, data/hora de carregamento, OC e status (omitindo telefone e origem de carregamento).'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_03_v2_116_90',
+    version: 'v2.116.90',
+    date: '03/12/2026',
+    title: 'Farol ATR: Sincronização Direta da Aba Lotes na Nuvem',
+    summary: 'Substituição do botão legado de leitura via Claude.ai/SharePoint por sincronização direta com a nuvem do sistema (Supabase) na aba Lotes.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Botão Sincronizar Nuvem na Aba Lotes',
+        description: 'A aba Lotes passou a sincronizar diretamente com a nuvem (Supabase) sem depender de extensões ou integrações do Claude.ai.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_03_v2_116_89',
     version: 'v2.116.89',
     date: '03/12/2026',

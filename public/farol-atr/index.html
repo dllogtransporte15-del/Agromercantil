@@ -4831,21 +4831,24 @@ const LT_ERR={server_not_connected:"O MICROSOFT 365 NÃO ESTÁ CONECTADO NA SUA 
   not_in_manifest:"A LEITURA DO SHAREPOINT NÃO FOI PERMITIDA NESTA PÁGINA.",approval_required:"A LEITURA DO SHAREPOINT PRECISA DA SUA APROVAÇÃO.",consent_required:"A LEITURA DO SHAREPOINT PRECISA DA SUA APROVAÇÃO.",
   selection_required:"ESCOLHA QUAL CONEXÃO DO MICROSOFT 365 USAR NO AVISO DO CLAUDE.",blocked_by_policy:"A POLÍTICA DA EMPRESA BLOQUEIA ESSA LEITURA.",tool_error:"O SHAREPOINT RECUSOU A LEITURA DO ARQUIVO",
   server_unavailable:"O SHAREPOINT NÃO RESPONDEU AGORA.",not_granted:"LEITURA DIRETA INDISPONÍVEL NESTA VISUALIZAÇÃO.",capability_disabled:"LEITURA DIRETA INDISPONÍVEL NESTA VISUALIZAÇÃO."};
-async function ltLive(manual){if(LOT.busy)return;LOT.busy=true;LOT.err=null;ltBanner();
-  let mcp=null;try{mcp=window.claude&&window.claude.use?await window.claude.use("mcp"):null}catch(e){}
-  if(!mcp){LOT.busy=false;LOT.err={code:"none",msg:"LEITURA DIRETA DO SHAREPOINT SÓ FUNCIONA COM O SISTEMA ABERTO NO CLAUDE.AI. USE “ENVIAR PLANILHA” OU A ÚLTIMA CÓPIA."};ltBanner();return}
-  const run=()=>mcp.callTool(LT_SRC.server,"read_resource",{uri:LT_SRC.uri,startPage:1,endPage:4},{cache:manual?{refresh:true,staleTime:300000,gcTime:3600000}:{staleTime:300000,gcTime:3600000}});
-  let res=null;
-  try{res=await run()}catch(e){if(e&&e.retryable&&!manual){await new Promise(r=>setTimeout(r,(e.retryAfterMs||1500)+Math.random()*800));try{res=await run()}catch(e2){e=e2;res=null;LOT.err={code:e2.code,msg:(LT_ERR[e2.code]||"NÃO FOI POSSÍVEL LER O SHAREPOINT.")+(e2.code==="tool_error"&&e2.message?" · "+esc(String(e2.message).slice(0,140)):"")}}}
-    else LOT.err={code:e&&e.code,msg:(LT_ERR[e&&e.code]||"NÃO FOI POSSÍVEL LER O SHAREPOINT.")+(e&&e.code==="tool_error"&&e.message?" · "+esc(String(e.message).slice(0,140)):"")}}
-  if(res){const txt=typeof res.payload==="string"?res.payload:(res.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");const rows=ltParseText(txt);
-    if(rows.length){const at=res.cache&&res.cache.storedAt?new Date(res.cache.storedAt).toISOString():new Date().toISOString();ltApply(rows,LT_SRC.file,"SHAREPOINT AO VIVO",at)}
-    else LOT.err={code:"parse",msg:"LI O ARQUIVO MAS NÃO ENCONTREI AS ABAS INTERNO / EXTERNO / PR EXTERNO / PR INTERNO COM O CABEÇALHO ATUA · STATUS."}}
-  LOT.busy=false;ltBanner();if(res&&!LOT.err)ltRes()}
+async function ltLive(manual){
+  if(LOT.busy)return;
+  if(!(window.parent&&window.parent!==window)){
+    LOT.err={code:"none",msg:"USE “ENVIAR PLANILHA” PARA CARREGAR O ARQUIVO DE LOTES."};
+    ltBanner();return;
+  }
+  LOT.busy=true;LOT.err=null;ltBanner();
+  try{
+    window.parent.postMessage({type:"FAROL_ATR_REQUEST_REMOTE_BASE"},window.location.origin);
+    setTimeout(()=>{if(LOT.busy){LOT.busy=false;ltBanner()}},4000);
+  }catch(e){
+    LOT.busy=false;LOT.err={code:"net",msg:"NÃO FOI POSSÍVEL SINCRONIZAR COM A NUVEM."};ltBanner();
+  }
+}
 function ltStamp(){if(!LOT.at)return"—";const t=new Date(LOT.at);return isNaN(t)?String(LOT.at):t.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+t.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}
-function ltBanner(){const b=$("ltBan");if(!b)return;const cls=LOT.busy?"busy":LOT.err?"err":LOT.kind==="SHAREPOINT AO VIVO"?"ok":"warn";
-  b.className="lt-ban "+cls;b.innerHTML=`<span class="lt-dot"></span><span><b>${LOT.busy?"LENDO A PLANILHA NO SHAREPOINT…":esc(LOT.kind||"SEM DADOS")}</b> · ${esc(LOT.src||LT_SRC.file)} · ${ltStamp()} · ${nf(LOT.rows.length)} LOTES${LOT.err?`<em>${LOT.err.msg}</em>`:""}</span>`;
-  const r=$("lt_live");if(r){r.disabled=LOT.busy;r.textContent=LOT.err&&/approval|consent|not_in_manifest/.test(LOT.err.code||"")?"🔓 PERMITIR E ATUALIZAR":"🔄 ATUALIZAR DO SHAREPOINT"}}
+function ltBanner(){const b=$("ltBan");if(!b)return;const cls=LOT.busy?"busy":LOT.err?"err":(LOT.kind==="NUVEM (SINCRONIZADO)"||LOT.kind==="ARQUIVO ENVIADO")?"ok":"warn";
+  b.className="lt-ban "+cls;b.innerHTML=`<span class="lt-dot"></span><span><b>${LOT.busy?"SINCRONIZANDO LOTES NA NUVEM…":esc(LOT.kind||"SEM DADOS")}</b> · ${esc(LOT.src||LT_SRC.file)} · ${ltStamp()} · ${nf(LOT.rows.length)} LOTES${LOT.err?`<em>${LOT.err.msg}</em>`:""}</span>`;
+  const r=$("lt_live");if(r){r.disabled=LOT.busy;r.textContent=LOT.busy?"⏳ SINCRONIZANDO…":"🔄 SINCRONIZAR NUVEM"}}
 
 // ---------- ligação com a base ATUA (embarques realizados) ----------
 function ltLev(a,b){if(a===b)return 0;if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
@@ -4880,7 +4883,7 @@ function viewLT(){const S=ltState();
   return `<section class="eq lt" id="ltRoot">
    <header class="eq-hd"><span class="f1-logo"><img src="fotos/logo.png" alt="AGROMERCANTIL"></span>
     <div class="eq-tt"><small>TORRE DE CONTROLE · AGROMERCANTIL TRANSPORTES</small><h2>LOTES</h2><span class="eq-sub">INTERNO · EXTERNO · PR EXTERNO · PR INTERNO — PLANILHA EMBARQUES DIÁRIOS LIGADA AOS EMBARQUES REALIZADOS DA BASE ATUA</span></div>
-    <button type="button" class="eq-btn gold" id="lt_live">🔄 ATUALIZAR DO SHAREPOINT</button><label class="eq-btn lt-up">📂 ENVIAR PLANILHA<input type="file" id="lt_file" accept=".xlsx,.xlsm,.xls" hidden></label><button type="button" class="eq-btn tvbtn">${TV?"SAIR DO MODO TV":"📺 MODO TV"}</button></header>
+    <button type="button" class="eq-btn gold" id="lt_live">🔄 SINCRONIZAR NUVEM</button><label class="eq-btn lt-up">📂 ENVIAR PLANILHA<input type="file" id="lt_file" accept=".xlsx,.xlsm,.xls" hidden></label><button type="button" class="eq-btn tvbtn">${TV?"SAIR DO MODO TV":"📺 MODO TV"}</button></header>
    <div id="ltBan" class="lt-ban"></div>
    <div class="eq-fl lt-fl">
     <div class="eq-fg"><small>📅 EMBARQUES REALIZADOS CONSIDERADOS NA VISÃO GERAL</small><div class="eq-qk">${[["7","7 DIAS"],["15","15 DIAS"],["30","30 DIAS"],["MES","MÊS ATUAL"],["90","90 DIAS"]].map(([v,l])=>`<button type="button" data-ltw="${v}" aria-pressed="${S.win===v}">${l}</button>`).join("")}</div></div>
@@ -4897,7 +4900,7 @@ function viewLT(){const S=ltState();
    <div id="ltRes"><div class="oc-empty">CARREGANDO LOTES…</div></div></section>`}
 
 function ltRes(){const el=$("ltRes");if(!el)return;const S=ltState();
-  if(!LOT.rows.length){const gg=$("ltGc");if(gg)gg.innerHTML=`<div class="gc-empty">Nenhum lote carregado. Clique em “Atualizar do SharePoint” ou “Enviar planilha”.</div>`;el.innerHTML="";return}
+  if(!LOT.rows.length){const gg=$("ltGc");if(gg)gg.innerHTML=`<div class="gc-empty">Nenhum lote carregado. Clique em “Sincronizar Nuvem” ou “Enviar planilha”.</div>`;el.innerHTML="";return}
   const{X,free,a,b}=ltLink(),meta=CFG.atr.metaMCF||.11,q=ltN(S.q);
   const F=X.filter(l=>(S.aba==="TODAS"||l.aba===S.aba)&&(S.resp==="TODOS"||l.an===S.resp)&&(!S.st.length||S.st.some(v=>v==="ALERTA"?l.fl.length:v==="NOVO"?(l.nv||l.stc||l.prc):l.st===v))&&(!q||ltN([l.atua,l.fe,l.prod,l.resp,l.aba==="INTERNO"?"AGROMERCANTIL":l.cli,l.ori,l.col,l.des,l.ent,l.vei].join(" ")).includes(q)));
   const cnt=f=>X.filter(f).length,act=X.filter(l=>l.st==="ATIVO"),actRun=act.filter(l=>l.real.n),
@@ -4964,7 +4967,7 @@ function ltRes(){const el=$("ltRes");if(!el)return;const S=ltState();
      <div class="lt-chc y"><small>🚦 MUDARAM DE STATUS · ${DF.st.length}</small>${DF.st.map(x=>`<div>${nm(x.k)}<em>${esc(x.from||"SEM STATUS")} → <b>${esc(x.to||"SEM STATUS")}</b></em></div>`).join("")||`<div><span>NENHUMA MUDANÇA</span></div>`}</div>
      <div class="lt-chc y"><small>💲 MUDARAM DE FRETE · ${DF.pr.length}</small>${DF.pr.map(x=>`<div>${nm(x.k)}<em>${x.f} ${x.from!=null?nf(x.from,2):"—"} → <b>${x.to!=null?nf(x.to,2):"—"}</b></em></div>`).join("")||`<div><span>NENHUMA MUDANÇA</span></div>`}</div>
      <div class="lt-chc r"><small>🗑️ SAÍRAM DA PLANILHA · ${DF.rm.length}</small>${DF.rm.map(l=>`<div><b>${esc(l.atua||l.fe||"S/ Nº")}</b><span>${esc(l.aba)} · ${esc(l.prod)} · ${esc(l.ori)} → ${esc(l.des)}</span></div>`).join("")||`<div><span>NENHUM</span></div>`}</div>
-    </div>`:`<div class="note">CLIQUE EM “🔄 ATUALIZAR DO SHAREPOINT”: O SISTEMA COMPARA COM A VERSÃO ATUAL E MOSTRA AQUI OS LOTES CADASTRADOS NOVOS, OS QUE MUDARAM DE STATUS OU DE FRETE E OS QUE SAÍRAM.</div>`}</div>`;
+    </div>`:`<div class="note">AO ENVIAR UMA NOVA PLANILHA OU SINCRONIZAR COM A NUVEM, O SISTEMA COMPARA COM A VERSÃO ANTERIOR E MOSTRA AQUI OS LOTES CADASTRADOS NOVOS, OS QUE MUDARAM DE STATUS OU DE FRETE E OS QUE SAÍRAM.</div>`}</div>`;
   const tp=$("ltTop");if(tp)tp.innerHTML=chg;const gg=$("ltGc");if(gg)gg.innerHTML=gc;const cc=$("ltChips");if(cc){cc.innerHTML=chips;cc.querySelectorAll("[data-lts]").forEach(b=>b.onclick=()=>{const v=b.dataset.lts;S.st=v==="TODOS"?[]:S.st.includes(v)?S.st.filter(x=>x!==v):[...S.st,v];saveCfg();ltRes()})}
   el.innerHTML=kpis+`<div class="lt-g2">${grid}${resp}</div><div class="lt-g2">${mix}${prog||`<div class="eq-rxc"><div class="eq-rxh"><small>📆 PROGRAMAÇÃO DAS ABAS PR</small></div><div class="note">NENHUMA PROGRAMAÇÃO DIÁRIA PREENCHIDA NAS ABAS PR.</div></div>`}</div>`+alerts;
   document.querySelectorAll("[data-ltr]").forEach(t=>t.onclick=()=>{S.resp=S.resp===t.dataset.ltr?"TODOS":t.dataset.ltr;saveCfg();ltRes()});
@@ -6083,7 +6086,7 @@ function cadOpenList(list,title){
     <div class="cad-md-hd">
       <div><h3>${esc(title)}</h3><small id="cml_sum"></small></div>
       <div style="display:flex;gap:8px;align-items:center">
-        <button type="button" class="cad-btn" id="cad_copy_list">📋 COPIAR LISTA</button>
+        <button type="button" class="cad-btn" id="cad_gen_pdf">📄 GERAR LISTA</button>
         <button type="button" class="cad-btn sec" id="cad_close_list">✕ FECHAR</button>
       </div>
     </div>
@@ -6151,14 +6154,58 @@ function cadOpenList(list,title){
   document.addEventListener("keydown",onEsc);
   ov.onclick=e=>{if(e.target===ov)close()};
   $("cad_close_list").onclick=close;
-  $("cad_copy_list").onclick=async()=>{
-    const totTon=curList.reduce((s,r)=>s+cadTon(r.peso),0);
-    const txt=[`*${title}* (${curList.length} veículos · ${nf(totTon,2)} t)`,"",...curList.map((r,i)=>{
-      const loc=expOf(r);
+  const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  $("cad_gen_pdf").onclick=async()=>{
+    const btn=$("cad_gen_pdf"),orig=btn.textContent;
+    const stOrd=r=>r.st==="A_CARREGAR"?1:r.atr?2:r.st==="TRANSITO"?3:r.st==="CARREGADO_SEM_MDFE"?4:5;
+    const sorted=[...curList].sort((a,b)=>stOrd(a)-stOrd(b)||String(a.placa||"").localeCompare(String(b.placa||"")));
+    const totTon=sorted.reduce((s,r)=>s+cadTon(r.peso),0);
+    const bodyRows=sorted.map((r,i)=>{
       const cd=(r.m&&r.m.me)||r.db||r.de,ct=(r.m&&r.m.met>=0)?r.m.met:(r.dbt>=0?r.dbt:r.det);
-      return `${i+1}. *${r.placa||"—"}* (${modOf(r)}) | ${nf(cadTon(r.peso),2)} t | ${r.mot||"—"}${r.tel?" ("+r.tel+")":""} | Carreg.: ${cd?dfmt(cd)+" "+cadFmtHM(ct):"—"} | Expedidor: ${loc} -> Destino: ${r.destCli||"—"} | Emb.: ${r.u||"—"}`;
-    })].join("\n");
-    try{await navigator.clipboard.writeText(txt);$("cad_copy_list").textContent="✅ COPIADO!"}catch(e){window.prompt("Copie a listagem:",txt)}
+      const dest=(r.destCli||"—")+(r.cidDes?` (${r.cidDes}${r.ufDes?"/"+r.ufDes:""})`:"");
+      return [
+        String(i+1),
+        (r.placa||"—")+(r.carreta?` / ${r.carreta}`:""),
+        modOf(r),
+        cadTon(r.peso)?nf(cadTon(r.peso),2)+" t":"—",
+        r.mot||"—",
+        dest,
+        r.u||"—",
+        cd?`${dfmt(cd)} ${cadFmtHM(ct)}`:"—",
+        `OC ${r.ordem}${r.de?" ("+dfmt(r.de).slice(0,5)+")":""}`,
+        stLbl(r)
+      ];
+    });
+    btn.disabled=true;btn.textContent="⏳ GERANDO PDF…";
+    try{
+      if(!(window.jspdf&&window.jspdf.jsPDF))await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      const doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+      if(typeof doc.autoTable!=="function")await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
+      const cleanTitle=String(title||"Lista Cadência").replace(/[^\w\sÀ-ÿ·\-\/().]/g,"").trim();
+      doc.setFillColor(22,63,24);doc.rect(0,0,297,18,"F");
+      doc.setTextColor(255,255,255);doc.setFontSize(12);doc.text("AGROMERCANTIL TRANSPORTES · "+cleanTitle,10,8.5);
+      doc.setFontSize(8.5);doc.text(`${sorted.length} veículos · Total programado: ${nf(totTon,2)} t · Ordenado por status · Gerado em ${new Date().toLocaleString("pt-BR")}`,10,14);
+      doc.autoTable({
+        startY:22,
+        margin:{left:8,right:8,bottom:10},
+        head:[["#","PLACA","TIPO VEÍCULO","TON. PROG.","MOTORISTA","DESTINO (DESCARGA)","EMBARCADOR","DATA / HORA CARREG.","OC / EMISSÃO","STATUS"]],
+        body:bodyRows,
+        styles:{fontSize:7.2,cellPadding:1.8,valign:"middle",textColor:[21,36,23]},
+        headStyles:{fillColor:[22,63,24],textColor:[255,255,255],fontStyle:"bold",fontSize:7.2},
+        alternateRowStyles:{fillColor:[242,246,239]},
+        columnStyles:{0:{halign:"center",cellWidth:8},3:{halign:"right",cellWidth:18}}
+      });
+      doc.save(`Lista_Cadencia_${diso(todayN())}.pdf`);
+      btn.textContent="✅ PDF GERADO!";setTimeout(()=>{btn.textContent=orig;btn.disabled=false},1800);
+    }catch(err){
+      console.error(err);
+      const w=window.open("","_blank");
+      if(w){
+        w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:11px Arial,sans-serif;margin:14px;color:#152417}h2{margin:0 0 4px;font-size:15px}p{margin:0 0 10px;color:#536b56}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cfe0c6;padding:4px 6px;text-align:left}th{background:#163f18;color:#fff;font-size:10px}tr:nth-child(even){background:#f2f6ef}@media print{@page{size:landscape;margin:8mm}}</style></head><body><h2>${esc(title)}</h2><p>${sorted.length} veículos · Total programado: ${nf(totTon,2)} t · Ordenado por status</p><table><thead><tr><th>#</th><th>PLACA</th><th>TIPO VEÍCULO</th><th>TON. PROG.</th><th>MOTORISTA</th><th>DESTINO (DESCARGA)</th><th>EMBARCADOR</th><th>DATA / HORA CARREG.</th><th>OC / EMISSÃO</th><th>STATUS</th></tr></thead><tbody>${bodyRows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`);
+        w.document.close();w.focus();w.print();
+      }
+      btn.textContent=orig;btn.disabled=false;
+    }
   };
 }
 const TABS=[["pgav","📊 PGAV",viewPG,bindPG],["comissao","EMBARCADOR",viewCalc,bindCalc],["periodo","PERÍODO",()=>viewMetas("P"),()=>bindMetas("P")],["ano","ANO",()=>viewMetas("A"),()=>bindMetas("A")],
@@ -6311,6 +6358,7 @@ window.addEventListener("message",async ev=>{if(ev.origin!==window.location.orig
   }
   if(ev.data.type==="FAROL_ATR_LOTES_SYNC_STATUS"){const d=ev.data;if(d.ok)flash("ok","PLANILHA DE LOTES SALVA NA NUVEM PARA TODOS OS DISPOSITIVOS.");else flash("err","ERRO AO SALVAR LOTES NA NUVEM: "+esc(d.error||"erro"));return}
   if(ev.data.type==="FAROL_ATR_LOAD_LOTES_BASE"){
+    LOT.busy=false;
     const p=ev.data.payload;
     if(p&&Array.isArray(p.rows)&&p.rows.length){
       const remAt=p.updatedAt||"";const curMs=LOT.at?Date.parse(LOT.at)||0:0,remMs=remAt?Date.parse(remAt)||0:0;
@@ -6320,13 +6368,16 @@ window.addEventListener("message",async ev=>{if(ev.origin!==window.location.orig
         Object.assign(LOT,{rows:p.rows,src:p.src||LT_SRC.file,at:remAt||new Date().toISOString(),kind:"NUVEM (SINCRONIZADO)",err:null});
         LS.set("farol-lotes",{rows:LOT.rows,src:LOT.src,at:LOT.at,kind:LOT.kind});
         if(curTab()[0]==="lotes"){ltBanner();ltRes()}
+      }else if(curTab()[0]==="lotes"){ltBanner()}
+    }else{
+      if(!isEmbOnly()){
+        const c=LOT.rows.length?LOT:LS.get("farol-lotes",null);
+        if(c&&Array.isArray(c.rows)&&c.rows.length&&c.kind&&c.kind!=="CÓPIA PUBLICADA"){
+          const now=new Date();
+          try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_LOTES_UPLOADED",payload:{rows:c.rows,src:c.src||LT_SRC.file,stamp:{d:todayN(),t:now.getHours()*60+now.getMinutes()}}},window.location.origin)}catch(e){}
+        }
       }
-    }else if(!isEmbOnly()){
-      const c=LOT.rows.length?LOT:LS.get("farol-lotes",null);
-      if(c&&Array.isArray(c.rows)&&c.rows.length&&c.kind&&c.kind!=="CÓPIA PUBLICADA"){
-        const now=new Date();
-        try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_LOTES_UPLOADED",payload:{rows:c.rows,src:c.src||LT_SRC.file,stamp:{d:todayN(),t:now.getHours()*60+now.getMinutes()}}},window.location.origin)}catch(e){}
-      }
+      if(curTab()[0]==="lotes"){ltBanner()}
     }
     return;
   }
