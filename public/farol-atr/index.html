@@ -5757,6 +5757,7 @@ const cadCtrcKey=v=>{if(v==null||v==="")return "";return String(v).trim().replac
 const cadPlacaKey=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const cadTime=v=>{if(v==null||v==="")return -1;if(v instanceof Date&&!isNaN(v))return v.getHours()*60+v.getMinutes();if(typeof v==="number"){const f=v>=1?v-Math.floor(v):v;return Math.round(f*1440)}const m=/(\d{1,2}):(\d{2})/.exec(String(v));return m?(+m[1])*60+(+m[2]):-1};
 const cadFmtHM=m=>m>=0?String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"):"—";
+const cadTon=v=>{const n=+v||0;return n>=500?n/1000:n};
 function cadFindHdr(aoa,keys){
   const lim=Math.min(aoa.length,30);
   for(let i=0;i<lim;i++){const row=aoa[i];if(!row)continue;if(row.some(c=>keys.includes(String(c??"").trim())))return i}
@@ -5910,7 +5911,7 @@ function viewCad(){
   for(const r of all){
     const k=r.destCli;
     if(!cliM.has(k))cliM.set(k,{cli:k,cid:r.cidDes,uf:r.ufDes,tot:0,pend:0,pendDates:new Set(),car:0,trn:0,ent:0,atr:0,peso:0,nx:0});
-    const c=cliM.get(k);c.tot++;c.peso+=r.peso||0;
+    const c=cliM.get(k);c.tot++;c.peso+=cadTon(r.peso);
     if(!r.loaded){c.pend++;const pd=r.db||r.de;if(pd)c.pendDates.add(pd)}else c.car++;
     if(r.st==="TRANSITO")c.trn++;if(r.st==="ENTREGUE")c.ent++;if(r.atr)c.atr++;
     if(r.st!=="ENTREGUE"&&r.dd>0&&(!c.nx||r.dd<c.nx))c.nx=r.dd;
@@ -5926,7 +5927,7 @@ function viewCad(){
     <td class="r">${c.trn?qb("trn",c.trn,`<span class="cad-bdg ${c.atr?"atr":"trn"}">${nf(c.trn)}</span>`):"0"}</td>
     <td class="r">${c.ent?qb("ent",c.ent,`<span class="cad-bdg ent">${nf(c.ent)}</span>`):"0"}</td>
     <td>${c.nx?dfmt(c.nx):"—"}</td>
-    <td class="r">${nf(c.peso/1000,1)} t</td>
+    <td class="r">${nf(c.peso,1)} t</td>
     <td class="r"><button type="button" class="cad-lbtn" data-cad-list="cli" data-cli="${esc(c.cli)}" data-k="ALL">📋 Listar</button></td>
   </tr>`}).join("");
   const detRows=filt.slice(0,250).map(r=>{
@@ -5937,10 +5938,11 @@ function viewCad(){
     const encTx=m&&(m.encD||m.encT>=0)?`<b>${m.encD?dfmt(m.encD):"—"}</b> ${cadFmtHM(m.encT)}`:"<small style='opacity:.65'>Em aberto (Cols X/Y)</small>";
     return `<tr>
       <td><b>OC ${esc(r.ordem)}</b><br><small>${r.ctrc?"CT-e "+esc(r.ctrc):"<span class='cad-warn-tx'>Sem CT-e (Col. AI)</span>"}</small></td>
-      <td>${r.de?dfmt(r.de):"—"}${r.db&&r.db!==r.de?`<br><small>Emb. ${dfmt(r.db)} ${cadFmtHM(r.dbt)}</small>`:""}</td>
+      <td>${r.de?dfmt(r.de):"—"} ${cadFmtHM(r.det)}${r.db?`<br><small>Carr. ${dfmt(r.db)} ${cadFmtHM(r.dbt)}</small>`:""}</td>
       <td>${libTx}</td>
       <td><b>${esc(r.destCli)}</b><br><small>${esc(r.cidDes)}${r.ufDes?" / "+esc(r.ufDes):""}</small></td>
       <td><b>${esc(r.placa||"—")}</b><br><small>${esc(r.mot||"—")}</small></td>
+      <td>${esc(r.u||"—")}</td>
       <td>${progBdg}</td>
       <td>${encTx}</td>
       <td>${stBdg}</td>
@@ -5986,7 +5988,7 @@ function viewCad(){
       <select id="cad_dt"><option value="ALL">Data: Todas</option><option value="HOJE" ${CAD_ST.dt==="HOJE"?"selected":""}>Descarga Hoje (${dfmt(td)})</option><option value="AMANHA" ${CAD_ST.dt==="AMANHA"?"selected":""}>Descarga Amanhã (${dfmt(tm)})</option>${dates.map(d=>`<option value="${d}" ${CAD_ST.dt===String(d)?"selected":""}>${dfmt(d)}</option>`).join("")}</select>
     </div>
     <div class="cad-card"><h3>🚛 CONCILIAÇÃO DETALHADA (OC × MDF-E) <small>EXIBINDO ${nf(Math.min(250,filt.length))} DE ${nf(filt.length)} REGISTROS</small></h3>
-      <div class="cad-tw"><table class="cad-tbl"><thead><tr><th>OC / CT-E</th><th>EMISSÃO OC</th><th>MDF-E / LIBERAÇÃO</th><th>CLIENTE DESTINO</th><th>PLACA / MOTORISTA</th><th>PROG. DESCARGA</th><th>ENCERRAMENTO (COLS X/Y)</th><th>STATUS</th></tr></thead><tbody>${detRows||`<tr><td colspan="8" style="text-align:center;padding:18px;opacity:.7">NENHUM REGISTRO ENCONTRADO COM OS FILTROS ATUAIS.</td></tr>`}</tbody></table></div>
+      <div class="cad-tw"><table class="cad-tbl"><thead><tr><th>OC / CT-E</th><th>EMISSÃO OC</th><th>MDF-E / LIBERAÇÃO</th><th>CLIENTE DESTINO</th><th>PLACA / MOTORISTA</th><th>EMBARCADOR</th><th>PROG. DESCARGA</th><th>ENCERRAMENTO (COLS X/Y)</th><th>STATUS</th></tr></thead><tbody>${detRows||`<tr><td colspan="9" style="text-align:center;padding:18px;opacity:.7">NENHUM REGISTRO ENCONTRADO COM OS FILTROS ATUAIS.</td></tr>`}</tbody></table></div>
     </div>`}
   </section>`;
 }
@@ -6056,17 +6058,24 @@ function bindCad(){
 }
 function cadOpenList(list,title){
   const prev=$("cadListModal");if(prev)prev.remove();
-  const totTon=list.reduce((s,r)=>s+(r.peso||0),0)/1000;
+  const totTon=list.reduce((s,r)=>s+cadTon(r.peso),0);
   const rows=list.map(r=>{
-    const local=r.embCli?(r.embCli+(r.cidOri?" — "+r.cidOri+(r.ufOri?"/"+r.ufOri:""):"")):(r.cidOri?r.cidOri+(r.ufOri?" / "+r.ufOri:""):"—");
+    const local=r.embCli?(r.embCli+(r.cidOri?" — "+r.cidOri+(r.ufOri?"/"+r.ufOri:""):"")):(r.cidOri?r.cidOri+(r.ufOri?" / "+r.ufOri:""):("embCli" in r?"—":"Reimporte o OC"));
+    const modelo=r.modelo||("modelo" in r?"—":"Reimporte o OC");
+    const ton=cadTon(r.peso);
     const stBdg=r.st==="A_CARREGAR"?`<span class="cad-bdg sem">🕒 A CARREGAR</span>`:r.atr?`<span class="cad-bdg atr">⚠️ ATRASO</span>`:r.st==="TRANSITO"?`<span class="cad-bdg trn">🚚 EM TRÂNSITO</span>`:r.st==="ENTREGUE"?`<span class="cad-bdg ent">✅ ENTREGUE</span>`:`<span class="cad-bdg dd1">📦 CARREGADO</span>`;
+    const carrD=(r.m&&r.m.me)||r.db||r.de,carrT=(r.m&&r.m.met>=0)?r.m.met:(r.dbt>=0?r.dbt:r.det);
+    const carrTx=carrD?`<b>${dfmt(carrD)}</b> ${cadFmtHM(carrT)}`:"—";
     return `<tr>
       <td><b>${esc(r.placa||"—")}</b>${r.carreta?`<br><small>Carreta: ${esc(r.carreta)}</small>`:""}</td>
-      <td>${esc(r.modelo||"—")}</td>
-      <td class="r"><b>${r.peso?nf(r.peso/1000,2)+" t":"—"}</b></td>
+      <td>${esc(modelo)}</td>
+      <td class="r"><b>${ton?nf(ton,2)+" t":"—"}</b></td>
       <td><b>${esc(r.mot||"—")}</b>${r.tel?`<br><small>📞 ${esc(r.tel)}</small>`:""}</td>
-      <td><b>${esc(local)}</b>${r.destCli?`<br><small>Destino: ${esc(r.destCli)}${r.cidDes?" ("+esc(r.cidDes)+")":""}</small>`:""}</td>
-      <td><b>OC ${esc(r.ordem)}</b><br><small>${r.de?dfmt(r.de):"—"}</small></td>
+      <td><b>${esc(local)}</b></td>
+      <td><b>${esc(r.destCli||"—")}</b>${r.cidDes?`<br><small>${esc(r.cidDes)}${r.ufDes?" / "+esc(r.ufDes):""}</small>`:""}</td>
+      <td>${esc(r.u||"—")}</td>
+      <td>${carrTx}${r.m?`<br><small>MDF-e ${esc(r.m.mdfe)}</small>`:""}</td>
+      <td><b>OC ${esc(r.ordem)}</b><br><small>${r.de?dfmt(r.de):"—"} ${cadFmtHM(r.det)}</small></td>
       <td>${stBdg}</td>
     </tr>`;
   }).join("");
@@ -6081,8 +6090,8 @@ function cadOpenList(list,title){
     </div>
     <div class="cad-md-bd">
       <table class="cad-tbl">
-        <thead><tr><th>PLACA</th><th>TIPO DE VEÍCULO</th><th class="r">TON. PROG.</th><th>MOTORISTA / TELEFONE</th><th>ONDE VAI CARREGAR</th><th>OC / DATA</th><th>STATUS</th></tr></thead>
-        <tbody>${rows||`<tr><td colspan="7" style="text-align:center;padding:18px">NENHUM VEÍCULO NESTE FILTRO.</td></tr>`}</tbody>
+        <thead><tr><th>PLACA</th><th>TIPO DE VEÍCULO</th><th class="r">TON. PROG.</th><th>MOTORISTA / TELEFONE</th><th>ONDE VAI CARREGAR</th><th>DESTINO (DESCARGA)</th><th>EMBARCADOR</th><th>DATA / HORA CARREG.</th><th>OC / EMISSÃO</th><th>STATUS</th></tr></thead>
+        <tbody>${rows||`<tr><td colspan="10" style="text-align:center;padding:18px">NENHUM VEÍCULO NESTE FILTRO.</td></tr>`}</tbody>
       </table>
     </div>
   </div>`;
@@ -6095,7 +6104,8 @@ function cadOpenList(list,title){
   $("cad_copy_list").onclick=async()=>{
     const txt=[`*${title}* (${list.length} veículos · ${nf(totTon,2)} t)`,"",...list.map((r,i)=>{
       const loc=r.embCli?(r.embCli+(r.cidOri?" - "+r.cidOri:"")):(r.cidOri||"—");
-      return `${i+1}. *${r.placa||"—"}* (${r.modelo||"—"}) | ${nf((r.peso||0)/1000,2)} t | ${r.mot||"—"}${r.tel?" ("+r.tel+")":""} | Carregar: ${loc}`;
+      const cd=(r.m&&r.m.me)||r.db||r.de,ct=(r.m&&r.m.met>=0)?r.m.met:(r.dbt>=0?r.dbt:r.det);
+      return `${i+1}. *${r.placa||"—"}* (${r.modelo||"—"}) | ${nf(cadTon(r.peso),2)} t | ${r.mot||"—"}${r.tel?" ("+r.tel+")":""} | Carreg.: ${cd?dfmt(cd)+" "+cadFmtHM(ct):"—"} | Local: ${loc} -> Destino: ${r.destCli||"—"} | Emb.: ${r.u||"—"}`;
     })].join("\n");
     try{await navigator.clipboard.writeText(txt);$("cad_copy_list").textContent="✅ COPIADO!"}catch(e){window.prompt("Copie a listagem:",txt)}
   };
