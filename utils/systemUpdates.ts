@@ -110,6 +110,11 @@ export const SYSTEM_RELEASES: SystemRelease[] = [
         description: 'Todos os campos de comissão exibidos aos embarcadores (PGAV, Embarcador, Painel e Simulador) agora apresentam abaixo do valor a observação de que a comissão pode sofrer variações após a revisão da controladoria.'
       },
       {
+        category: 'security',
+        title: 'Visão Exclusiva e Ordenada para Embarcadores no Farol ATR',
+        description: 'Usuários do perfil Embarcador agora visualizam as abas na sequência Lotes, Cadência / Descargas, Metas e Resultado (com Lotes como tela inicial) e têm todos os campos de importação de arquivos ocultos, mantendo apenas os botões de sincronização em nuvem.'
+      },
+      {
         category: 'feature',
         title: 'Mapa Logístico, Divulgar Cargas e Prompt Fretebras na Aba Lotes',
         description: 'Adicionados na Gestão de Lotes do Farol ATR os botões para abrir o Mapa Operacional Logístico interativo (com filtros de raio de origem/destino, produto, status e aba) e para cópia rápida de divulgação de cargas e prompt do Fretebras com base nos lotes ATIVOS.'

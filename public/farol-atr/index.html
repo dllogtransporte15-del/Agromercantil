@@ -2804,6 +2804,74 @@ body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
 .ltm-layers button{background:transparent;border:0;color:var(--ink);font-size:11px;font-weight:700;padding:4px 8px;border-radius:5px;cursor:pointer}
 .ltm-layers button.on{background:var(--accent);color:#fff}
 .ltm-det{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;box-shadow:0 12px 32px rgba(0,0,0,.28);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+@media (max-width:768px){
+  main{padding-block:10px 68px;gap:10px}
+  .tabs{-webkit-overflow-scrolling:touch}
+  /* Lotes mobile */
+  .eq.lt .eq-hd{padding:10px 12px;gap:8px}
+  .eq.lt .eq-hd .eq-btn{padding:7px 10px;font-size:11px}
+  .gc{padding:10px!important}
+  .gc-hd{flex-direction:column;align-items:stretch!important;gap:10px!important}
+  .gc-hd h3{font-size:18px!important}
+  .gc-hd>div:last-child{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;width:100%}
+  .gc-hd>div:last-child .eq-btn{justify-content:center;text-align:center;padding:8px 8px;font-size:11px}
+  .gc-hd>div:last-child .eq-btn:first-child{grid-column:1/-1}
+  .gc-bar{flex-direction:column;align-items:stretch;gap:8px}
+  .gc-bar input{width:100%;max-width:none}
+  .gc-ch{display:flex;flex-wrap:wrap;gap:5px}
+  .gc-tw,.lt-sx{-webkit-overflow-scrolling:touch}
+  /* Cadência / Descargas mobile */
+  .cad{gap:10px}
+  .cad-hd{flex-direction:column;align-items:stretch;padding:11px 12px;gap:8px}
+  .cad-hd h2{font-size:15px}
+  .cad-hd>div:last-child{display:flex;flex-wrap:wrap;gap:6px}
+  .cad-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .cad-kpi{padding:9px 10px}
+  .cad-kpi b{font-size:19px}
+  .cad-spot{padding:11px 10px;border-radius:12px}
+  .cad-spot-hd{flex-direction:column;align-items:stretch;gap:8px}
+  .cad-spot-ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+  .cad-spot-ctl input{grid-column:1/-1;width:100%}
+  .cad-spot-ctl select,.cad-spot-ctl button{width:100%;max-width:none}
+  .cad-cli-grid{grid-template-columns:minmax(0,1fr);max-height:none;gap:9px}
+  .cad-cli-card{padding:10px 11px}
+  .cad-cli-stats{gap:4px}
+  .cad-cli-st{padding:5px 3px}
+  .cad-cli-st small{font-size:8.5px}
+  .cad-cli-st b{font-size:14px}
+  .cad-flt{flex-direction:column;align-items:stretch;padding:9px 10px;gap:6px}
+  .cad-flt input,.cad-flt select{width:100%;min-width:0;max-width:none}
+  .cad-card{padding:10px}
+  .cad-tw{-webkit-overflow-scrolling:touch;max-height:380px}
+  /* Modal de Listagem mobile */
+  .cad-ov{padding:6px}
+  .cad-md{width:100%;max-height:94dvh;border-radius:10px}
+  .cad-md-hd{padding:10px 12px}
+  .cad-md-hd h3{font-size:13.5px}
+  .cad-md-bd{padding:8px;-webkit-overflow-scrolling:touch}
+  /* Mapa Logístico mobile (mapa em cima, filtros e lista embaixo, tela cheia) */
+  #ltMapModal.cad-ov{padding:0}
+  .ltm-md{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}
+  .ltm-md .cad-md-hd{padding:8px 10px;gap:6px}
+  .ltm-md .cad-md-hd h3{font-size:13px}
+  .ltm-md .cad-md-hd .cad-btn{padding:6px 9px;font-size:10.5px}
+  .ltm-body{display:flex;flex-direction:column;min-height:0}
+  .ltm-mapw{order:-1;height:42dvh;min-height:220px;flex-shrink:0}
+  .ltm-side{flex:1;min-height:0;border-right:0;border-top:1px solid var(--line)}
+  .ltm-flt{padding:8px 10px;gap:5px}
+  .ltm-r3{grid-template-columns:1fr 1fr;gap:5px}
+  .ltm-r3 select:last-child{grid-column:1/-1}
+  .ltm-flt input,.ltm-flt select{font-size:11px;padding:5px 7px}
+  .ltm-list{padding:6px 8px;gap:6px;-webkit-overflow-scrolling:touch}
+  .ltm-item{padding:8px 9px}
+  .ltm-layers{top:6px;right:6px;padding:3px}
+  .ltm-layers button{font-size:10px;padding:3px 6px}
+  .ltm-det{left:6px;right:6px;bottom:6px;padding:8px 10px;gap:6px;border-radius:9px}
+  .ltm-det .cad-btn{padding:5px 8px;font-size:10.5px}
+}
+@media (max-width:420px){
+  .cad-cli-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 
 <header class="top">
@@ -4945,7 +5013,7 @@ function viewLT(){const S=ltState();
   return `<section class="eq lt" id="ltRoot">
    <header class="eq-hd"><span class="f1-logo"><img src="fotos/logo.png" alt="AGROMERCANTIL"></span>
     <div class="eq-tt"><small>TORRE DE CONTROLE · AGROMERCANTIL TRANSPORTES</small><h2>LOTES</h2><span class="eq-sub">INTERNO · EXTERNO · PR EXTERNO · PR INTERNO — PLANILHA EMBARQUES DIÁRIOS LIGADA AOS EMBARQUES REALIZADOS DA BASE ATUA</span></div>
-    <button type="button" class="eq-btn gold" id="lt_live">🔄 SINCRONIZAR NUVEM</button><label class="eq-btn lt-up">📂 ENVIAR PLANILHA<input type="file" id="lt_file" accept=".xlsx,.xlsm,.xls" hidden></label><button type="button" class="eq-btn tvbtn">${TV?"SAIR DO MODO TV":"📺 MODO TV"}</button></header>
+    <button type="button" class="eq-btn gold" id="lt_live">🔄 SINCRONIZAR NUVEM</button>${isEmbOnly()?"":`<label class="eq-btn lt-up">📂 ENVIAR PLANILHA<input type="file" id="lt_file" accept=".xlsx,.xlsm,.xls" hidden></label>`}<button type="button" class="eq-btn tvbtn">${TV?"SAIR DO MODO TV":"📺 MODO TV"}</button></header>
    <div id="ltBan" class="lt-ban"></div>
    <div class="eq-fl lt-fl">
     <div class="eq-fg"><small>📅 EMBARQUES REALIZADOS CONSIDERADOS NA VISÃO GERAL</small><div class="eq-qk">${[["7","7 DIAS"],["15","15 DIAS"],["30","30 DIAS"],["MES","MÊS ATUAL"],["90","90 DIAS"]].map(([v,l])=>`<button type="button" data-ltw="${v}" aria-pressed="${S.win===v}">${l}</button>`).join("")}</div></div>
@@ -5040,7 +5108,7 @@ function bindLT(){const S=ltState(),sv=()=>saveCfg(),re=()=>{sv();ltRes()};
   document.querySelectorAll("[data-lta]").forEach(b=>b.onclick=()=>{S.aba=b.dataset.lta;document.querySelectorAll("[data-lta]").forEach(x=>x.setAttribute("aria-pressed",x===b));re()});
   const q=$("lt_q");q.oninput=()=>{clearTimeout(q._t);q._t=setTimeout(()=>{S.q=q.value;re()},250)};
   $("lt_live").onclick=()=>ltLive(true);
-  $("lt_file").onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});const rows=ltParseWB(wb);
+  const ltf=$("lt_file");if(ltf)ltf.onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});const rows=ltParseWB(wb);
       if(!rows.length)throw new Error("NÃO ENCONTREI AS ABAS INTERNO / EXTERNO / PR EXTERNO / PR INTERNO NESTE ARQUIVO.");
       ltApply(rows,f.name,"ARQUIVO ENVIADO",new Date().toISOString());ltBanner();ltRes()}
     catch(err){LOT.err={code:"file",msg:esc(err.message||String(err))};ltBanner()}e.target.value=""};
@@ -5329,6 +5397,7 @@ function ltOpenMap(){
       tileLyr=L.tileLayer(TILES[curLy],{maxZoom:18}).addTo(map);
       lyrGrp=L.layerGroup().addTo(map);
       drawMap();
+      setTimeout(()=>{if(map&&alive){map.invalidateSize();drawMap()}},80);
     }catch(err){console.error(err);$("ltm_sum").textContent="Mapa indisponível offline — lista filtrada exibida ao lado."}
   })();
 }
@@ -6331,7 +6400,7 @@ function viewCad(){
       <div><h2>📅 CADÊNCIA DIÁRIA &amp; PROGRAMAÇÃO DE DESCARGAS</h2><p>Conciliação automática entre <b>Ordem de Carregamento (OC)</b> e <b>Manifesto Detalhado (MDF-e)</b> do ATUA · Coluna AI define <b>A Carregar / Carregado</b> e Coluna AT define descarga (ou <b>DD1</b> quando em branco).</p></div>
       <div style="display:flex;gap:8px;align-items:center"><button type="button" class="cad-btn sec" id="cad_sync_btn" title="Sincronizar OC e MDF-e com a nuvem">☁️ SINCRONIZAR NUVEM</button><button type="button" class="pg-btn tvbtn">${TV?"SAIR DO MODO TV":"MODO TV"}</button></div>
     </div>
-    <div class="cad-imps">
+    ${isEmbOnly()?"":`<div class="cad-imps">
       <div class="cad-imp ${CAD_OC?"ok":""}">
         <div><b>1. RELATÓRIO DE ORDEM DE CARREGAMENTO (ATUA)</b><small>${ocInfo}</small></div>
         <div class="cad-imp-acts"><input type="file" id="cad_oc_in" accept=".xls,.xlsx,.xlsm,.csv" hidden><button type="button" class="cad-btn" id="cad_oc_btn">📂 IMPORTAR OC</button>${CAD_OC?`<button type="button" class="cad-btn sec" id="cad_oc_clr" title="Limpar OC">✕</button>`:""}</div>
@@ -6340,8 +6409,8 @@ function viewCad(){
         <div><b>2. RELATÓRIO DE MANIFESTO DETALHADO · MDF-E (ATUA)</b><small>${mfInfo}</small></div>
         <div class="cad-imp-acts"><input type="file" id="cad_mf_in" accept=".xls,.xlsx,.xlsm,.csv" hidden><button type="button" class="cad-btn" id="cad_mf_btn">📂 IMPORTAR MDF-E</button>${CAD_MDFE?`<button type="button" class="cad-btn sec" id="cad_mf_clr" title="Limpar MDF-e">✕</button>`:""}</div>
       </div>
-    </div>
-    ${!all.length?`<div class="msg info">IMPORTE OS DOIS RELATÓRIOS DO ATUA ACIMA (<b>ORDEM DE CARREGAMENTO</b> E <b>MANIFESTO DETALHADO</b>) PARA VISUALIZAR A CADÊNCIA DIÁRIA E A PROGRAMAÇÃO DE DESCARGAS.</div>`:`
+    </div>`}
+    ${!all.length?`<div class="msg info">${isEmbOnly()?"NENHUMA CADÊNCIA SINCRONIZADA NA NUVEM AINDA. CLIQUE EM <b>☁️ SINCRONIZAR NUVEM</b> PARA ATUALIZAR.":"IMPORTE OS DOIS RELATÓRIOS DO ATUA ACIMA (<b>ORDEM DE CARREGAMENTO</b> E <b>MANIFESTO DETALHADO</b>) PARA VISUALIZAR A CADÊNCIA DIÁRIA E A PROGRAMAÇÃO DE DESCARGAS."}</div>`:`
     <div class="cad-kpis">
       <button type="button" class="cad-kpi ${CAD_ST.st==="ALL"&&CAD_ST.dt==="ALL"?"on":""}" data-cad-kpi="ALL"><small>TOTAL DE ORDENS (OC)</small><b>${nf(nTot)}</b><em>${nf(nLib)} com MDF-e</em></button>
       <button type="button" class="cad-kpi y ${CAD_ST.st==="A_CARREGAR"?"on":""}" data-cad-kpi="A_CARREGAR"><small>A CARREGAR (SEM CT-E)</small><b>${nf(nPend)}</b><em>Col. AI em aberto</em></button>
@@ -6645,7 +6714,12 @@ let RAW_DATA=[],USER_CTX=null,LAST_CREATED_USER=null;
 const normUser=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9\s]/g," ").replace(/\s+/g," ").trim();
 const matchEmbarcador=(rowU,userName)=>{const a=normUser(rowU),b=normUser(userName);if(!a||!b)return false;if(a===b||a.startsWith(b+" ")||b.startsWith(a+" "))return true;const ta=a.split(" ").filter(x=>x.length>1),tb=b.split(" ").filter(x=>x.length>1);return tb.length>0&&tb.every(t=>ta.includes(t))};
 const isEmbOnly=()=>Boolean(USER_CTX&&USER_CTX.isEmbarcadorOnly);
-const visibleTabs=()=>isEmbOnly()?TABS.filter(t=>t[0]!=="dre"):TABS;
+const EMB_ORDER=["lotes","cadencia","metas","resultado"];
+const visibleTabs=()=>{
+  if(!isEmbOnly())return TABS;
+  const allowed=TABS.filter(t=>t[0]!=="dre");
+  return [...EMB_ORDER.map(id=>allowed.find(t=>t[0]===id)).filter(Boolean),...allowed.filter(t=>!EMB_ORDER.includes(t[0]))];
+};
 function applyUserScope(){DATA=isEmbOnly()?RAW_DATA.filter(r=>matchEmbarcador(r.u,USER_CTX.name)):RAW_DATA}
 function applyUserUi(){
   const canMgr=Boolean(USER_CTX&&USER_CTX.canManageUsers),emb=isEmbOnly();
@@ -6663,7 +6737,7 @@ function render(){
   let tg=$("tvGuide");if(!tg){tg=document.createElement("div");tg.id="tvGuide";document.body.appendChild(tg)}
   tg.innerHTML=`<span>📺</span><select id="tvg_sel" aria-label="Escolher aba">${vt.map(x=>`<option value="${x[0]}" ${x===t?"selected":""}>${x[1].replace(/^\S+\s(?=[A-Z])/,"")}</option>`).join("")}</select><button type="button" class="thbtn"></button><button type="button" id="tvg_out" title="Sair do modo TV">✕</button>`;THEME.apply();
   $("tvg_sel").onchange=e=>{location.hash=e.target.value};$("tvg_out").onclick=()=>setTV(false);
-  if(!DATA.length&&t[0]!=="cadencia"){$("view").innerHTML=isEmbOnly()&&RAW_DATA.length?`<div class="msg info">NENHUM RELATÓRIO ENCONTRADO PARA O EMBARCADOR <b>${esc(USER_CTX.name)}</b> NA BASE ATUAL.</div>`:`<div class="msg info">NENHUMA BASE CARREGADA. CLIQUE EM "ATUALIZAR BASE (ATUA.XLS)" E ESCOLHA O ARQUIVO EXPORTADO DO SISTEMA.</div>`;return}
+  if(!DATA.length&&t[0]!=="cadencia"&&t[0]!=="lotes"){$("view").innerHTML=isEmbOnly()&&RAW_DATA.length?`<div class="msg info">NENHUM RELATÓRIO ENCONTRADO PARA O EMBARCADOR <b>${esc(USER_CTX.name)}</b> NA BASE ATUAL.</div>`:`<div class="msg info">NENHUMA BASE CARREGADA. CLIQUE EM "ATUALIZAR BASE (ATUA.XLS)" E ESCOLHA O ARQUIVO EXPORTADO DO SISTEMA.</div>`;return}
   document.body.appendChild(tg);
   try{$("view").innerHTML=t[2]();t[3]()}catch(e){console.error(e);$("view").innerHTML=`<div class="msg err">ERRO AO MONTAR A ABA: ${esc(e.message)}</div>`}
   // menu do modo TV fica ao lado do botão "SAIR DO MODO TV"
@@ -6711,9 +6785,9 @@ if(BC)BC.onmessage=async ev=>{if(!ev.data||ev.data.t!=="base")return;
 $("btnUp").onclick=()=>$("file").click();
 $("file").onchange=e=>{importFile(e.target.files[0]);e.target.value=""};
 const dz=document.body;
-dz.addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("on")});
+dz.addEventListener("dragover",e=>{if(isEmbOnly())return;e.preventDefault();$("drop").classList.add("on")});
 dz.addEventListener("dragleave",()=>$("drop").classList.remove("on"));
-dz.addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("on");importFile(e.dataTransfer.files[0])});
+dz.addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("on");if(!isEmbOnly())importFile(e.dataTransfer.files[0])});
 
 /* ================= CADASTRO DE USUÁRIOS EXCLUSIVOS FAROL ATR ================= */
 (()=>{
