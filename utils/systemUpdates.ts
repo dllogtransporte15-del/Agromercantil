@@ -27,6 +27,25 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_03_v2_116_87',
+    version: 'v2.116.87',
+    date: '03/12/2026',
+    title: 'Farol ATR: Aviso de Revisão de Comissão e Nova Aba Cadência / Descargas',
+    summary: 'Adicionada observação sobre revisão da controladoria em todos os valores de comissão e criada a aba Cadência / Descargas para conciliação de Ordem de Carregamento (OC) e Manifesto Detalhado (MDF-e).',
+    items: [
+      {
+        category: 'feature',
+        title: 'Nova Aba Cadência / Descargas',
+        description: 'Importação direta dos relatórios ATUA de Ordem de Carregamento e Manifesto Detalhado (MDF-e) com conciliação automática por CT-e/placa, controle de cadência diária, programação por cliente de destino, separação entre ordens a carregar (Coluna AI sem CT-e) e já carregadas (Coluna AI com CT-e) com datas previstas, aplicação da regra DD1 quando a coluna AT (dt_chegada_destino) estiver em branco e status de entrega conforme encerramento nas colunas X e Y do MDF-e.'
+      },
+      {
+        category: 'improvement',
+        title: 'Observação de Revisão da Controladoria nas Comissões',
+        description: 'Todos os campos de comissão exibidos aos embarcadores (PGAV, Embarcador, Painel e Simulador) agora apresentam abaixo do valor a observação de que a comissão pode sofrer variações após a revisão da controladoria.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_01_v2_116_86',
     version: 'v2.116.86',
     date: '01/12/2026',
