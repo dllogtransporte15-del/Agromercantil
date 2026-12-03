@@ -4820,7 +4820,8 @@ function ltDiff(old,neu){const ok=ltKeys(old),nk=ltKeys(neu),om=new Map(ok.map((
     for(const[f,l]of[["emp","EMPRESA"],["pj","PJ"],["pf","PF"],["icms","ICMS"]])if((o[f]??null)!==(n[f]??null)&&!(o[f]==null&&n[f]===0)&&!(o[f]===0&&n[f]==null))d.pr.push({k,f:l,from:o[f],to:n[f]})});
   ok.forEach((k,i)=>{if(!nm.has(k))d.rm.push(old[i])});return d}
 function ltApply(rows,src,kind,at){const old=LOT.rows;if(old.length){const d=ltDiff(old,rows);d.at=at;d.since=LOT.at;d.sinceKind=LOT.kind;LOT.diff=d;LS.set("farol-lotes-diff",d)}
-  Object.assign(LOT,{rows,src,at,kind,err:null});LS.set("farol-lotes",{rows,src,at,kind:kind==="SHAREPOINT AO VIVO"?"SHAREPOINT (ÚLTIMA LEITURA)":kind})}
+  Object.assign(LOT,{rows,src,at,kind,err:null});LS.set("farol-lotes",{rows,src,at,kind:kind==="SHAREPOINT AO VIVO"?"SHAREPOINT (ÚLTIMA LEITURA)":kind});
+  try{if(!isEmbOnly()&&window.parent&&window.parent!==window){const now=new Date();window.parent.postMessage({type:"FAROL_ATR_LOTES_UPLOADED",payload:{rows,src,stamp:{d:todayN(),t:now.getHours()*60+now.getMinutes()}}},window.location.origin)}}catch(e){}}
 
 // ---------- carga: cópia local → semente publicada → SharePoint ao vivo ----------
 async function ltLoad(){if(LOT.rows.length)return;if(!LOT.diff)LOT.diff=LS.get("farol-lotes-diff",null);
@@ -5834,8 +5835,7 @@ function cadParseMDFE(aoa){
   return rows;
 }
 function cadReconcile(){
-  const ocRaw=CAD_OC&&Array.isArray(CAD_OC.rows)?CAD_OC.rows:[];
-  const ocs=isEmbOnly()?ocRaw.filter(r=>matchEmbarcador(r.u,USER_CTX.name)):ocRaw;
+  const ocs=CAD_OC&&Array.isArray(CAD_OC.rows)?CAD_OC.rows:[];
   const mdfes=CAD_MDFE&&Array.isArray(CAD_MDFE.rows)?CAD_MDFE.rows:[];
   const byCtrc=new Map(),byPlaca=new Map();
   for(const m of mdfes){
@@ -6307,6 +6307,27 @@ window.addEventListener("message",async ev=>{if(ev.origin!==window.location.orig
       try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_CAD_UPLOADED",payload:{kind:"MDFE",rows:CAD_MDFE.rows,name:CAD_MDFE.name,stamp:CAD_MDFE.stamp||{d:todayN(),t:0}}},window.location.origin)}catch(e){}
     }
     if(changed&&curTab()[0]==="cadencia")render();
+    return;
+  }
+  if(ev.data.type==="FAROL_ATR_LOTES_SYNC_STATUS"){const d=ev.data;if(d.ok)flash("ok","PLANILHA DE LOTES SALVA NA NUVEM PARA TODOS OS DISPOSITIVOS.");else flash("err","ERRO AO SALVAR LOTES NA NUVEM: "+esc(d.error||"erro"));return}
+  if(ev.data.type==="FAROL_ATR_LOAD_LOTES_BASE"){
+    const p=ev.data.payload;
+    if(p&&Array.isArray(p.rows)&&p.rows.length){
+      const remAt=p.updatedAt||"";const curMs=LOT.at?Date.parse(LOT.at)||0:0,remMs=remAt?Date.parse(remAt)||0:0;
+      const isSeed=!LOT.rows.length||LOT.kind==="CÓPIA PUBLICADA";
+      if(isSeed||(remMs&&remMs>curMs)){
+        const old=LOT.rows;if(old.length&&!isSeed){const d=ltDiff(old,p.rows);d.at=remAt||new Date().toISOString();d.since=LOT.at;d.sinceKind=LOT.kind;LOT.diff=d;LS.set("farol-lotes-diff",d)}
+        Object.assign(LOT,{rows:p.rows,src:p.src||LT_SRC.file,at:remAt||new Date().toISOString(),kind:"NUVEM (SINCRONIZADO)",err:null});
+        LS.set("farol-lotes",{rows:LOT.rows,src:LOT.src,at:LOT.at,kind:LOT.kind});
+        if(curTab()[0]==="lotes"){ltBanner();ltRes()}
+      }
+    }else if(!isEmbOnly()){
+      const c=LOT.rows.length?LOT:LS.get("farol-lotes",null);
+      if(c&&Array.isArray(c.rows)&&c.rows.length&&c.kind&&c.kind!=="CÓPIA PUBLICADA"){
+        const now=new Date();
+        try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_LOTES_UPLOADED",payload:{rows:c.rows,src:c.src||LT_SRC.file,stamp:{d:todayN(),t:now.getHours()*60+now.getMinutes()}}},window.location.origin)}catch(e){}
+      }
+    }
     return;
   }
   if(ev.data.type!=="FAROL_ATR_LOAD_REMOTE_BASE")return;const p=ev.data.payload;if(!p||!Array.isArray(p.rows)||!p.rows.length)return;const curS=(STAMP&&STAMP.d?STAMP.d*1440+(STAMP.t||0):0),remS=(p.stamp&&p.stamp.d?p.stamp.d*1440+(p.stamp.t||0):0);if(RAW_DATA.length&&curS>remS)return;if(RAW_DATA.length&&curS===remS&&SRC===p.src)return;RAW_DATA=p.rows;RAW_DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});applyUserScope();STAMP=p.stamp;SRC=p.src||"ATUA.XLSX";await IDB.put({rows:RAW_DATA,stamp:STAMP,src:SRC});resetPeriodos();setStamp();render();flash("ok","ÚLTIMA BASE ATUA SINCRONIZADA: "+nf(DATA.length)+" CT-E ("+esc(SRC)+").")});

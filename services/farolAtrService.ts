@@ -19,7 +19,7 @@ export interface FarolAtrSaveResult {
   error?: string;
 }
 
-export type FarolAtrBaseKey = 'latest' | 'cad_oc' | 'cad_mdfe';
+export type FarolAtrBaseKey = 'latest' | 'cad_oc' | 'cad_mdfe' | 'lotes';
 
 const TABLE = 'farol_atr_bases';
 const LATEST_ID = 'latest';
@@ -213,7 +213,7 @@ export async function saveLatestFarolAtrBase(
 
     // 3) Remove pedaços de versões anteriores apenas desta chave
     let cleanQ = supabase.from(TABLE).delete().like('id', `${prefix}%`).neq('id', rowId).neq('data_version', version);
-    if (key === 'latest') cleanQ = cleanQ.not('id', 'like', 'chunk_cad_%');
+    if (key === 'latest') cleanQ = cleanQ.not('id', 'like', 'chunk_cad_%').not('id', 'like', 'chunk_lotes_%');
     const { error: cleanErr } = await cleanQ;
     if (cleanErr) console.warn(`Não foi possível limpar versões antigas (${key}) do Farol ATR:`, cleanErr.message);
 

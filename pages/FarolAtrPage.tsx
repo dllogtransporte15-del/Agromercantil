@@ -46,16 +46,21 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
   const pushLatestBaseToIframe = useCallback(async () => {
     pushUserContextToIframe();
 
-    const [{ data: remoteBase, error }, { data: cadOc }, { data: cadMdfe }] = await Promise.all([
+    const [{ data: remoteBase, error }, { data: cadOc }, { data: cadMdfe }, { data: lotesBase }] = await Promise.all([
       fetchLatestFarolAtrBaseWithStatus('latest'),
       fetchLatestFarolAtrBaseWithStatus('cad_oc'),
       fetchLatestFarolAtrBaseWithStatus('cad_mdfe'),
+      fetchLatestFarolAtrBaseWithStatus('lotes'),
     ]);
     const targetWindow = iframeRef.current?.contentWindow;
     if (!targetWindow) return;
 
     targetWindow.postMessage(
       { type: 'FAROL_ATR_LOAD_CAD_BASE', payload: { oc: cadOc || null, mdfe: cadMdfe || null } },
+      window.location.origin
+    );
+    targetWindow.postMessage(
+      { type: 'FAROL_ATR_LOAD_LOTES_BASE', payload: lotesBase || null },
       window.location.origin
     );
 
@@ -122,6 +127,22 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
         if (currentUser?.profile === UserProfile.FarolAtrEmbarcador) return;
         const key = event.data.payload?.kind === 'MDFE' ? 'cad_mdfe' : 'cad_oc';
         await clearFarolAtrBase(key);
+      } else if (event.data.type === 'FAROL_ATR_LOTES_UPLOADED' && event.data.payload?.rows?.length) {
+        if (currentUser?.profile === UserProfile.FarolAtrEmbarcador) return;
+        const p = event.data.payload;
+        const res = await saveLatestFarolAtrBase(
+          { rows: p.rows, stamp: p.stamp || { d: 0, t: 0 }, src: p.src || 'LOTES.XLSX' },
+          currentUser,
+          'lotes'
+        );
+        iframeRef.current?.contentWindow?.postMessage(
+          {
+            type: 'FAROL_ATR_LOTES_SYNC_STATUS',
+            ok: res.ok,
+            error: res.error,
+          },
+          window.location.origin
+        );
       } else if (event.data.type === 'FAROL_ATR_LIST_USERS') {
         if (!currentUser || currentUser.profile === UserProfile.FarolAtrEmbarcador) return;
         const { data } = await supabase

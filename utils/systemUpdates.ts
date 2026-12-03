@@ -27,6 +27,25 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_03_v2_116_89',
+    version: 'v2.116.89',
+    date: '03/12/2026',
+    title: 'Farol ATR: Sincronização em Nuvem da Aba Lotes e Acesso Geral na Cadência',
+    summary: 'Replicação automática da planilha importada na aba Lotes para todos os usuários e dispositivos via Supabase e liberação de todas as demandas na aba Cadência / Descargas para o perfil Embarcador.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Sincronização em Nuvem da Aba Lotes',
+        description: 'Ao enviar a planilha na aba Lotes, os dados passam a ser salvos no Supabase e carregados automaticamente para todos os usuários e dispositivos.'
+      },
+      {
+        category: 'improvement',
+        title: 'Acesso Completo na Aba Cadência / Descargas para Embarcadores',
+        description: 'Usuários do perfil Farol ATR - Embarcador agora visualizam todas as demandas na aba Cadência / Descargas, mantendo o filtro por embarcador nas demais abas.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_03_v2_116_88',
     version: 'v2.116.88',
     date: '03/12/2026',
