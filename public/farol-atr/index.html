@@ -5952,7 +5952,7 @@ function viewCad(){
   return `<section class="cad">
     <div class="cad-hd">
       <div><h2>📅 CADÊNCIA DIÁRIA &amp; PROGRAMAÇÃO DE DESCARGAS</h2><p>Conciliação automática entre <b>Ordem de Carregamento (OC)</b> e <b>Manifesto Detalhado (MDF-e)</b> do ATUA · Coluna AI define <b>A Carregar / Carregado</b> e Coluna AT define descarga (ou <b>DD1</b> quando em branco).</p></div>
-      <div style="display:flex;gap:8px;align-items:center"><button type="button" class="pg-btn tvbtn">${TV?"SAIR DO MODO TV":"MODO TV"}</button></div>
+      <div style="display:flex;gap:8px;align-items:center"><button type="button" class="cad-btn sec" id="cad_sync_btn" title="Sincronizar OC e MDF-e com a nuvem">☁️ SINCRONIZAR NUVEM</button><button type="button" class="pg-btn tvbtn">${TV?"SAIR DO MODO TV":"MODO TV"}</button></div>
     </div>
     <div class="cad-imps">
       <div class="cad-imp ${CAD_OC?"ok":""}">
@@ -6030,6 +6030,15 @@ function bindCad(){
   const tp=$("cad_tp");if(tp)tp.onchange=()=>{CAD_ST.tp=tp.value;render()};
   const dt=$("cad_dt");if(dt)dt.onchange=()=>{CAD_ST.dt=dt.value;render()};
   const cc=$("cad_cli_clr");if(cc)cc.onclick=()=>{CAD_ST.cli="";render()};
+  const sy=$("cad_sync_btn");if(sy)sy.onclick=()=>{
+    if(!(window.parent&&window.parent!==window)){flash("info","SINCRONIZAÇÃO EM NUVEM DISPONÍVEL NO SISTEMA PRINCIPAL.");return}
+    flash("info",`<span class="spin"></span> SINCRONIZANDO CADÊNCIA COM A NUVEM…`);
+    if(!isEmbOnly()){
+      if(CAD_OC&&Array.isArray(CAD_OC.rows)&&CAD_OC.rows.length)window.parent.postMessage({type:"FAROL_ATR_CAD_UPLOADED",payload:{kind:"OC",rows:CAD_OC.rows,name:CAD_OC.name,stamp:CAD_OC.stamp||{d:todayN(),t:0}}},window.location.origin);
+      if(CAD_MDFE&&Array.isArray(CAD_MDFE.rows)&&CAD_MDFE.rows.length)window.parent.postMessage({type:"FAROL_ATR_CAD_UPLOADED",payload:{kind:"MDFE",rows:CAD_MDFE.rows,name:CAD_MDFE.name,stamp:CAD_MDFE.stamp||{d:todayN(),t:0}}},window.location.origin);
+    }
+    window.parent.postMessage({type:"FAROL_ATR_REQUEST_REMOTE_BASE"},window.location.origin);
+  };
   document.querySelectorAll("[data-cad-cli]").forEach(tr=>tr.onclick=()=>{const v=tr.dataset.cadCli;CAD_ST.cli=CAD_ST.cli===v?"":v;render()});
   document.querySelectorAll("[data-cad-list]").forEach(b=>b.onclick=ev=>{
     ev.stopPropagation();
@@ -6286,7 +6295,7 @@ window.addEventListener("message",async ev=>{if(ev.origin!==window.location.orig
         await IDB.put(CAD_OC,"cad_oc");changed=true;
       }
     }else if(CAD_OC&&Array.isArray(CAD_OC.rows)&&CAD_OC.rows.length&&!isEmbOnly()){
-      try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_CAD_UPLOADED",payload:{kind:"OC",rows:CAD_OC.rows,name:CAD_OC.name,stamp:CAD_OC.stamp}},window.location.origin)}catch(e){}
+      try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_CAD_UPLOADED",payload:{kind:"OC",rows:CAD_OC.rows,name:CAD_OC.name,stamp:CAD_OC.stamp||{d:todayN(),t:0}}},window.location.origin)}catch(e){}
     }
     if(p.mdfe&&Array.isArray(p.mdfe.rows)&&p.mdfe.rows.length){
       const curS=CAD_MDFE?stVal(CAD_MDFE.stamp):0,remS=stVal(p.mdfe.stamp);
@@ -6295,7 +6304,7 @@ window.addEventListener("message",async ev=>{if(ev.origin!==window.location.orig
         await IDB.put(CAD_MDFE,"cad_mdfe");changed=true;
       }
     }else if(CAD_MDFE&&Array.isArray(CAD_MDFE.rows)&&CAD_MDFE.rows.length&&!isEmbOnly()){
-      try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_CAD_UPLOADED",payload:{kind:"MDFE",rows:CAD_MDFE.rows,name:CAD_MDFE.name,stamp:CAD_MDFE.stamp}},window.location.origin)}catch(e){}
+      try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:"FAROL_ATR_CAD_UPLOADED",payload:{kind:"MDFE",rows:CAD_MDFE.rows,name:CAD_MDFE.name,stamp:CAD_MDFE.stamp||{d:todayN(),t:0}}},window.location.origin)}catch(e){}
     }
     if(changed&&curTab()[0]==="cadencia")render();
     return;

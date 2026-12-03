@@ -27,6 +27,25 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_03_v2_116_88',
+    version: 'v2.116.88',
+    date: '03/12/2026',
+    title: 'Farol ATR: Sincronização em Nuvem da Aba Cadência / Descargas',
+    summary: 'Sincronização automática em nuvem via Supabase das importações de Ordem de Carregamento (OC) e Manifesto Detalhado (MDF-e), listagem de veículos com filtros por coluna e exibição de embarcador e data/hora de carregamento.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Sincronização em Nuvem da Cadência (OC e MDF-e)',
+        description: 'Os relatórios de Ordem de Carregamento e MDF-e importados na aba Cadência / Descargas agora são salvos no Supabase e replicados automaticamente para todos os usuários e dispositivos, com botão manual de sincronização na barra da aba.'
+      },
+      {
+        category: 'feature',
+        title: 'Listagem de Veículos e Filtros por Coluna',
+        description: 'Cada linha da Cadência Diária e de Programação por Cliente de Destino possui botão de listagem exibindo placa, tipo de veículo, toneladas programadas, motorista/telefone, expedidor (onde vai carregar), destino, embarcador responsável e data/hora do carregamento, com filtros na própria tabela.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_03_v2_116_87',
     version: 'v2.116.87',
     date: '03/12/2026',
