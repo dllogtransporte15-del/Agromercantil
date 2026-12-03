@@ -2742,6 +2742,16 @@ body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
 .cad-md-hd h3{margin:0;font-size:15px;font-weight:800;color:var(--ink)}
 .cad-md-hd small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
 .cad-md-bd{overflow:auto;padding:12px 16px}
+.cml-ms{position:relative;display:inline-block}
+.cml-msb{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cml-msb.on{background:var(--accent-soft);border-color:var(--ok);color:var(--ok)}
+.cml-msp{position:fixed;z-index:10020;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.35);min-width:210px;max-width:300px;max-height:260px;display:flex;flex-direction:column;overflow:hidden}
+.cml-msa{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;background:var(--soft);border-bottom:1px solid var(--line);font-size:10px}
+.cml-msa button{background:none;border:0;color:var(--ok);font-weight:800;cursor:pointer;padding:0;font-size:10px}
+.cml-msl{overflow:auto;padding:4px 0;display:flex;flex-direction:column}
+.cml-msl label{display:flex;flex-direction:row;align-items:center;gap:7px;padding:5px 10px;font-size:11px;font-weight:600;color:var(--ink);cursor:pointer;letter-spacing:0;text-transform:none}
+.cml-msl label:hover{background:var(--accent-soft)}
+.cml-msl input[type=checkbox]{margin:0;accent-color:var(--ok);width:14px;height:14px;flex-shrink:0}
 </style>
 
 <header class="top">
@@ -6078,9 +6088,10 @@ function cadOpenList(list,title){
   };
   const modOf=r=>r.modelo||("modelo" in r?"—":"Reimporte o OC");
   const stLbl=r=>r.st==="A_CARREGAR"?"A CARREGAR":r.atr?"ATRASO":r.st==="TRANSITO"?"EM TRÂNSITO":r.st==="ENTREGUE"?"ENTREGUE":"CARREGADO";
+  const chegLbl=r=>r.dd?dfmt(r.dd):"";
   const uniqSorted=fn=>[...new Set(list.map(fn).filter(v=>v&&v!=="—"))].sort((a,b)=>a.localeCompare(b));
-  const mods=uniqSorted(modOf),exps=uniqSorted(expOf),dess=uniqSorted(r=>r.destCli||""),embs=uniqSorted(r=>r.u||""),sts=uniqSorted(stLbl);
-  const fOpt=(arr,all)=>`<option value="">${all}</option>`+arr.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  const mods=uniqSorted(modOf),exps=uniqSorted(expOf),dess=uniqSorted(r=>r.destCli||""),embs=uniqSorted(r=>r.u||""),chegs=uniqSorted(chegLbl),sts=uniqSorted(stLbl);
+  const msHtml=(id,arr,all)=>`<div class="cml-ms" data-ms="${id}"><button type="button" class="cml-msb" data-all="${esc(all)}">${esc(all)} ▾</button><div class="cml-msp" hidden><div class="cml-msa"><button type="button" data-ms-all="${id}">Marcar todos</button><button type="button" data-ms-clr="${id}">Limpar</button></div><div class="cml-msl">${arr.map(v=>`<label><input type="checkbox" value="${esc(v)}"><span>${esc(v)}</span></label>`).join("")||`<span style="padding:8px 10px;font-size:11px;color:var(--mute)">Sem opções</span>`}</div></div></div>`;
   const ov=document.createElement("div");ov.id="cadListModal";ov.className="cad-ov";
   ov.innerHTML=`<div class="cad-md" role="dialog" aria-modal="true">
     <div class="cad-md-hd">
@@ -6093,18 +6104,19 @@ function cadOpenList(list,title){
     <div class="cad-md-bd">
       <table class="cad-tbl">
         <thead>
-          <tr><th>PLACA</th><th>TIPO DE VEÍCULO</th><th class="r">TON. PROG.</th><th>MOTORISTA / TELEFONE</th><th>ONDE VAI CARREGAR (EXPEDIDOR)</th><th>DESTINO (DESCARGA)</th><th>EMBARCADOR</th><th>DATA / HORA CARREG.</th><th>OC / EMISSÃO</th><th>STATUS</th></tr>
+          <tr><th>PLACA</th><th>TIPO DE VEÍCULO</th><th class="r">TON. PROG.</th><th>MOTORISTA / TELEFONE</th><th>ONDE VAI CARREGAR (EXPEDIDOR)</th><th>DESTINO (DESCARGA)</th><th>EMBARCADOR</th><th>DATA / HORA CARREG.</th><th>CHEGADA PREV. DESTINO</th><th>OC / EMISSÃO</th><th>STATUS</th></tr>
           <tr class="cad-fhd">
             <th><input id="cml_q" type="search" placeholder="Placa / Mot. / OC…" style="width:120px;padding:3px 6px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></th>
-            <th><select id="cml_mod" style="max-width:130px;padding:3px 5px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${fOpt(mods,"Todos")}</select></th>
+            <th>${msHtml("mod",mods,"Todos")}</th>
             <th></th>
             <th></th>
-            <th><select id="cml_exp" style="max-width:180px;padding:3px 5px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${fOpt(exps,"Todos expedidores")}</select></th>
-            <th><select id="cml_des" style="max-width:180px;padding:3px 5px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${fOpt(dess,"Todos destinos")}</select></th>
-            <th><select id="cml_emb" style="max-width:140px;padding:3px 5px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${fOpt(embs,"Todos embarcadores")}</select></th>
+            <th>${msHtml("exp",exps,"Todos expedidores")}</th>
+            <th>${msHtml("des",dess,"Todos destinos")}</th>
+            <th>${msHtml("emb",embs,"Todos embarcadores")}</th>
             <th></th>
+            <th>${msHtml("cheg",chegs,"Todas datas")}</th>
             <th></th>
-            <th><select id="cml_st" style="max-width:120px;padding:3px 5px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${fOpt(sts,"Todos")}</select></th>
+            <th>${msHtml("st",sts,"Todos")}</th>
           </tr>
         </thead>
         <tbody id="cml_tb"></tbody>
@@ -6113,15 +6125,17 @@ function cadOpenList(list,title){
   </div>`;
   document.body.appendChild(ov);
   let curList=list;
+  const sel={mod:new Set(),exp:new Set(),des:new Set(),emb:new Set(),cheg:new Set(),st:new Set()};
   const normTxt=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
   const draw=()=>{
-    const q=normTxt($("cml_q").value).trim(),md=$("cml_mod").value,ex=$("cml_exp").value,ds=$("cml_des").value,eb=$("cml_emb").value,st=$("cml_st").value;
+    const q=normTxt($("cml_q").value).trim();
     curList=list.filter(r=>{
-      if(md&&modOf(r)!==md)return false;
-      if(ex&&expOf(r)!==ex)return false;
-      if(ds&&(r.destCli||"")!==ds)return false;
-      if(eb&&(r.u||"")!==eb)return false;
-      if(st&&stLbl(r)!==st)return false;
+      if(sel.mod.size&&!sel.mod.has(modOf(r)))return false;
+      if(sel.exp.size&&!sel.exp.has(expOf(r)))return false;
+      if(sel.des.size&&!sel.des.has(r.destCli||""))return false;
+      if(sel.emb.size&&!sel.emb.has(r.u||""))return false;
+      if(sel.cheg.size&&!sel.cheg.has(chegLbl(r)))return false;
+      if(sel.st.size&&!sel.st.has(stLbl(r)))return false;
       if(q){const h=normTxt([r.placa,r.carreta,r.mot,r.tel,r.ordem,expOf(r),r.destCli,r.u].join(" "));if(!h.includes(q))return false}
       return true;
     });
@@ -6132,6 +6146,7 @@ function cadOpenList(list,title){
       const stBdg=r.st==="A_CARREGAR"?`<span class="cad-bdg sem">🕒 A CARREGAR</span>`:r.atr?`<span class="cad-bdg atr">⚠️ ATRASO</span>`:r.st==="TRANSITO"?`<span class="cad-bdg trn">🚚 EM TRÂNSITO</span>`:r.st==="ENTREGUE"?`<span class="cad-bdg ent">✅ ENTREGUE</span>`:`<span class="cad-bdg dd1">📦 CARREGADO</span>`;
       const carrD=(r.m&&r.m.me)||r.db||r.de,carrT=(r.m&&r.m.met>=0)?r.m.met:(r.dbt>=0?r.dbt:r.det);
       const carrTx=carrD?`<b>${dfmt(carrD)}</b> ${cadFmtHM(carrT)}`:"—";
+      const chegTx=r.dd?`<b>${dfmt(r.dd)}</b>${r.ddt>=0?" "+cadFmtHM(r.ddt):""} <span class="cad-bdg ${r.ddAuto?"dd1":"at"}">${r.ddAuto?"DD1":"COL. AT"}</span>`:"—";
       return `<tr>
         <td><b>${esc(r.placa||"—")}</b>${r.carreta?`<br><small>Carreta: ${esc(r.carreta)}</small>`:""}</td>
         <td>${esc(modelo)}</td>
@@ -6141,18 +6156,44 @@ function cadOpenList(list,title){
         <td><b>${esc(r.destCli||"—")}</b>${r.cidDes?`<br><small>${esc(r.cidDes)}${r.ufDes?" / "+esc(r.ufDes):""}</small>`:""}</td>
         <td>${esc(r.u||"—")}</td>
         <td>${carrTx}${r.m?`<br><small>MDF-e ${esc(r.m.mdfe)}</small>`:""}</td>
+        <td>${chegTx}</td>
         <td><b>OC ${esc(r.ordem)}</b><br><small>${r.de?dfmt(r.de):"—"} ${cadFmtHM(r.det)}</small></td>
         <td>${stBdg}</td>
       </tr>`;
-    }).join("")||`<tr><td colspan="10" style="text-align:center;padding:18px">NENHUM VEÍCULO NESTE FILTRO.</td></tr>`;
+    }).join("")||`<tr><td colspan="11" style="text-align:center;padding:18px">NENHUM VEÍCULO NESTE FILTRO.</td></tr>`;
   };
+  const syncMs=id=>{
+    const wrap=ov.querySelector(`.cml-ms[data-ms="${id}"]`),btn=wrap.querySelector(".cml-msb"),s=sel[id];
+    const checked=[...wrap.querySelectorAll("input:checked")].map(i=>i.value);
+    s.clear();checked.forEach(v=>s.add(v));
+    btn.textContent=s.size===0?`${btn.dataset.all} ▾`:s.size===1?`${checked[0]} ▾`:`${s.size} selecionados ▾`;
+    btn.classList.toggle("on",s.size>0);
+    draw();
+  };
+  const closeAllMs=except=>ov.querySelectorAll(".cml-msp").forEach(p=>{if(p!==except)p.hidden=true});
+  ov.querySelectorAll(".cml-ms").forEach(wrap=>{
+    const id=wrap.dataset.ms,btn=wrap.querySelector(".cml-msb"),pop=wrap.querySelector(".cml-msp");
+    btn.onclick=e=>{
+      e.stopPropagation();
+      const wasHidden=pop.hidden;closeAllMs(pop);
+      if(wasHidden){
+        const r=btn.getBoundingClientRect();
+        pop.style.top=Math.min(window.innerHeight-270,r.bottom+4)+"px";
+        pop.style.left=Math.min(window.innerWidth-230,Math.max(8,r.left))+"px";
+        pop.hidden=false;
+      }else pop.hidden=true;
+    };
+    pop.onclick=e=>e.stopPropagation();
+    wrap.querySelectorAll("input[type=checkbox]").forEach(cb=>cb.onchange=()=>syncMs(id));
+    wrap.querySelector("[data-ms-all]").onclick=()=>{wrap.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=true);syncMs(id)};
+    wrap.querySelector("[data-ms-clr]").onclick=()=>{wrap.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false);syncMs(id)};
+  });
   draw();
   $("cml_q").oninput=draw;
-  ["cml_mod","cml_exp","cml_des","cml_emb","cml_st"].forEach(id=>$(id).onchange=draw);
   const close=()=>{ov.remove();document.removeEventListener("keydown",onEsc)};
-  const onEsc=e=>{if(e.key==="Escape")close()};
+  const onEsc=e=>{if(e.key==="Escape"){const op=[...ov.querySelectorAll(".cml-msp")].some(p=>!p.hidden);if(op)closeAllMs();else close()}};
   document.addEventListener("keydown",onEsc);
-  ov.onclick=e=>{if(e.target===ov)close()};
+  ov.onclick=e=>{closeAllMs();if(e.target===ov)close()};
   $("cad_close_list").onclick=close;
   const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
   $("cad_gen_pdf").onclick=async()=>{
@@ -6172,6 +6213,7 @@ function cadOpenList(list,title){
         dest,
         r.u||"—",
         cd?`${dfmt(cd)} ${cadFmtHM(ct)}`:"—",
+        r.dd?`${dfmt(r.dd)}${r.ddt>=0?" "+cadFmtHM(r.ddt):""} (${r.ddAuto?"DD1":"COL. AT"})`:"—",
         `OC ${r.ordem}${r.de?" ("+dfmt(r.de).slice(0,5)+")":""}`,
         stLbl(r)
       ];
@@ -6188,7 +6230,7 @@ function cadOpenList(list,title){
       doc.autoTable({
         startY:22,
         margin:{left:8,right:8,bottom:10},
-        head:[["#","PLACA","TIPO VEÍCULO","TON. PROG.","MOTORISTA","DESTINO (DESCARGA)","EMBARCADOR","DATA / HORA CARREG.","OC / EMISSÃO","STATUS"]],
+        head:[["#","PLACA","TIPO VEÍCULO","TON. PROG.","MOTORISTA","DESTINO (DESCARGA)","EMBARCADOR","DATA / HORA CARREG.","CHEGADA PREV.","OC / EMISSÃO","STATUS"]],
         body:bodyRows,
         styles:{fontSize:7.2,cellPadding:1.8,valign:"middle",textColor:[21,36,23]},
         headStyles:{fillColor:[22,63,24],textColor:[255,255,255],fontStyle:"bold",fontSize:7.2},
@@ -6201,7 +6243,7 @@ function cadOpenList(list,title){
       console.error(err);
       const w=window.open("","_blank");
       if(w){
-        w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:11px Arial,sans-serif;margin:14px;color:#152417}h2{margin:0 0 4px;font-size:15px}p{margin:0 0 10px;color:#536b56}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cfe0c6;padding:4px 6px;text-align:left}th{background:#163f18;color:#fff;font-size:10px}tr:nth-child(even){background:#f2f6ef}@media print{@page{size:landscape;margin:8mm}}</style></head><body><h2>${esc(title)}</h2><p>${sorted.length} veículos · Total programado: ${nf(totTon,2)} t · Ordenado por status</p><table><thead><tr><th>#</th><th>PLACA</th><th>TIPO VEÍCULO</th><th>TON. PROG.</th><th>MOTORISTA</th><th>DESTINO (DESCARGA)</th><th>EMBARCADOR</th><th>DATA / HORA CARREG.</th><th>OC / EMISSÃO</th><th>STATUS</th></tr></thead><tbody>${bodyRows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`);
+        w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:11px Arial,sans-serif;margin:14px;color:#152417}h2{margin:0 0 4px;font-size:15px}p{margin:0 0 10px;color:#536b56}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cfe0c6;padding:4px 6px;text-align:left}th{background:#163f18;color:#fff;font-size:10px}tr:nth-child(even){background:#f2f6ef}@media print{@page{size:landscape;margin:8mm}}</style></head><body><h2>${esc(title)}</h2><p>${sorted.length} veículos · Total programado: ${nf(totTon,2)} t · Ordenado por status</p><table><thead><tr><th>#</th><th>PLACA</th><th>TIPO VEÍCULO</th><th>TON. PROG.</th><th>MOTORISTA</th><th>DESTINO (DESCARGA)</th><th>EMBARCADOR</th><th>DATA / HORA CARREG.</th><th>CHEGADA PREV.</th><th>OC / EMISSÃO</th><th>STATUS</th></tr></thead><tbody>${bodyRows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`);
         w.document.close();w.focus();w.print();
       }
       btn.textContent=orig;btn.disabled=false;
