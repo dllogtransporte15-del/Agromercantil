@@ -88,7 +88,7 @@ export const FRETEBRAS_VEHICLE_MAP: Record<string, string | null> = {
   'LS Simples': null,
   'Cavalo 4e': null,
   'Bitrem 8e': null,
-  'Rodotrem (3x3)': 'Bitrem 9 eixos',
+  'Rodotrem (3x3)': 'Bitrenzão',
   'Carreta 4e': 'Carreta 4º eixo',
   'Bitrem 7e': 'Bitrem 7 eixos',
   'LS Trucada': 'Carreta LS',
@@ -104,7 +104,7 @@ export const formatFretebrasVehicleTypes = (allowed?: { setType: string }[]): st
       if (Object.prototype.hasOwnProperty.call(FRETEBRAS_VEHICLE_MAP, typeStr)) {
         return FRETEBRAS_VEHICLE_MAP[typeStr];
       }
-      return typeStr;
+      return typeStr.replace(/bitrem\s*9\s*eixos?/gi, 'Bitrenzão');
     })
     .filter((t): t is string => t !== null && t !== undefined && t !== '');
 

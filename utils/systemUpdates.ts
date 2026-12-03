@@ -108,6 +108,11 @@ export const SYSTEM_RELEASES: SystemRelease[] = [
         category: 'improvement',
         title: 'Observação de Revisão da Controladoria nas Comissões',
         description: 'Todos os campos de comissão exibidos aos embarcadores (PGAV, Embarcador, Painel e Simulador) agora apresentam abaixo do valor a observação de que a comissão pode sofrer variações após a revisão da controladoria.'
+      },
+      {
+        category: 'feature',
+        title: 'Mapa Logístico, Divulgar Cargas e Prompt Fretebras na Aba Lotes',
+        description: 'Adicionados na Gestão de Lotes do Farol ATR os botões para abrir o Mapa Operacional Logístico interativo (com filtros de raio de origem/destino, produto, status e aba) e para cópia rápida de divulgação de cargas e prompt do Fretebras com base nos lotes ATIVOS.'
       }
     ]
   },

@@ -37,28 +37,36 @@ h1{margin:0;font-size:19px;letter-spacing:.03em;display:flex;align-items:center;
 .upd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .stamp{font-family:var(--mono);font-size:11px;color:var(--band-mute);line-height:1.35;text-align:right}
 .stamp b{color:var(--band-ink);font-weight:600}
-.btn{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.06em;border:0;border-radius:4px;padding:8px 12px;cursor:pointer;background:var(--accent);color:var(--band)}
+.btn{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.06em;border:0;border-radius:7px;padding:8px 13px;cursor:pointer;background:var(--accent);color:var(--band);transition:transform .15s ease,filter .15s ease,box-shadow .15s ease}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
 .btn.ghost{background:transparent;color:var(--band-ink);border:1px solid var(--band-mute)}
 .btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.drop{border:1.5px dashed var(--band-mute);border-radius:4px;padding:6px 10px;font-size:11px;color:var(--band-mute);letter-spacing:.05em}
+.drop{border:1.5px dashed var(--band-mute);border-radius:7px;padding:6px 10px;font-size:11px;color:var(--band-mute);letter-spacing:.05em;transition:border-color .15s,color .15s}
 .drop.on{border-color:var(--accent);color:var(--accent)}
-.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-.tab{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.07em;background:transparent;color:var(--band-mute);border:0;padding:8px 12px 9px;cursor:pointer;white-space:nowrap;border-radius:4px 4px 0 0}
-.tab[aria-selected="true"]{background:var(--bg);color:var(--ink)}
-main{max-width:100%;margin:0 auto;padding-block:12px 28px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
-.msg{padding:9px 12px;border-radius:4px;font-size:12.5px;font-weight:600;letter-spacing:.02em}
+.tabs{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;padding-top:2px}
+.tab{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.07em;background:transparent;color:var(--band-mute);border:0;padding:8px 13px 9px;cursor:pointer;white-space:nowrap;border-radius:8px 8px 0 0;transition:background .15s ease,color .15s ease}
+.tab:hover:not([aria-selected="true"]){background:rgba(255,255,255,.1);color:#fff}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--ink);box-shadow:0 -2px 10px rgba(0,0,0,.12)}
+main{max-width:100%;margin:0 auto;padding-block:14px 32px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.msg{padding:10px 14px;border-radius:8px;font-size:12.5px;font-weight:600;letter-spacing:.02em;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .msg.ok{background:var(--ok-soft);color:var(--ok)}.msg.err{background:var(--bad-soft);color:var(--bad)}.msg.info{background:var(--warn-soft);color:var(--warn)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;min-width:0}
-.ph{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:0;box-shadow:0 4px 16px rgba(22,63,24,.05);transition:border-color .18s ease,box-shadow .18s ease}
+:root[data-theme="dark"] .panel{box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.ph{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)}
 .ph h2{margin:0;font-size:14px;letter-spacing:.06em}
 .ph small{color:var(--mute);font-size:11px;letter-spacing:.04em}
 .prem{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 12px;align-items:flex-end}
 label{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--mute);min-width:0}
-input,select{font-family:var(--mono);font-size:13px;font-weight:600;padding:5px 7px;border:1.5px solid var(--edit);border-radius:4px;background:var(--edit-soft);color:var(--edit);max-width:100%}
+input,select{font-family:var(--mono);font-size:13px;font-weight:600;padding:5px 7px;border:1.5px solid var(--edit);border-radius:6px;background:var(--edit-soft);color:var(--edit);max-width:100%}
 input[type=number]{width:110px}input[type=date]{width:150px}
 select{max-width:280px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.kpi{background:var(--panel);padding:9px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 4px 16px rgba(22,63,24,.05)}
+.kpi{background:var(--panel);padding:10px 13px;display:flex;flex-direction:column;gap:2px;min-width:0;transition:background .15s ease}
+.kpi:hover{background:var(--soft)}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--mute)}
 .kpi small{font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--mute)}
 .kpi b{font-family:var(--mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
 .kpi em{font-style:normal;font-size:10.5px;color:var(--mute)}
@@ -2695,18 +2703,42 @@ body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
 .cad-btn:hover{filter:brightness(1.08)}
 .cad-btn.sec{background:var(--soft);color:var(--ink);border-color:var(--line)}
 .cad-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.cad-kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cad-kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;cursor:pointer;text-align:left;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;box-shadow:0 3px 12px rgba(22,63,24,.04)}
+.cad-kpi:hover{transform:translateY(-2px);border-color:var(--ok);box-shadow:0 8px 20px rgba(22,63,24,.09)}
+.cad-kpi.on{border-color:var(--ok);background:var(--accent-soft);box-shadow:0 0 0 2px rgba(46,107,39,.18)}
 .cad-kpi small{display:block;font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--mute)}
 .cad-kpi b{display:block;font-size:22px;font-weight:800;margin-top:3px;color:var(--ink);font-variant-numeric:tabular-nums}
 .cad-kpi em{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:2px}
 .cad-kpi.g b{color:var(--ok)}.cad-kpi.y b{color:#d97706}.cad-kpi.r b{color:var(--bad)}.cad-kpi.b b{color:#0284c7}
 :root[data-theme="dark"] .cad-kpi.y b{color:#facc15}:root[data-theme="dark"] .cad-kpi.b b{color:#38bdf8}
+.cad-spot{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px rgba(22,63,24,.07)}
+:root[data-theme="dark"] .cad-spot{box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.cad-spot-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cad-spot-hd h3{margin:0;font-size:14px;font-weight:900;letter-spacing:.05em;color:var(--ink);display:flex;align-items:center;gap:8px}
+.cad-spot-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.cad-spot-ctl input,.cad-spot-ctl select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:11.5px;font-family:var(--display)}
+.cad-cli-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:11px;max-height:540px;overflow:auto;padding-right:2px}
+.cad-cli-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column;gap:9px;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.cad-cli-card:hover{transform:translateY(-2px);border-color:var(--ok);box-shadow:0 8px 20px rgba(22,63,24,.09)}
+.cad-cli-card.sel{border-color:#f7941d;background:var(--warn-soft);box-shadow:0 0 0 2px rgba(247,148,29,.22)}
+.cad-cli-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.cad-cli-nm{font-size:13px;font-weight:800;color:var(--ink);line-height:1.25}
+.cad-cli-loc{font-size:11px;color:var(--mute);margin-top:2px}
+.cad-cli-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cad-cli-st{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 7px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.cad-cli-st:hover{border-color:var(--ok);background:var(--accent-soft)}
+.cad-cli-st small{display:block;font-size:9px;font-weight:800;letter-spacing:.05em;color:var(--mute)}
+.cad-cli-st b{display:block;font-size:16px;font-weight:800;margin-top:1px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cad-cli-st.pend b{color:#475569}.cad-cli-st.trn b{color:#b45309}.cad-cli-st.atr b{color:var(--bad)}.cad-cli-st.ent b{color:var(--ok)}
+:root[data-theme="dark"] .cad-cli-st.pend b{color:#cbd5e1}:root[data-theme="dark"] .cad-cli-st.trn b{color:#fde047}
+.cad-cli-dates{font-size:10.5px;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.cad-pbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.cad-pbar>i{display:block;height:100%}
+.cad-pbar .p-ent{background:#22c55e}.cad-pbar .p-trn{background:#f59e0b}.cad-pbar .p-car{background:#38bdf8}
 .cad-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .cad-flt input,.cad-flt select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:12px;font-family:var(--display)}
 .cad-flt input{min-width:220px;flex:1}
-.cad-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px}
-@media(max-width:980px){.cad-g2{grid-template-columns:1fr}}
-.cad-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:hidden;color:var(--ink)}
+.cad-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;overflow:hidden;color:var(--ink);box-shadow:0 3px 14px rgba(22,63,24,.05)}
 .cad-card h3{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
 .cad-card h3 small{color:var(--mute);font-weight:700}
 .cad-tw{overflow:auto;max-height:460px}
@@ -2752,6 +2784,26 @@ body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
 .cml-msl label{display:flex;flex-direction:row;align-items:center;gap:7px;padding:5px 10px;font-size:11px;font-weight:600;color:var(--ink);cursor:pointer;letter-spacing:0;text-transform:none}
 .cml-msl label:hover{background:var(--accent-soft)}
 .cml-msl input[type=checkbox]{margin:0;accent-color:var(--ok);width:14px;height:14px;flex-shrink:0}
+.ltm-md{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;width:min(1380px,97vw);height:min(90vh,860px);display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden}
+.ltm-body{flex:1;min-height:0;display:grid;grid-template-columns:380px minmax(0,1fr)}
+@media(max-width:960px){.ltm-body{grid-template-columns:1fr;grid-template-rows:46% 54%}}
+.ltm-side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--bg)}
+.ltm-flt{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:7px;background:var(--panel)}
+.ltm-r2{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.ltm-r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.ltm-flt input,.ltm-flt select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:11.5px;font-family:var(--display)}
+.ltm-list{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:7px}
+.ltm-item{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.ltm-item:hover{border-color:var(--ok);transform:translateY(-1px)}
+.ltm-item.on{border-color:#f7941d;background:var(--warn-soft);box-shadow:0 0 0 2px rgba(247,148,29,.22)}
+.ltm-item-t{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;font-size:12px;font-weight:800;color:var(--ink)}
+.ltm-item-s{font-size:11px;color:var(--mute);margin-top:3px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ltm-mapw{position:relative;min-height:260px;background:#e5ede7}
+#lt_leaflet{position:absolute;inset:0;z-index:1}
+.ltm-layers{position:absolute;top:10px;right:10px;z-index:500;display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:8px;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.ltm-layers button{background:transparent;border:0;color:var(--ink);font-size:11px;font-weight:700;padding:4px 8px;border-radius:5px;cursor:pointer}
+.ltm-layers button.on{background:var(--accent);color:#fff}
+.ltm-det{position:absolute;left:12px;right:12px;bottom:12px;z-index:500;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;box-shadow:0 12px 32px rgba(0,0,0,.28);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 </style>
 
 <header class="top">
@@ -4901,7 +4953,7 @@ function viewLT(){const S=ltState();
    </div>
    <div id="ltTop"></div>
    <div class="gc">
-    <div class="gc-hd"><div><h3>Gestão de Lotes</h3><p>Fretes cadastrados nas abas INTERNO, EXTERNO, PR EXTERNO e PR INTERNO — margem calculada automaticamente (1 − motorista ÷ empresa − imposto) · clique em mais de um status para combinar</p></div></div>
+    <div class="gc-hd"><div><h3>Gestão de Lotes</h3><p>Fretes cadastrados nas abas INTERNO, EXTERNO, PR EXTERNO e PR INTERNO — margem calculada automaticamente (1 − motorista ÷ empresa − imposto) · clique em mais de um status para combinar</p></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="eq-btn" id="lt_map_btn" title="Abrir Mapa Operacional Logístico com as cargas da planilha">🗺️ MAPA LOGÍSTICO</button><button type="button" class="eq-btn gold" id="lt_divulgar" title="Copiar cargas ATIVAS para divulgação">📢 DIVULGAR CARGAS</button><button type="button" class="eq-btn" id="lt_fretebras" title="Copiar prompt do Fretebras apenas das cargas ATIVAS">📋 PROMPT FRETEBRAS</button></div></div>
     <div class="gc-bar"><input id="lt_q" value="${esc(S.q||"")}" placeholder="Buscar por lote, produto, origem, destino ou tomador..."><div class="gc-ch" id="ltChips"></div></div>
     <div class="gc-lg"><span><i class="gc-d g"></i>Ativo</span><span><i class="gc-d o"></i>Suspenso</span><span><i class="gc-d s"></i>Divulgação</span><span><i class="gc-d m"></i>Sem status</span><span class="gc-sp"></span><span><i class="gc-d g"></i>Margem na meta</span><span><i class="gc-d y"></i>Até 2 p.p. abaixo</span><span><i class="gc-d r"></i>Abaixo</span></div>
     <div class="gc-tw" id="ltGc"></div>
@@ -4992,8 +5044,293 @@ function bindLT(){const S=ltState(),sv=()=>saveCfg(),re=()=>{sv();ltRes()};
       if(!rows.length)throw new Error("NÃO ENCONTREI AS ABAS INTERNO / EXTERNO / PR EXTERNO / PR INTERNO NESTE ARQUIVO.");
       ltApply(rows,f.name,"ARQUIVO ENVIADO",new Date().toISOString());ltBanner();ltRes()}
     catch(err){LOT.err={code:"file",msg:esc(err.message||String(err))};ltBanner()}e.target.value=""};
+  const getActiveLots=()=>{const{X}=ltLink(),q=ltN(S.q);return X.filter(l=>l.st==="ATIVO"&&(S.aba==="TODAS"||l.aba===S.aba)&&(S.resp==="TODOS"||l.an===S.resp)&&(!q||ltN([l.atua,l.fe,l.prod,l.resp,l.aba==="INTERNO"?"AGROMERCANTIL":l.cli,l.ori,l.col,l.des,l.ent,l.vei].join(" ")).includes(q)))};
+  const fmtCity=(c,uf)=>{let s=String(c||"").trim().replace(/\s*[-–]\s*([A-Za-z]{2})$/,", $1");if(uf&&!/,\s*[A-Za-z]{2}$/.test(s))s+=(s?", ":"")+uf;return s};
+  const toTitle=s=>String(s||"").toLowerCase().replace(/(^|[\s,/-])([a-zà-ú])/g,(m,p,c)=>p+c.toUpperCase()).replace(/\b(Em|De|Da|Do|Das|Dos|E)\b/g,w=>w.toLowerCase()).replace(/,\s*([a-z]{2})\b/g,(m,u)=>", "+u.toUpperCase());
+  const bodyOf=v=>{const u=ltN(v);const b=[];if(u.includes("BASCUL")||u.includes("CACAMB"))b.push("Basculante");if(u.includes("GRANEL"))b.push("Graneleiro");if(u.includes("SIDER"))b.push("Sider");if(u.includes("BAU"))b.push("Baú");return b.length?b.join(", "):"Basculante, Graneleiro"};
+  const copyTxtBtn=async(btn,txt,orig)=>{try{await navigator.clipboard.writeText(txt);btn.textContent="✅ COPIADO!";setTimeout(()=>btn.textContent=orig,2500)}catch(e){window.prompt("Copie o texto:",txt)}};
+  $("lt_divulgar").onclick=()=>{
+    const lots=getActiveLots(),btn=$("lt_divulgar");
+    if(!lots.length){flash("info","NENHUM LOTE ATIVO ENCONTRADO PARA DIVULGAR.");return}
+    const body=lots.map(l=>{
+      const ori=fmtCity(l.ori,l.uf).toUpperCase(),des=fmtCity(l.des,"").toUpperCase();
+      const disp=l.cota>0?l.cota:(l.prev>0?Math.max(0,l.prev-(l.preal||0))||l.prev:0);
+      const ln=[
+        `📍 ${ori} x ${des} `,
+        `🌾 ${(l.prod||"N/A").toUpperCase()}${disp>0?` | ⚖️ Disp: ${nf(disp,0)} ton`:""}`,
+        `💲 PJ ${l.pj!=null?brl(l.pj,2):"A combinar"} | PF ${l.pf!=null?brl(l.pf,2):"A combinar"}\t`,
+        `🚛 ${bodyOf(l.vei)} 🚛`
+      ];
+      if(l.col)ln.push(`📍Coleta - ${l.col}`);
+      if(l.ent)ln.push(`📍Entrega - ${l.ent}`);
+      return ln.join("\n");
+    }).join("\n\n");
+    copyTxtBtn(btn,"🌽*LIBERADOS AGROMERCANTIL* 🌽\n\n"+body,"📢 DIVULGAR CARGAS");
+  };
+  $("lt_fretebras").onclick=()=>{
+    const lots=getActiveLots(),btn=$("lt_fretebras");
+    if(!lots.length){flash("info","NENHUM LOTE ATIVO ENCONTRADO PARA GERAR O PROMPT.");return}
+    const defVei="Carreta LS, Vanderléia, Bitrem 7 eixos, Carreta 4º eixo, Bitrenzão, Rodotrem, Truck, Bitruck";
+    const fmtVei=v=>v?toTitle(v).replace(/bitrem\s*9\s*eixos?/gi,"Bitrenzão"):defVei;
+    const body=lots.map(l=>[
+      `ORIGEM: ${toTitle(fmtCity(l.ori,l.uf))}`,
+      `DESTINO: ${toTitle(fmtCity(l.des,""))}`,
+      `PRODUTO: ${toTitle(l.prod)}`,
+      `VALOR: A combinar`,
+      `VEÍCULO: ${fmtVei(l.vei)}`,
+      `CARROCERIA: ${bodyOf(l.vei)}`,
+      `RASTREADA: Não`,
+      `LONA: Sim`,
+      `FORMA DE PAGAMENTO: Pix, Cartão`,
+      `OBSERVAÇÕES:`
+    ].join("\n")).join("\n\n---\n\n");
+    copyTxtBtn(btn,body,"📋 PROMPT FRETEBRAS");
+  };
+  $("lt_map_btn").onclick=()=>ltOpenMap();
   bindTV();
   (async()=>{await ltLoad();ltBanner();ltRes()})();
+}
+
+function ltOpenMap(){
+  const prev=$("ltMapModal");if(prev)prev.remove();
+  const{X}=ltLink();
+  if(!X.length){flash("info","IMPORTE OU SINCRONIZE A PLANILHA DE LOTES PRIMEIRO.");return}
+  const fmtCity=(c,uf)=>{let s=String(c||"").trim().replace(/\s*[-–]\s*([A-Za-z]{2})$/,", $1");if(uf&&!/,\s*[A-Za-z]{2}$/.test(s))s+=(s?", ":"")+uf;return s};
+  const toTitle=s=>String(s||"").toLowerCase().replace(/(^|[\s,/-])([a-zà-ú])/g,(m,p,c)=>p+c.toUpperCase()).replace(/\b(Em|De|Da|Do|Das|Dos|E)\b/g,w=>w.toLowerCase()).replace(/,\s*([a-z]{2})\b/g,(m,u)=>", "+u.toUpperCase());
+  const bodyOf=v=>{const u=ltN(v);const b=[];if(u.includes("BASCUL")||u.includes("CACAMB"))b.push("Basculante");if(u.includes("GRANEL"))b.push("Graneleiro");if(u.includes("SIDER"))b.push("Sider");if(u.includes("BAU"))b.push("Baú");return b.length?b.join(", "):"Basculante, Graneleiro"};
+  const prods=[...new Set(X.map(l=>l.prod).filter(Boolean))].sort();
+  const ov=document.createElement("div");ov.id="ltMapModal";ov.className="cad-ov";
+  ov.innerHTML=`<div class="ltm-md" role="dialog" aria-modal="true">
+    <div class="cad-md-hd">
+      <div><h3>🗺️ MAPA OPERACIONAL LOGÍSTICO · GESTÃO DE LOTES</h3><small id="ltm_sum">Carregando mapa…</small></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <button type="button" class="cad-btn" id="ltm_div">📢 DIVULGAR FILTRADAS</button>
+        <button type="button" class="cad-btn sec" id="ltm_frt">📋 PROMPT FRETEBRAS</button>
+        <button type="button" class="cad-btn sec" id="ltm_close">✕ FECHAR</button>
+      </div>
+    </div>
+    <div class="ltm-body">
+      <aside class="ltm-side">
+        <div class="ltm-flt">
+          <div class="ltm-r3">
+            <select id="ltm_st"><option value="ATIVO" selected>Status: Ativo</option><option value="DIVULGACAO">Divulgação</option><option value="SUSPENSO">Suspenso</option><option value="ALL">Todos Status</option></select>
+            <select id="ltm_aba"><option value="TODAS">Aba: Todas</option>${LT_ABAS.map(a=>`<option value="${a}">${a}</option>`).join("")}</select>
+            <select id="ltm_prod"><option value="">Produto: Todos</option>${prods.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select>
+          </div>
+          <div class="ltm-r2">
+            <input id="ltm_ori" type="search" placeholder="Raio Origem (ex: Catalão, GO ou Uberaba)">
+            <select id="ltm_ori_r"><option value="0">Sem raio</option><option value="100">100 km</option><option value="250" selected>250 km</option><option value="500">500 km</option><option value="800">800 km</option></select>
+          </div>
+          <div class="ltm-r2">
+            <input id="ltm_des" type="search" placeholder="Raio Destino (ex: Paranaguá, PR)">
+            <select id="ltm_des_r"><option value="0">Sem raio</option><option value="100">100 km</option><option value="250" selected>250 km</option><option value="500">500 km</option><option value="800">800 km</option></select>
+          </div>
+          <input id="ltm_q" type="search" placeholder="Buscar lote, tomador, veículo, cidade…">
+        </div>
+        <div class="ltm-list" id="ltm_list"></div>
+      </aside>
+      <div class="ltm-mapw">
+        <div id="lt_leaflet"></div>
+        <div class="ltm-layers" id="ltm_layers">
+          <button type="button" data-ly="streets" class="on">🗺️ Mapa</button>
+          <button type="button" data-ly="satellite">🛰️ Satélite</button>
+          <button type="button" data-ly="dark">🌙 Escuro</button>
+        </div>
+        <div class="ltm-det" id="ltm_det" hidden></div>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+
+  const GEO=Object.assign({
+    "BRASILIA, DF":[-15.79,-47.88],"GOIANIA, GO":[-16.68,-49.26],"RIO VERDE, GO":[-17.79,-50.92],"CATALAO, GO":[-18.17,-47.94],"JATAI, GO":[-17.88,-51.72],"ANAPOLIS, GO":[-16.33,-48.95],
+    "UBERLANDIA, MG":[-18.92,-48.27],"UBERABA, MG":[-19.75,-47.93],"BELO HORIZONTE, MG":[-19.92,-43.94],"MONTES CLAROS, MG":[-16.73,-43.86],"PATOS DE MINAS, MG":[-18.58,-46.52],"OLIVEIRA, MG":[-20.7,-44.83],"IGARATINGA, MG":[-19.96,-44.7],"SAO JOSE DA VARGINHA, MG":[-19.71,-44.56],
+    "SELVIRIA, MS":[-20.37,-51.42],"PARANAIBA, MS":[-19.67,-51.19],"CAMPO GRANDE, MS":[-20.44,-54.65],"DOURADOS, MS":[-22.22,-54.8],"TRES LAGOAS, MS":[-20.75,-51.68],
+    "CUIABA, MT":[-15.6,-56.1],"RONDONOPOLIS, MT":[-16.47,-54.64],"SORRISO, MT":[-12.54,-55.72],"SINOP, MT":[-11.86,-55.5],"LUCAS DO RIO VERDE, MT":[-13.05,-55.91],
+    "PARANAGUA, PR":[-25.52,-48.51],"CURITIBA, PR":[-25.43,-49.27],"INDIANOPOLIS, PR":[-23.62,-52.7],"LONDRINA, PR":[-23.31,-51.16],"MARINGA, PR":[-23.42,-51.94],"PONTA GROSSA, PR":[-25.09,-50.16],
+    "SAO PAULO, SP":[-23.55,-46.63],"SANTOS, SP":[-23.96,-46.33],"RIBEIRAO PRETO, SP":[-21.18,-47.81],"CAMPINAS, SP":[-22.91,-47.06],
+    "LUIS EDUARDO MAGALHAES, BA":[-12.09,-45.79],"BARREIRAS, BA":[-12.15,-44.99],"SALVADOR, BA":[-12.97,-38.51],
+    "PORTO VELHO, RO":[-8.76,-63.9],"PALMAS, TO":[-10.18,-48.33],"PORTO NACIONAL, TO":[-10.71,-48.41],"TERESINA, PI":[-5.09,-42.8],"BALSAS, MA":[-7.53,-46.04],"SAO LUIS, MA":[-2.53,-44.3]
+  },LS.get("farol-geo-cache",{}));
+  const geoKey=s=>ltN(s).replace(/\s*[-–]\s*([A-Z]{2})$/,", $1").replace(/\s+/g," ").trim();
+  const hav=(a,b)=>{if(!a||!b)return null;const P=Math.PI/180,d1=(b[0]-a[0])*P,d2=(b[1]-a[1])*P,x=Math.sin(d1/2)**2+Math.cos(a[0]*P)*Math.cos(b[0]*P)*Math.sin(d2/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))};
+  const geoGet=async q=>{
+    const k=geoKey(q);if(!k)return null;
+    if(GEO[k])return GEO[k];
+    try{
+      const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=br&limit=1&q=${encodeURIComponent(q+", Brasil")}`);
+      const d=await r.json();
+      if(Array.isArray(d)&&d[0]){const c=[+d[0].lat,+d[0].lon];GEO[k]=c;LS.set("farol-geo-cache",GEO);return c}
+    }catch(e){}
+    GEO[k]=false;return null;
+  };
+
+  let map=null,lyrGrp=null,tileLyr=null,curLy="streets",selIdx=-1,curLots=[],oriCenter=null,desCenter=null,alive=true;
+  const TILES={
+    streets:"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    satellite:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    dark:"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+  };
+  const loadCss=h=>{if(!document.querySelector(`link[href="${h}"]`)){const l=document.createElement("link");l.rel="stylesheet";l.href=h;document.head.appendChild(l)}};
+  const loadJs=s=>new Promise((res,rej)=>{if(window.L)return res();const sc=document.createElement("script");sc.src=s;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+
+  const renderDet=l=>{
+    const box=$("ltm_det");
+    if(!l){box.hidden=true;return}
+    const oc=GEO[geoKey(fmtCity(l.ori,l.uf))],dc=GEO[geoKey(fmtCity(l.des,""))];
+    const km=oc&&dc?Math.round(hav(oc,dc)):null;
+    const disp=l.cota>0?l.cota:(l.prev>0?Math.max(0,l.prev-(l.preal||0))||l.prev:0);
+    box.hidden=false;
+    box.innerHTML=`<div style="min-width:220px">
+      <div style="font-size:13px;font-weight:900">${esc(fmtCity(l.ori,l.uf))} → ${esc(fmtCity(l.des,""))}${km?` <span class="cad-bdg dd1">${nf(km)} km</span>`:""}</div>
+      <div style="font-size:11.5px;color:var(--mute);margin-top:3px">🌾 <b>${esc(l.prod)}</b>${disp>0?` · ⚖️ Disp: <b>${nf(disp,0)} t</b>`:""} · 🚛 ${esc(bodyOf(l.vei))} · 💲 PJ <b>${l.pj!=null?brl(l.pj,2):"A comb."}</b> | PF <b>${l.pf!=null?brl(l.pf,2):"A comb."}</b>${l.mpj!=null?` · Margem <b>${pct(l.mpj)}</b>`:""}</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button type="button" class="cad-btn" id="ltm_one_div">📢 COPIAR CARGA</button>
+      <button type="button" class="cad-btn sec" id="ltm_one_frt">📋 FRETEBRAS</button>
+      <button type="button" class="cad-btn sec" id="ltm_one_x">✕</button>
+    </div>`;
+    $("ltm_one_x").onclick=()=>{selIdx=-1;box.hidden=true;drawMap()};
+    $("ltm_one_div").onclick=()=>copyOneDiv(l,$("ltm_one_div"));
+    $("ltm_one_frt").onclick=()=>copyOneFrt(l,$("ltm_one_frt"));
+  };
+  const copyTxt=async(btn,txt,orig)=>{try{await navigator.clipboard.writeText(txt);btn.textContent="✅ COPIADO!";setTimeout(()=>btn.textContent=orig,2200)}catch(e){window.prompt("Copie:",txt)}};
+  const fmtDiv=l=>{
+    const ori=fmtCity(l.ori,l.uf).toUpperCase(),des=fmtCity(l.des,"").toUpperCase();
+    const disp=l.cota>0?l.cota:(l.prev>0?Math.max(0,l.prev-(l.preal||0))||l.prev:0);
+    const ln=[`📍 ${ori} x ${des} `,`🌾 ${(l.prod||"N/A").toUpperCase()}${disp>0?` | ⚖️ Disp: ${nf(disp,0)} ton`:""}`,`💲 PJ ${l.pj!=null?brl(l.pj,2):"A combinar"} | PF ${l.pf!=null?brl(l.pf,2):"A combinar"}\t`,`🚛 ${bodyOf(l.vei)} 🚛`];
+    if(l.col)ln.push(`📍Coleta - ${l.col}`);if(l.ent)ln.push(`📍Entrega - ${l.ent}`);
+    return ln.join("\n");
+  };
+  const fmtFrt=l=>[
+    `ORIGEM: ${toTitle(fmtCity(l.ori,l.uf))}`,`DESTINO: ${toTitle(fmtCity(l.des,""))}`,`PRODUTO: ${toTitle(l.prod)}`,`VALOR: A combinar`,
+    `VEÍCULO: ${l.vei?toTitle(l.vei).replace(/bitrem\s*9\s*eixos?/gi,"Bitrenzão"):"Carreta LS, Vanderléia, Bitrem 7 eixos, Carreta 4º eixo, Bitrenzão, Rodotrem, Truck, Bitruck"}`,
+    `CARROCERIA: ${bodyOf(l.vei)}`,`RASTREADA: Não`,`LONA: Sim`,`FORMA DE PAGAMENTO: Pix, Cartão`,`OBSERVAÇÕES:`
+  ].join("\n");
+  const copyOneDiv=(l,b)=>copyTxt(b,"🌽*LIBERADOS AGROMERCANTIL* 🌽\n\n"+fmtDiv(l),"📢 COPIAR CARGA");
+  const copyOneFrt=(l,b)=>copyTxt(b,fmtFrt(l),"📋 FRETEBRAS");
+
+  const drawMap=()=>{
+    if(!map||!lyrGrp)return;
+    lyrGrp.clearLayers();
+    const bounds=[];
+    const oriR=+$("ltm_ori_r").value,desR=+$("ltm_des_r").value;
+    if(oriCenter&&oriR>0){L.circle(oriCenter,{radius:oriR*1000,color:"#16a34a",weight:1.5,fillOpacity:.07}).addTo(lyrGrp);bounds.push(oriCenter)}
+    if(desCenter&&desR>0){L.circle(desCenter,{radius:desR*1000,color:"#f59e0b",weight:1.5,fillOpacity:.07}).addTo(lyrGrp);bounds.push(desCenter)}
+    curLots.forEach((l,i)=>{
+      const oc=GEO[geoKey(fmtCity(l.ori,l.uf))],dc=GEO[geoKey(fmtCity(l.des,""))];
+      const on=i===selIdx;
+      if(oc&&dc){
+        const line=L.polyline([oc,dc],{color:on?"#f97316":"#16a34a",weight:on?4.5:2.2,opacity:on?.95:.55,dashArray:on?null:"5 6"}).addTo(lyrGrp);
+        line.on("click",()=>{selIdx=i;renderList();renderDet(l);drawMap()});
+      }
+      if(oc){
+        const mk=L.circleMarker(oc,{radius:on?8:5.5,color:"#fff",weight:1.5,fillColor:"#16a34a",fillOpacity:.95}).addTo(lyrGrp);
+        mk.bindTooltip(`Origem: ${fmtCity(l.ori,l.uf)} · ${l.prod}`);
+        mk.on("click",()=>{selIdx=i;renderList();renderDet(l);drawMap()});
+        bounds.push(oc);
+      }
+      if(dc){
+        const mk=L.circleMarker(dc,{radius:on?8:5,color:"#fff",weight:1.5,fillColor:"#f59e0b",fillOpacity:.95}).addTo(lyrGrp);
+        mk.bindTooltip(`Destino: ${fmtCity(l.des,"")} · ${l.prod}`);
+        mk.on("click",()=>{selIdx=i;renderList();renderDet(l);drawMap()});
+        bounds.push(dc);
+      }
+    });
+    if(selIdx>=0&&curLots[selIdx]){
+      const l=curLots[selIdx],oc=GEO[geoKey(fmtCity(l.ori,l.uf))],dc=GEO[geoKey(fmtCity(l.des,""))];
+      if(oc&&dc)map.fitBounds([oc,dc],{padding:[48,48],maxZoom:9});
+      else if(oc||dc)map.setView(oc||dc,7);
+    }else if(bounds.length){
+      map.fitBounds(bounds,{padding:[36,36],maxZoom:7});
+    }
+  };
+
+  const renderList=()=>{
+    const el=$("ltm_list");
+    $("ltm_sum").innerHTML=`<b>${nf(curLots.length)}</b> ${curLots.length===1?"lote encontrado":"lotes encontrados"} na planilha de embarques`;
+    el.innerHTML=curLots.map((l,i)=>{
+      const oc=GEO[geoKey(fmtCity(l.ori,l.uf))],dc=GEO[geoKey(fmtCity(l.des,""))];
+      const km=oc&&dc?Math.round(hav(oc,dc)):null;
+      const stC=l.st==="ATIVO"?"ent":l.st==="DIVULGACAO"?"trn":l.st==="SUSPENSO"?"atr":"sem";
+      return `<div class="ltm-item ${i===selIdx?"on":""}" data-ltmi="${i}">
+        <div class="ltm-item-t"><span>${esc(fmtCity(l.ori,l.uf))} → ${esc(fmtCity(l.des,""))}</span><span class="cad-bdg ${stC}">${esc(l.st||"—")}</span></div>
+        <div class="ltm-item-s"><span>🌾 <b>${esc(l.prod)}</b></span>${km?`<span>📏 ${nf(km)} km</span>`:""}<span>💲 PJ ${l.pj!=null?brl(l.pj,2):"—"}</span><span>PF ${l.pf!=null?brl(l.pf,2):"—"}</span></div>
+      </div>`;
+    }).join("")||`<div class="msg info">NENHUM LOTE ENCONTRADO COM OS FILTROS ATUAIS.</div>`;
+    el.querySelectorAll("[data-ltmi]").forEach(d=>d.onclick=()=>{
+      selIdx=+d.dataset.ltmi;renderList();renderDet(curLots[selIdx]);drawMap();
+    });
+  };
+
+  const applyFilters=async()=>{
+    const st=$("ltm_st").value,ab=$("ltm_aba").value,pr=$("ltm_prod").value,q=ltN($("ltm_q").value);
+    const oq=$("ltm_ori").value.trim(),or=+$("ltm_ori_r").value,dq=$("ltm_des").value.trim(),dr=+$("ltm_des_r").value;
+    oriCenter=(oq&&or>0)?await geoGet(oq):null;
+    desCenter=(dq&&dr>0)?await geoGet(dq):null;
+    if(!alive)return;
+    const base=X.filter(l=>(st==="ALL"||l.st===st)&&(ab==="TODAS"||l.aba===ab)&&(!pr||l.prod===pr)&&(!q||ltN([l.atua,l.prod,l.ori,l.des,l.cli,l.vei].join(" ")).includes(q)));
+    if(oriCenter||desCenter){
+      for(const l of base){
+        if(!alive)return;
+        if(oriCenter&&GEO[geoKey(fmtCity(l.ori,l.uf))]===undefined)await geoGet(fmtCity(l.ori,l.uf));
+        if(desCenter&&GEO[geoKey(fmtCity(l.des,""))]===undefined)await geoGet(fmtCity(l.des,""));
+      }
+    }
+    curLots=base.filter(l=>{
+      if(oriCenter&&or>0){const c=GEO[geoKey(fmtCity(l.ori,l.uf))];if(!c||hav(oriCenter,c)>or)return false}
+      if(desCenter&&dr>0){const c=GEO[geoKey(fmtCity(l.des,""))];if(!c||hav(desCenter,c)>dr)return false}
+      return true;
+    });
+    selIdx=-1;$("ltm_det").hidden=true;
+    renderList();drawMap();
+    // geocodifica cidades visíveis em segundo plano para desenhar rotas
+    (async()=>{
+      let dirty=false;
+      for(const l of curLots.slice(0,40)){
+        if(!alive)return;
+        if(GEO[geoKey(fmtCity(l.ori,l.uf))]===undefined){await geoGet(fmtCity(l.ori,l.uf));dirty=true}
+        if(GEO[geoKey(fmtCity(l.des,""))]===undefined){await geoGet(fmtCity(l.des,""));dirty=true}
+      }
+      if(dirty&&alive){renderList();drawMap()}
+    })();
+  };
+
+  $("ltm_div").onclick=()=>{
+    const act=curLots.filter(l=>l.st==="ATIVO");
+    if(!act.length){flash("info","NENHUM LOTE ATIVO NAS CARGAS FILTRADAS.");return}
+    copyTxt($("ltm_div"),"🌽*LIBERADOS AGROMERCANTIL* 🌽\n\n"+act.map(fmtDiv).join("\n\n"),"📢 DIVULGAR FILTRADAS");
+  };
+  $("ltm_frt").onclick=()=>{
+    const act=curLots.filter(l=>l.st==="ATIVO");
+    if(!act.length){flash("info","NENHUM LOTE ATIVO NAS CARGAS FILTRADAS.");return}
+    copyTxt($("ltm_frt"),act.map(fmtFrt).join("\n\n---\n\n"),"📋 PROMPT FRETEBRAS");
+  };
+  ["ltm_st","ltm_aba","ltm_prod","ltm_ori_r","ltm_des_r"].forEach(id=>$(id).onchange=applyFilters);
+  ["ltm_ori","ltm_des","ltm_q"].forEach(id=>{const e=$(id);e.oninput=()=>{clearTimeout(e._t);e._t=setTimeout(applyFilters,350)}});
+  $("ltm_layers").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    curLy=b.dataset.ly;
+    $("ltm_layers").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    if(map&&tileLyr){map.removeLayer(tileLyr);tileLyr=L.tileLayer(TILES[curLy],{maxZoom:18}).addTo(map)}
+  });
+  const close=()=>{alive=false;if(map){map.remove();map=null}ov.remove();document.removeEventListener("keydown",onEsc)};
+  const onEsc=e=>{if(e.key==="Escape")close()};
+  document.addEventListener("keydown",onEsc);
+  ov.onclick=e=>{if(e.target===ov)close()};
+  $("ltm_close").onclick=close;
+
+  (async()=>{
+    await applyFilters();
+    try{
+      loadCss("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+      await loadJs("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");
+      if(!alive)return;
+      map=L.map("lt_leaflet",{zoomControl:true}).setView([-15.79,-47.88],4);
+      tileLyr=L.tileLayer(TILES[curLy],{maxZoom:18}).addTo(map);
+      lyrGrp=L.layerGroup().addTo(map);
+      drawMap();
+    }catch(err){console.error(err);$("ltm_sum").textContent="Mapa indisponível offline — lista filtrada exibida ao lado."}
+  })();
 }
 
 /* ================= ABA METAS (DEVERIA × REALIZADO × FALTA) ================= */
@@ -5766,7 +6103,7 @@ function bindDRE(){{/* ordem das colunas do DRE MÊS A MÊS: MÊS, LUCRO, VOLUME
 }
 /* ================= CADÊNCIA DIÁRIA & PROGRAMAÇÃO DE DESCARGAS ================= */
 let CAD_OC=null,CAD_MDFE=null;
-const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:""};
+const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:"",cliQ:"",cliSort:"pend",cliView:"cards"};
 const cadCtrcKey=v=>{if(v==null||v==="")return "";return String(v).trim().replace(/\.0+$/,"").split("/")[0].replace(/\D/g,"").replace(/^0+(?=\d)/,"")};
 const cadPlacaKey=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const cadTime=v=>{if(v==null||v==="")return -1;if(v instanceof Date&&!isNaN(v))return v.getHours()*60+v.getMinutes();if(typeof v==="number"){const f=v>=1?v-Math.floor(v):v;return Math.round(f*1440)}const m=/(\d{1,2}):(\d{2})/.exec(String(v));return m?(+m[1])*60+(+m[2]):-1};
@@ -5932,7 +6269,32 @@ function viewCad(){
     if(r.st==="TRANSITO")c.trn++;if(r.st==="ENTREGUE")c.ent++;if(r.atr)c.atr++;
     if(r.st!=="ENTREGUE"&&r.dd>0&&(!c.nx||r.dd<c.nx))c.nx=r.dd;
   }
-  const cliRows=[...cliM.values()].sort((a,b)=>b.pend-a.pend||b.trn-a.trn||b.tot-a.tot).map(c=>{
+  const cliSortFn=(a,b)=>CAD_ST.cliSort==="trn"?(b.trn-a.trn||b.tot-a.tot):CAD_ST.cliSort==="tot"?(b.tot-a.tot||b.peso-a.peso):CAD_ST.cliSort==="peso"?(b.peso-a.peso):CAD_ST.cliSort==="nome"?a.cli.localeCompare(b.cli):(b.pend-a.pend||b.trn-a.trn||b.tot-a.tot);
+  const cliQ=cadNorm(CAD_ST.cliQ).trim();
+  const cliList=[...cliM.values()].filter(c=>!cliQ||cadNorm([c.cli,c.cid,c.uf].join(" ")).includes(cliQ)).sort(cliSortFn);
+  const cliCards=cliList.map(c=>{
+    const pDates=[...c.pendDates].sort((a,b)=>a-b).slice(0,3).map(d=>dfmt(d).slice(0,5)).join(", ")+(c.pendDates.size>3?"…":"");
+    const pEnt=c.tot?c.ent/c.tot*100:0,pTrn=c.tot?c.trn/c.tot*100:0,pCar=c.tot?Math.max(0,c.car-c.ent-c.trn)/c.tot*100:0;
+    const stBox=(k,lbl,val,cls)=>`<button type="button" class="cad-cli-st ${cls}" ${val?`data-cad-list="cli" data-cli="${esc(c.cli)}" data-k="${k}" title="Listar veículos (${lbl})"`:""}><small>${lbl}</small><b>${nf(val)}</b></button>`;
+    return `<article class="cad-cli-card ${CAD_ST.cli===c.cli?"sel":""}" data-cad-cli="${esc(c.cli)}">
+      <div class="cad-cli-top">
+        <div><div class="cad-cli-nm">${esc(c.cli)}</div><div class="cad-cli-loc">📍 ${esc(c.cid||"—")}${c.uf?" / "+esc(c.uf):""} · <b>${nf(c.tot)} OCs</b> · ${nf(c.peso,1)} t</div></div>
+        <button type="button" class="cad-lbtn" data-cad-list="cli" data-cli="${esc(c.cli)}" data-k="ALL">📋 Listar</button>
+      </div>
+      <div class="cad-cli-stats">
+        ${stBox("pend","A CARREGAR",c.pend,"pend")}
+        ${stBox("car","CARREGADOS",c.car,"")}
+        ${stBox("trn","EM TRÂNSITO",c.trn,c.atr?"atr":"trn")}
+        ${stBox("ent","ENTREGUES",c.ent,"ent")}
+      </div>
+      <div class="cad-pbar" title="${nf(pEnt,0)}% entregue · ${nf(pTrn,0)}% em trânsito"><i class="p-ent" style="width:${pEnt}%"></i><i class="p-trn" style="width:${pTrn}%"></i><i class="p-car" style="width:${pCar}%"></i></div>
+      <div class="cad-cli-dates">
+        <span>${c.pend&&pDates?`🕒 A carregar: <b>${pDates}</b>`:`✅ Sem pendências de carregamento`}</span>
+        <span>${c.nx?`Próx. desc.: <b>${dfmt(c.nx)}</b>`:"—"}</span>
+      </div>
+    </article>`;
+  }).join("");
+  const cliRows=cliList.map(c=>{
     const pDates=[...c.pendDates].sort((a,b)=>a-b).slice(0,3).map(d=>dfmt(d).slice(0,5)).join(", ")+(c.pendDates.size>3?"…":"");
     const qb=(k,n,h)=>n?`<button type="button" class="cad-qbtn" data-cad-list="cli" data-cli="${esc(c.cli)}" data-k="${k}" title="Listar veículos">${h}</button>`:h;
     return `<tr class="clk ${CAD_ST.cli===c.cli?"sel":""}" data-cad-cli="${esc(c.cli)}">
@@ -5981,21 +6343,36 @@ function viewCad(){
     </div>
     ${!all.length?`<div class="msg info">IMPORTE OS DOIS RELATÓRIOS DO ATUA ACIMA (<b>ORDEM DE CARREGAMENTO</b> E <b>MANIFESTO DETALHADO</b>) PARA VISUALIZAR A CADÊNCIA DIÁRIA E A PROGRAMAÇÃO DE DESCARGAS.</div>`:`
     <div class="cad-kpis">
-      <div class="cad-kpi"><small>TOTAL DE ORDENS (OC)</small><b>${nf(nTot)}</b><em>${nf(nLib)} com MDF-e</em></div>
-      <div class="cad-kpi y"><small>A CARREGAR (SEM CT-E)</small><b>${nf(nPend)}</b><em>Col. AI em aberto</em></div>
-      <div class="cad-kpi b"><small>JÁ CARREGARAM (COM CT-E)</small><b>${nf(nCar)}</b><em>${pct(dv(nCar,nTot),0)} faturados (Col. AI)</em></div>
-      <div class="cad-kpi y"><small>EM TRÂNSITO (NÃO CHEGOU)</small><b>${nf(nTrn)}</b><em>Cols X/Y em aberto</em></div>
-      <div class="cad-kpi g"><small>ENTREGUES (ENCERRADOS)</small><b>${nf(nEnt)}</b><em>MDF-e encerrado</em></div>
-      <div class="cad-kpi b"><small>DESCARGAS HOJE / AMANHÃ</small><b>${nf(nHj)} / ${nf(nAm)}</b><em>${dfmt(td).slice(0,5)} · ${dfmt(tm).slice(0,5)}</em></div>
-      <div class="cad-kpi ${nAtr?"r":""}"><small>EM TRÂNSITO · PREV. VENCIDA</small><b>${nf(nAtr)}</b><em>Aguardando encerramento</em></div>
+      <button type="button" class="cad-kpi ${CAD_ST.st==="ALL"&&CAD_ST.dt==="ALL"?"on":""}" data-cad-kpi="ALL"><small>TOTAL DE ORDENS (OC)</small><b>${nf(nTot)}</b><em>${nf(nLib)} com MDF-e</em></button>
+      <button type="button" class="cad-kpi y ${CAD_ST.st==="A_CARREGAR"?"on":""}" data-cad-kpi="A_CARREGAR"><small>A CARREGAR (SEM CT-E)</small><b>${nf(nPend)}</b><em>Col. AI em aberto</em></button>
+      <button type="button" class="cad-kpi b ${CAD_ST.st==="CARREGADOS"?"on":""}" data-cad-kpi="CARREGADOS"><small>JÁ CARREGARAM (COM CT-E)</small><b>${nf(nCar)}</b><em>${pct(dv(nCar,nTot),0)} faturados (Col. AI)</em></button>
+      <button type="button" class="cad-kpi y ${CAD_ST.st==="TRANSITO"?"on":""}" data-cad-kpi="TRANSITO"><small>EM TRÂNSITO (NÃO CHEGOU)</small><b>${nf(nTrn)}</b><em>Cols X/Y em aberto</em></button>
+      <button type="button" class="cad-kpi g ${CAD_ST.st==="ENTREGUE"?"on":""}" data-cad-kpi="ENTREGUE"><small>ENTREGUES (ENCERRADOS)</small><b>${nf(nEnt)}</b><em>MDF-e encerrado</em></button>
+      <button type="button" class="cad-kpi b ${CAD_ST.dt==="HOJE"?"on":""}" data-cad-kpi="HOJE"><small>DESCARGAS HOJE / AMANHÃ</small><b>${nf(nHj)} / ${nf(nAm)}</b><em>${dfmt(td).slice(0,5)} · ${dfmt(tm).slice(0,5)}</em></button>
+      <button type="button" class="cad-kpi ${nAtr?"r":""} ${CAD_ST.st==="ATRASADO"?"on":""}" data-cad-kpi="ATRASADO"><small>EM TRÂNSITO · PREV. VENCIDA</small><b>${nf(nAtr)}</b><em>Aguardando encerramento</em></button>
     </div>
-    <div class="cad-g2">
-      <div class="cad-card"><h3>📆 CADÊNCIA DIÁRIA (A CARREGAR × CARREGADOS × DESCARGAS) <small>${dayM.size} DIAS</small></h3>
-        <div class="cad-tw"><table class="cad-tbl"><thead><tr><th>DATA</th><th class="r">OCs</th><th class="r">A CARREGAR</th><th class="r">CARREGADOS</th><th class="r">MDF-E</th><th class="r">PROG. DESC.</th><th class="r">ENCERRADOS</th><th class="r">LISTAGEM</th></tr></thead><tbody>${dayRows}</tbody></table></div>
+    <section class="cad-spot">
+      <div class="cad-spot-hd">
+        <h3>🏭 PROGRAMAÇÃO POR CLIENTE DE DESTINO <span class="cad-bdg dd1">${cliList.length} CLIENTES</span></h3>
+        <div class="cad-spot-ctl">
+          <input id="cad_cli_q" type="search" placeholder="Filtrar cliente ou cidade…" value="${esc(CAD_ST.cliQ)}">
+          <select id="cad_cli_sort">
+            <option value="pend" ${CAD_ST.cliSort==="pend"?"selected":""}>Ordenar: A Carregar</option>
+            <option value="trn" ${CAD_ST.cliSort==="trn"?"selected":""}>Ordenar: Em Trânsito</option>
+            <option value="tot" ${CAD_ST.cliSort==="tot"?"selected":""}>Ordenar: Total OCs</option>
+            <option value="peso" ${CAD_ST.cliSort==="peso"?"selected":""}>Ordenar: Tonelagem</option>
+            <option value="nome" ${CAD_ST.cliSort==="nome"?"selected":""}>Ordenar: Nome A–Z</option>
+          </select>
+          <button type="button" class="cad-lbtn" id="cad_cli_mode">${CAD_ST.cliView==="cards"?"📊 Ver Tabela":"🗂️ Ver Cards"}</button>
+          ${CAD_ST.cli?`<button type="button" class="cad-btn sec" id="cad_cli_clr">✕ ${esc(CAD_ST.cli)}</button>`:""}
+        </div>
       </div>
-      <div class="cad-card"><h3>🏭 PROGRAMAÇÃO POR CLIENTE DE DESTINO <small>${CAD_ST.cli?`<button type="button" class="cad-btn sec" id="cad_cli_clr">LIMPAR CLIENTE</button>`:`${cliM.size} CLIENTES · CLIQUE P/ FILTRAR`}</small></h3>
-        <div class="cad-tw"><table class="cad-tbl"><thead><tr><th>CLIENTE DESTINO</th><th class="r">OCs</th><th class="r">A CARREGAR (QUANDO)</th><th class="r">CARREGADOS</th><th class="r">TRÂNSITO</th><th class="r">ENTREGUE</th><th>PRÓX. DESC.</th><th class="r">PESO</th><th class="r">LISTAGEM</th></tr></thead><tbody>${cliRows}</tbody></table></div>
-      </div>
+      ${CAD_ST.cliView==="cards"
+        ?`<div class="cad-cli-grid">${cliCards||`<div class="msg info">NENHUM CLIENTE ENCONTRADO.</div>`}</div>`
+        :`<div class="cad-tw"><table class="cad-tbl"><thead><tr><th>CLIENTE DESTINO</th><th class="r">OCs</th><th class="r">A CARREGAR (QUANDO)</th><th class="r">CARREGADOS</th><th class="r">TRÂNSITO</th><th class="r">ENTREGUE</th><th>PRÓX. DESC.</th><th class="r">PESO</th><th class="r">LISTAGEM</th></tr></thead><tbody>${cliRows}</tbody></table></div>`}
+    </section>
+    <div class="cad-card"><h3>📆 CADÊNCIA DIÁRIA (A CARREGAR × CARREGADOS × DESCARGAS) <small>${dayM.size} DIAS · CLIQUE NOS NÚMEROS PARA LISTAR</small></h3>
+      <div class="cad-tw"><table class="cad-tbl"><thead><tr><th>DATA</th><th class="r">OCs</th><th class="r">A CARREGAR</th><th class="r">CARREGADOS</th><th class="r">MDF-E</th><th class="r">PROG. DESC.</th><th class="r">ENCERRADOS</th><th class="r">LISTAGEM</th></tr></thead><tbody>${dayRows}</tbody></table></div>
     </div>
     <div class="cad-flt">
       <input id="cad_q" type="search" placeholder="Buscar OC, CT-e, MDF-e, placa, motorista, cliente ou cidade…" value="${esc(CAD_ST.q)}">
@@ -6045,6 +6422,16 @@ function bindCad(){
   const tp=$("cad_tp");if(tp)tp.onchange=()=>{CAD_ST.tp=tp.value;render()};
   const dt=$("cad_dt");if(dt)dt.onchange=()=>{CAD_ST.dt=dt.value;render()};
   const cc=$("cad_cli_clr");if(cc)cc.onclick=()=>{CAD_ST.cli="";render()};
+  const cq=$("cad_cli_q");if(cq)cq.oninput=()=>{CAD_ST.cliQ=cq.value;render();const nq=$("cad_cli_q");if(nq){nq.focus();nq.setSelectionRange(nq.value.length,nq.value.length)}};
+  const cs=$("cad_cli_sort");if(cs)cs.onchange=()=>{CAD_ST.cliSort=cs.value;render()};
+  const cm=$("cad_cli_mode");if(cm)cm.onclick=()=>{CAD_ST.cliView=CAD_ST.cliView==="cards"?"table":"cards";render()};
+  document.querySelectorAll("[data-cad-kpi]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.cadKpi;
+    if(k==="ALL"){CAD_ST.st="ALL";CAD_ST.dt="ALL"}
+    else if(k==="HOJE"){CAD_ST.dt=CAD_ST.dt==="HOJE"?"ALL":"HOJE"}
+    else{CAD_ST.st=CAD_ST.st===k?"ALL":k}
+    render();
+  });
   const sy=$("cad_sync_btn");if(sy)sy.onclick=()=>{
     if(!(window.parent&&window.parent!==window)){flash("info","SINCRONIZAÇÃO EM NUVEM DISPONÍVEL NO SISTEMA PRINCIPAL.");return}
     flash("info",`<span class="spin"></span> SINCRONIZANDO CADÊNCIA COM A NUVEM…`);

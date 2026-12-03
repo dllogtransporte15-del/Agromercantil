@@ -268,20 +268,24 @@ const OperationalLoadsPage: React.FC<OperationalLoadsPageProps> = ({
       return;
     }
 
-    const header = '🌐 *LIBERADOS DLLOG TRANSPORTES* 🌐\n';
+    const header = '🌽*LIBERADOS AGROMERCANTIL* 🌽\n';
+    const formatPlace = (v: string) =>
+      String(v || '').trim().replace(/\s*[-–]\s*([A-Za-z]{2})$/, ', $1').toUpperCase();
 
     const loadsText = loadsToShare.map(load => {
       const product = products.find(p => p.id === load.productId)?.name?.toUpperCase() || 'N/A';
-      const origin = load.origin.toUpperCase();
-      const destination = load.destination.toUpperCase();
+      const origin = formatPlace(load.origin);
+      const destination = formatPlace(load.destination);
+      const disp = Math.max(0, (load.totalVolume || 0) - (load.loadedVolume || 0)) || load.totalVolume || 0;
+      const dispText = disp > 0 ? ` | ⚖️ Disp: ${disp.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} ton` : '';
       const hasToll = load.driverFreightHasToll || load.freightLegs?.some(l => l.driverFreightHasToll);
       const tollText = hasToll ? ' + Ped' : '';
-      const priceText = (load.driverFreightValuePerTon && load.driverFreightValuePerTon > 0)
+      const pjText = (load.driverFreightValuePerTon && load.driverFreightValuePerTon > 0)
         ? `R$ ${load.driverFreightValuePerTon.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${tollText}`
         : 'A combinar';
-      const bodyTypes = formatAllowedVehicleTypes(load.allowedVehicleTypes);
+      const bodyTypes = formatAllowedVehicleTypes(load.allowedVehicleTypes) || 'Basculante, Graneleiro';
 
-      let text = `📍 ${origin} x ${destination} \n🌾 ${product} - 💲 ${priceText}\t\n🚛 ${bodyTypes} 🚛`;
+      let text = `📍 ${origin} x ${destination} \n🌾 ${product}${dispText}\n💲 PJ ${pjText} | PF ${pjText}\t\n🚛 ${bodyTypes} 🚛`;
       
       if (load.originMapLink) {
         text += `\n📍Coleta - ${load.originMapLink}`;
@@ -310,28 +314,35 @@ const OperationalLoadsPage: React.FC<OperationalLoadsPageProps> = ({
       return;
     }
 
+    const toTitle = (v: string) =>
+      String(v || '')
+        .trim()
+        .replace(/\s*[-–]\s*([A-Za-z]{2})$/, ', $1')
+        .toLowerCase()
+        .replace(/(^|[\s,/-])([a-zà-ú])/g, (_, p, c) => p + c.toUpperCase())
+        .replace(/\b(Em|De|Da|Do|Das|Dos|E)\b/g, w => w.toLowerCase())
+        .replace(/,\s*([a-z]{2})\b/g, (_, u) => `, ${u.toUpperCase()}`);
+
+    const defaultVehicles =
+      'Carreta LS, Vanderléia, Bitrem 7 eixos, Carreta 4º eixo, Bitrenzão, Rodotrem, Truck, Bitruck';
+
     const loadsText = loadsToShare.map(load => {
-      const product = products.find(p => p.id === load.productId)?.name || '';
-      const origin = load.origin;
-      const destination = load.destination;
-      const hasToll = load.driverFreightHasToll || load.freightLegs?.some(l => l.driverFreightHasToll);
-      const tollText = hasToll ? ' + Ped' : '';
-      const price = (load.driverFreightValuePerTon && load.driverFreightValuePerTon > 0)
-        ? `R$ ${load.driverFreightValuePerTon.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${tollText}`
-        : 'A combinar';
-      
+      const product = toTitle(products.find(p => p.id === load.productId)?.name || '');
+      const origin = toTitle(load.origin);
+      const destination = toTitle(load.destination);
+
       const allowed = load.allowedVehicleTypes || [];
-      const vehicleTypes = formatFretebrasVehicleTypes(load.allowedVehicleTypes);
+      const vehicleTypes = formatFretebrasVehicleTypes(load.allowedVehicleTypes) || defaultVehicles;
       const bodyTypes = allowed.length > 0
         ? [...new Set(allowed.flatMap(t => t.bodyTypes))].join(', ')
-        : '';
+        : 'Basculante, Graneleiro';
       const rastreada = load.requiresTracker ? 'Sim' : 'Não';
 
       return [
         `ORIGEM: ${origin}`,
         `DESTINO: ${destination}`,
         `PRODUTO: ${product}`,
-        `VALOR: ${price}`,
+        `VALOR: A combinar`,
         `VEÍCULO: ${vehicleTypes}`,
         `CARROCERIA: ${bodyTypes}`,
         `RASTREADA: ${rastreada}`,
