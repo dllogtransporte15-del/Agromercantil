@@ -6277,7 +6277,9 @@ function cadReconcile(){
     const baseLoadD=(m&&m.me)||o.db||o.de;
     const dd=o.ddAuto?(baseLoadD?baseLoadD+1:0):o.dd;
     const atr=st==="TRANSITO"&&dd>0&&dd<td;
-    return {...o,dd,m,loaded,st,atr};
+    const destCli=(m&&m.destCli)?m.destCli:o.destCli;
+    const cidDes=(m&&m.cidDes)?m.cidDes:o.cidDes;
+    return {...o,destCli,cidDes,dd,m,loaded,st,atr};
   });
 }
 function viewCad(){
