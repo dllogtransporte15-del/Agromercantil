@@ -6262,7 +6262,7 @@ function cadReconcile(){
     if(m.placaK){if(!byPlaca.has(m.placaK))byPlaca.set(m.placaK,[]);byPlaca.get(m.placaK).push(m)}
   }
   const td=todayN();
-  return ocs.map(o=>{
+  const out=ocs.map(o=>{
     let m=null;
     if(o.ctrcK&&byCtrc.has(o.ctrcK))m=byCtrc.get(o.ctrcK)[0];
     else if(o.placaK&&byPlaca.has(o.placaK)){
@@ -6278,9 +6278,26 @@ function cadReconcile(){
     const dd=o.ddAuto?(baseLoadD?baseLoadD+1:0):o.dd;
     const atr=st==="TRANSITO"&&dd>0&&dd<td;
     const destCli=(m&&m.destCli)?m.destCli:o.destCli;
-    const cidDes=(m&&m.cidDes)?m.cidDes:o.cidDes;
+    const cidDes=((m&&m.cidDes)?m.cidDes:o.cidDes||"").replace(/^[A-Z]{2}\/\s*/i,"").trim();
     return {...o,destCli,cidDes,dd,m,loaded,st,atr};
   });
+  // Unifica nomes truncados no MDF-e (18 chars) com o nome completo da OC
+  const cKey=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const allNames=new Set();
+  for(const r of out){if(r.destCli)allNames.add(r.destCli);if(r.ocDestCli)allNames.add(r.ocDestCli)}
+  for(const o of ocs)if(o.destCli)allNames.add(o.destCli);
+  const sorted=[...allNames].map(n=>({n,k:cKey(n)})).filter(x=>x.k.length>=4).sort((a,b)=>b.k.length-a.k.length);
+  const canon=new Map();
+  for(const x of sorted){
+    if(canon.has(x.n))continue;
+    canon.set(x.n,x.n);
+    for(const y of sorted){
+      if(y.n===x.n||y.k.length>=x.k.length)continue;
+      if(y.k.length>=10&&x.k.startsWith(y.k))canon.set(y.n,x.n);
+    }
+  }
+  for(const r of out){if(canon.has(r.destCli))r.destCli=canon.get(r.destCli)}
+  return out;
 }
 function viewCad(){
   const td=todayN(),tm=td+1;
