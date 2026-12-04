@@ -2717,17 +2717,17 @@ body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
 .cad-spot-hd h3{margin:0;font-size:14px;font-weight:900;letter-spacing:.05em;color:var(--ink);display:flex;align-items:center;gap:8px}
 .cad-spot-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
 .cad-spot-ctl input,.cad-spot-ctl select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:11.5px;font-family:var(--display)}
-.cad-cli-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:11px;max-height:540px;overflow:auto;padding-right:2px}
-.cad-cli-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column;gap:9px;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.cad-cli-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:11px;max-height:540px;overflow:auto;padding-right:2px}
+.cad-cli-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:flex;flex-direction:column;gap:9px;cursor:pointer;min-width:0;overflow:hidden;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
 .cad-cli-card:hover{transform:translateY(-2px);border-color:var(--ok);box-shadow:0 8px 20px rgba(22,63,24,.09)}
 .cad-cli-card.sel{border-color:#f7941d;background:var(--warn-soft);box-shadow:0 0 0 2px rgba(247,148,29,.22)}
 .cad-cli-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .cad-cli-nm{font-size:13px;font-weight:800;color:var(--ink);line-height:1.25}
 .cad-cli-loc{font-size:11px;color:var(--mute);margin-top:2px}
-.cad-cli-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.cad-cli-st{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 7px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.cad-cli-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.cad-cli-st{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 4px;min-width:0;overflow:hidden;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
 .cad-cli-st:hover{border-color:var(--ok);background:var(--accent-soft)}
-.cad-cli-st small{display:block;font-size:9px;font-weight:800;letter-spacing:.05em;color:var(--mute)}
+.cad-cli-st small{display:block;font-size:8.5px;font-weight:800;letter-spacing:.02em;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cad-cli-st b{display:block;font-size:16px;font-weight:800;margin-top:1px;color:var(--ink);font-variant-numeric:tabular-nums}
 .cad-cli-st.pend b{color:#475569}.cad-cli-st.trn b{color:#b45309}.cad-cli-st.atr b{color:var(--bad)}.cad-cli-st.ent b{color:var(--ok)}
 :root[data-theme="dark"] .cad-cli-st.pend b{color:#cbd5e1}:root[data-theme="dark"] .cad-cli-st.trn b{color:#fde047}
@@ -6172,7 +6172,7 @@ function bindDRE(){{/* ordem das colunas do DRE MÊS A MÊS: MÊS, LUCRO, VOLUME
 }
 /* ================= CADÊNCIA DIÁRIA & PROGRAMAÇÃO DE DESCARGAS ================= */
 let CAD_OC=null,CAD_MDFE=null;
-const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:"",cliQ:"",cliSort:"pend",cliView:"cards"};
+const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:"",cliQ:"",cliSort:"pend",cliView:"cards",mine:false};
 const cadCtrcKey=v=>{if(v==null||v==="")return "";return String(v).trim().replace(/\.0+$/,"").split("/")[0].replace(/\D/g,"").replace(/^0+(?=\d)/,"")};
 const cadPlacaKey=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const cadTime=v=>{if(v==null||v==="")return -1;if(v instanceof Date&&!isNaN(v))return v.getHours()*60+v.getMinutes();if(typeof v==="number"){const f=v>=1?v-Math.floor(v):v;return Math.round(f*1440)}const m=/(\d{1,2}):(\d{2})/.exec(String(v));return m?(+m[1])*60+(+m[2]):-1};
@@ -6254,7 +6254,8 @@ function cadParseMDFE(aoa){
   return rows;
 }
 function cadReconcile(){
-  const ocs=CAD_OC&&Array.isArray(CAD_OC.rows)?CAD_OC.rows:[];
+  const rawOcs=CAD_OC&&Array.isArray(CAD_OC.rows)?CAD_OC.rows:[];
+  const ocs=(CAD_ST.mine&&USER_CTX&&USER_CTX.name)?rawOcs.filter(r=>matchEmbarcador(r.u,USER_CTX.name)):rawOcs;
   const mdfes=CAD_MDFE&&Array.isArray(CAD_MDFE.rows)?CAD_MDFE.rows:[];
   const byCtrc=new Map(),byPlaca=new Map();
   for(const m of mdfes){
@@ -6429,7 +6430,7 @@ function viewCad(){
         <div class="cad-imp-acts"><input type="file" id="cad_mf_in" accept=".xls,.xlsx,.xlsm,.csv" hidden><button type="button" class="cad-btn" id="cad_mf_btn">📂 IMPORTAR MDF-E</button>${CAD_MDFE?`<button type="button" class="cad-btn sec" id="cad_mf_clr" title="Limpar MDF-e">✕</button>`:""}</div>
       </div>
     </div>`}
-    ${!all.length?`<div class="msg info">${isEmbOnly()?"NENHUMA CADÊNCIA SINCRONIZADA NA NUVEM AINDA. CLIQUE EM <b>☁️ SINCRONIZAR NUVEM</b> PARA ATUALIZAR.":"IMPORTE OS DOIS RELATÓRIOS DO ATUA ACIMA (<b>ORDEM DE CARREGAMENTO</b> E <b>MANIFESTO DETALHADO</b>) PARA VISUALIZAR A CADÊNCIA DIÁRIA E A PROGRAMAÇÃO DE DESCARGAS."}</div>`:`
+    ${!(CAD_OC&&CAD_OC.rows&&CAD_OC.rows.length)?`<div class="msg info">${isEmbOnly()?"NENHUMA CADÊNCIA SINCRONIZADA NA NUVEM AINDA. CLIQUE EM <b>☁️ SINCRONIZAR NUVEM</b> PARA ATUALIZAR.":"IMPORTE OS DOIS RELATÓRIOS DO ATUA ACIMA (<b>ORDEM DE CARREGAMENTO</b> E <b>MANIFESTO DETALHADO</b>) PARA VISUALIZAR A CADÊNCIA DIÁRIA E A PROGRAMAÇÃO DE DESCARGAS."}</div>`:`
     <div class="cad-kpis">
       <button type="button" class="cad-kpi ${CAD_ST.st==="ALL"&&CAD_ST.dt==="ALL"?"on":""}" data-cad-kpi="ALL"><small>TOTAL DE ORDENS (OC)</small><b>${nf(nTot)}</b><em>${nf(nLib)} com MDF-e</em></button>
       <button type="button" class="cad-kpi y ${CAD_ST.st==="A_CARREGAR"?"on":""}" data-cad-kpi="A_CARREGAR"><small>A CARREGAR (SEM CT-E)</small><b>${nf(nPend)}</b><em>Col. AI em aberto</em></button>
@@ -6443,6 +6444,7 @@ function viewCad(){
       <div class="cad-spot-hd">
         <h3>🏭 PROGRAMAÇÃO POR CLIENTE DE DESTINO <span class="cad-bdg dd1">${cliList.length} CLIENTES</span></h3>
         <div class="cad-spot-ctl">
+          ${USER_CTX&&USER_CTX.name?`<button type="button" class="${CAD_ST.mine?"cad-btn":"cad-lbtn"}" id="cad_mine_btn" title="Filtrar apenas embarques de ${esc(USER_CTX.name)}">${CAD_ST.mine?"✓ ":""}👤 Meus Embarques</button>`:""}
           <input id="cad_cli_q" type="search" placeholder="Filtrar cliente ou cidade…" value="${esc(CAD_ST.cliQ)}">
           <select id="cad_cli_sort">
             <option value="pend" ${CAD_ST.cliSort==="pend"?"selected":""}>Ordenar: A Carregar</option>
@@ -6513,12 +6515,18 @@ function bindCad(){
   const cq=$("cad_cli_q");if(cq)cq.oninput=()=>{CAD_ST.cliQ=cq.value;render();const nq=$("cad_cli_q");if(nq){nq.focus();nq.setSelectionRange(nq.value.length,nq.value.length)}};
   const cs=$("cad_cli_sort");if(cs)cs.onchange=()=>{CAD_ST.cliSort=cs.value;render()};
   const cm=$("cad_cli_mode");if(cm)cm.onclick=()=>{CAD_ST.cliView=CAD_ST.cliView==="cards"?"table":"cards";render()};
+  const mn=$("cad_mine_btn");if(mn)mn.onclick=()=>{CAD_ST.mine=!CAD_ST.mine;CAD_ST.cli="";render()};
   document.querySelectorAll("[data-cad-kpi]").forEach(b=>b.onclick=()=>{
-    const k=b.dataset.cadKpi;
-    if(k==="ALL"){CAD_ST.st="ALL";CAD_ST.dt="ALL"}
-    else if(k==="HOJE"){CAD_ST.dt=CAD_ST.dt==="HOJE"?"ALL":"HOJE"}
-    else{CAD_ST.st=CAD_ST.st===k?"ALL":k}
-    render();
+    const k=b.dataset.cadKpi,all=cadReconcile(),td=todayN(),tm=td+1;
+    let list=[],title="";
+    if(k==="ALL"){list=all;title="📦 Total de Ordens (OC)"}
+    else if(k==="A_CARREGAR"){list=all.filter(r=>!r.loaded);title="🕒 A Carregar (Sem CT-e · Col. AI)"}
+    else if(k==="CARREGADOS"){list=all.filter(r=>r.loaded);title="📦 Já Carregaram (Com CT-e · Col. AI)"}
+    else if(k==="TRANSITO"){list=all.filter(r=>r.st==="TRANSITO");title="🚚 Em Trânsito (Não Chegou)"}
+    else if(k==="ENTREGUE"){list=all.filter(r=>r.st==="ENTREGUE");title="✅ Entregues (MDF-e Encerrado)"}
+    else if(k==="HOJE"){list=all.filter(r=>r.dd===td||r.dd===tm);title=`📅 Descargas Hoje (${dfmt(td).slice(0,5)}) e Amanhã (${dfmt(tm).slice(0,5)})`}
+    else if(k==="ATRASADO"){list=all.filter(r=>r.atr);title="⚠️ Em Trânsito · Previsão Vencida"}
+    cadOpenList(list,title);
   });
   const sy=$("cad_sync_btn");if(sy)sy.onclick=()=>{
     if(!(window.parent&&window.parent!==window)){flash("info","SINCRONIZAÇÃO EM NUVEM DISPONÍVEL NO SISTEMA PRINCIPAL.");return}
@@ -6701,16 +6709,26 @@ function cadOpenList(list,title){
       const doc=new window.jspdf.jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
       if(typeof doc.autoTable!=="function")await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
       const cleanTitle=String(title||"Lista Cadência").replace(/[^\w\sÀ-ÿ·\-\/().]/g,"").trim();
-      doc.setFillColor(22,63,24);doc.rect(0,0,297,18,"F");
-      doc.setTextColor(255,255,255);doc.setFontSize(12);doc.text("AGROMERCANTIL TRANSPORTES · "+cleanTitle,10,8.5);
-      doc.setFontSize(8.5);doc.text(`${sorted.length} veículos · Total programado: ${nf(totTon,2)} t · Ordenado por status · Gerado em ${new Date().toLocaleString("pt-BR")}`,10,14);
+      const loadLogo=()=>new Promise(res=>{
+        const img=new Image();img.crossOrigin="anonymous";
+        img.onload=()=>{try{const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext("2d").drawImage(img,0,0);res({url:c.toDataURL("image/png"),w:img.naturalWidth,h:img.naturalHeight})}catch(e){res(null)}};
+        img.onerror=()=>res(null);img.src="fotos/logo.png";
+      });
+      const logo=await loadLogo();
+      let tx=10;
+      if(logo){const lh=11,lw=Math.min(40,lh*(logo.w/Math.max(1,logo.h)));doc.addImage(logo.url,"PNG",8,5.5,lw,lh);tx=8+lw+4}
+      doc.setTextColor(21,36,23);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(cleanTitle,tx,10);
+      doc.setFont("helvetica","normal");doc.setTextColor(83,107,86);doc.setFontSize(8.5);
+      doc.text(`${sorted.length} ${sorted.length===1?"veículo":"veículos"} · Total programado: ${nf(totTon,2)} t · Ordenado por status · Gerado em ${new Date().toLocaleString("pt-BR")}`,tx,15.2);
+      doc.setDrawColor(22,63,24);doc.setLineWidth(0.5);doc.line(8,18.5,289,18.5);
       doc.autoTable({
-        startY:22,
+        startY:21,
         margin:{left:8,right:8,bottom:10},
+        theme:"grid",
         head:[["#","PLACA","TIPO VEÍCULO","TON. PROG.","MOTORISTA","DESTINO (DESCARGA)","EMBARCADOR","DATA / HORA CARREG.","CHEGADA PREV.","OC / EMISSÃO","STATUS"]],
         body:bodyRows,
-        styles:{fontSize:7.2,cellPadding:1.8,valign:"middle",textColor:[21,36,23]},
-        headStyles:{fillColor:[22,63,24],textColor:[255,255,255],fontStyle:"bold",fontSize:7.2},
+        styles:{fontSize:7.2,cellPadding:1.8,valign:"middle",textColor:[21,36,23],lineColor:[207,224,198],lineWidth:0.25},
+        headStyles:{fillColor:[22,63,24],textColor:[255,255,255],fontStyle:"bold",fontSize:7.2,lineColor:[22,63,24]},
         alternateRowStyles:{fillColor:[242,246,239]},
         columnStyles:{0:{halign:"center",cellWidth:8},3:{halign:"right",cellWidth:18}}
       });
@@ -6720,7 +6738,7 @@ function cadOpenList(list,title){
       console.error(err);
       const w=window.open("","_blank");
       if(w){
-        w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:11px Arial,sans-serif;margin:14px;color:#152417}h2{margin:0 0 4px;font-size:15px}p{margin:0 0 10px;color:#536b56}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cfe0c6;padding:4px 6px;text-align:left}th{background:#163f18;color:#fff;font-size:10px}tr:nth-child(even){background:#f2f6ef}@media print{@page{size:landscape;margin:8mm}}</style></head><body><h2>${esc(title)}</h2><p>${sorted.length} veículos · Total programado: ${nf(totTon,2)} t · Ordenado por status</p><table><thead><tr><th>#</th><th>PLACA</th><th>TIPO VEÍCULO</th><th>TON. PROG.</th><th>MOTORISTA</th><th>DESTINO (DESCARGA)</th><th>EMBARCADOR</th><th>DATA / HORA CARREG.</th><th>CHEGADA PREV.</th><th>OC / EMISSÃO</th><th>STATUS</th></tr></thead><tbody>${bodyRows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`);
+        w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:11px Arial,sans-serif;margin:14px;color:#152417}.hd{display:flex;align-items:center;gap:12px;border-bottom:2px solid #163f18;padding-bottom:8px;margin-bottom:10px}.hd img{height:34px;border-radius:4px}h2{margin:0 0 2px;font-size:15px}p{margin:0;color:#536b56}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cfe0c6;padding:4px 6px;text-align:left}th{background:#163f18;color:#fff;font-size:10px}tr:nth-child(even){background:#f2f6ef}@media print{@page{size:landscape;margin:8mm}}</style></head><body><div class="hd"><img src="${location.href.replace(/[^/]*$/,'')}fotos/logo.png" alt="Agromercantil"><div><h2>${esc(title)}</h2><p>${sorted.length} veículos · Total programado: ${nf(totTon,2)} t · Ordenado por status</p></div></div><table><thead><tr><th>#</th><th>PLACA</th><th>TIPO VEÍCULO</th><th>TON. PROG.</th><th>MOTORISTA</th><th>DESTINO (DESCARGA)</th><th>EMBARCADOR</th><th>DATA / HORA CARREG.</th><th>CHEGADA PREV.</th><th>OC / EMISSÃO</th><th>STATUS</th></tr></thead><tbody>${bodyRows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`);
         w.document.close();w.focus();w.print();
       }
       btn.textContent=orig;btn.disabled=false;
