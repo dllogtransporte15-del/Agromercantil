@@ -6184,6 +6184,7 @@ function cadPeriodBounds(){
   return[0,0];
 }
 const cadCtrcKey=v=>{if(v==null||v==="")return "";return String(v).trim().replace(/\.0+$/,"").split("/")[0].replace(/\D/g,"").replace(/^0+(?=\d)/,"")};
+const cadCtrcSuf=v=>{if(v==null||v==="")return "";const t=String(v).trim().replace(/\.0+$/,"");const i=t.indexOf("/");return i<0?"":t.slice(i+1).toUpperCase().replace(/[^A-Z0-9]/g,"").replace(/^0+(?=\d)/,"")};
 const cadPlacaKey=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const cadTime=v=>{if(v==null||v==="")return -1;if(v instanceof Date&&!isNaN(v))return v.getHours()*60+v.getMinutes();if(typeof v==="number"){const f=v>=1?v-Math.floor(v):v;return Math.round(f*1440)}const m=/(\d{1,2}):(\d{2})/.exec(String(v));return m?(+m[1])*60+(+m[2]):-1};
 const cadFmtHM=m=>m>=0?String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"):"—";
@@ -6211,14 +6212,15 @@ function cadParseOC(aoa){
     const dd=hasAT?chegObj.d:(baseD?baseD+1:0);
     const ddt=hasAT?(chegHr>=0?chegHr:(chegObj.t>0?chegObj.t:-1)):-1;
     const ctrc=s(g(r,"nr_ctrc")??r[34]),placa=s(g(r,"ds_placa_cavalo")).toUpperCase();
-    const ctrcK=cadCtrcKey(ctrc);
+    const ctrcK=cadCtrcKey(ctrc),ctrcSuf=cadCtrcSuf(ctrc);
+    const filial=s(g(r,"cd_empresa")??g(r,"cd_filial")??g(r,"ds_sigla_filial")??g(r,"nm_filial")??g(r,"ds_filial")??"").toUpperCase();
     rows.push({
       ordem,de,det,db,dbt,dd,ddt,ddAuto:!hasAT,loaded:Boolean(ctrcK),
       destCli:s(g(r,"nm_pessoa_entrega"))||s(g(r,"nm_pessoa_pagador"))||"NÃO INFORMADO",
       ufDes:s(g(r,"ds_sigla_destino")).toUpperCase(),
       cidDes:s(g(r,"nm_cidade_destino")),
       u:tr(g(r,"nm_pessoa_usuario")),
-      ctrc,ctrcK,
+      ctrc,ctrcK,ctrcSuf,filial,
       placa,placaK:cadPlacaKey(placa),
       carreta:s(g(r,"ds_placa_carreta")).toUpperCase(),
       modelo:s(g(r,"nm_modelo")),
@@ -6251,8 +6253,10 @@ function cadParseMDFE(aoa){
     const encHr=cadTime(g(r,"hr_encerramento")??r[24]);
     const encD=encObj?encObj.d:0;
     const encT=encHr>=0?encHr:(encObj&&encObj.t>0?encObj.t:-1);
+    const filial=s(g(r,"cd_empresa")??g(r,"cd_filial")??g(r,"ds_sigla_filial")??g(r,"nm_filial")??g(r,"ds_filial")??"").toUpperCase();
+    const ufOri=s(g(r,"ds_uf_origem")??g(r,"ds_sigla_origem")??"").toUpperCase();
     rows.push({
-      mdfe,ctrc,ctrcK:cadCtrcKey(ctrc),
+      mdfe,ctrc,ctrcK:cadCtrcKey(ctrc),ctrcSuf:cadCtrcSuf(ctrc),filial,ufOri,
       placa,placaK:cadPlacaKey(placa),
       me,met,encD,encT,sit:s(g(r,"ds_situacao")??r[29]),
       destCli:s(g(r,"nm_destinatario")),cidDes:s(g(r,"nm_cidade_destino")),
@@ -6272,16 +6276,40 @@ function cadReconcile(){
     if(m.ctrcK){if(!byCtrc.has(m.ctrcK))byCtrc.set(m.ctrcK,[]);byCtrc.get(m.ctrcK).push(m)}
     if(m.placaK){if(!byPlaca.has(m.placaK))byPlaca.set(m.placaK,[]);byPlaca.get(m.placaK).push(m)}
   }
+  const cKey=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const sameTxt=(a,b)=>{const ka=cKey(a),kb=cKey(b);return Boolean(ka&&kb&&(ka===kb||(ka.length>=10&&kb.startsWith(ka.slice(0,10)))||(kb.length>=10&&ka.startsWith(kb.slice(0,10)))))};
   const td=todayN();
   const out=ocs.map(o=>{
+    const refD=o.db||o.de;
+    const oSuf=o.ctrcSuf||cadCtrcSuf(o.ctrc);
     let m=null;
     if(o.ctrcK&&byCtrc.has(o.ctrcK)){
       const cand=byCtrc.get(o.ctrcK);
-      m=cand.find(c=>!/cancelad/i.test(c.sit||""))||cand[0];
+      let best=null,bestScore=-1e9;
+      for(const c of cand){
+        const df=refD&&c.me?Math.abs(c.me-refD):0;
+        if(refD&&c.me&&df>25)continue;
+        const cSuf=c.ctrcSuf||cadCtrcSuf(c.ctrc);
+        if(oSuf&&cSuf&&oSuf!==cSuf)continue;
+        if(o.filial&&c.filial&&o.filial!==c.filial)continue;
+        if(o.ufOri&&c.ufOri&&o.ufOri!==c.ufOri)continue;
+        const pEq=Boolean(o.placaK&&c.placaK&&o.placaK===c.placaK);
+        const pDiff=Boolean(o.placaK&&c.placaK&&o.placaK!==c.placaK);
+        const cliEq=sameTxt(o.destCli,c.destCli);
+        const oriEq=sameTxt(o.cidOri,c.cidOri);
+        if(pDiff&&!cliEq&&!oriEq)continue;
+        const isC=/cancelad/i.test(c.sit||"");
+        const sc=(isC?0:10000)+(pEq?1000:0)+(oSuf&&cSuf&&oSuf===cSuf?500:0)+(oriEq?200:0)+(cliEq?100:0)-df;
+        if(sc>bestScore){best=c;bestScore=sc}
+      }
+      m=best;
     }else if(o.placaK&&byPlaca.has(o.placaK)){
-      const cand=byPlaca.get(o.placaK),refD=o.db||o.de;
+      const cand=byPlaca.get(o.placaK);
       let best=null,bestDiff=999,bestCanc=true;
       for(const c of cand){
+        if(o.ctrcK&&c.ctrcK&&o.ctrcK!==c.ctrcK)continue;
+        if(o.filial&&c.filial&&o.filial!==c.filial)continue;
+        if(o.ufOri&&c.ufOri&&o.ufOri!==c.ufOri)continue;
         const df=refD&&c.me?Math.abs(c.me-refD):99;
         const isC=/cancelad/i.test(c.sit||"");
         if(df<=3&&(!best||(bestCanc&&!isC)||(bestCanc===isC&&df<bestDiff))){best=c;bestDiff=df;bestCanc=isC}
@@ -6300,7 +6328,6 @@ function cadReconcile(){
     return {...o,destCli,cidDes,dd,m,loaded,st,atr};
   });
   // Unifica nomes truncados no MDF-e (18 chars) com o nome completo da OC
-  const cKey=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   const allNames=new Set();
   for(const r of out){if(r.destCli)allNames.add(r.destCli);if(r.ocDestCli)allNames.add(r.ocDestCli)}
   for(const o of ocs)if(o.destCli)allNames.add(o.destCli);
