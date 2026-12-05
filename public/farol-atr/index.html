@@ -6172,7 +6172,17 @@ function bindDRE(){{/* ordem das colunas do DRE MÊS A MÊS: MÊS, LUCRO, VOLUME
 }
 /* ================= CADÊNCIA DIÁRIA & PROGRAMAÇÃO DE DESCARGAS ================= */
 let CAD_OC=null,CAD_MDFE=null;
-const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:"",cliQ:"",cliSort:"pend",cliView:"cards",mine:false};
+const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:"",cliQ:"",cliSort:"pend",cliView:"cards",mine:false,per:"MES",ini:"",fim:""};
+function cadPeriodBounds(){
+  const td=todayN();
+  if(CAD_ST.per==="MES")return[som(td),eom(td)];
+  if(CAD_ST.per==="ANT"){const[y,m]=dparts(td),p=dnum(y,m-1,1);return[p,eom(p)]}
+  if(CAD_ST.per==="HOJE")return[td,td];
+  if(CAD_ST.per==="7D")return[td-6,td+1];
+  if(CAD_ST.per==="30D")return[td-29,td+1];
+  if(CAD_ST.per==="PERS")return[fromIso(CAD_ST.ini),fromIso(CAD_ST.fim)];
+  return[0,0];
+}
 const cadCtrcKey=v=>{if(v==null||v==="")return "";return String(v).trim().replace(/\.0+$/,"").split("/")[0].replace(/\D/g,"").replace(/^0+(?=\d)/,"")};
 const cadPlacaKey=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const cadTime=v=>{if(v==null||v==="")return -1;if(v instanceof Date&&!isNaN(v))return v.getHours()*60+v.getMinutes();if(typeof v==="number"){const f=v>=1?v-Math.floor(v):v;return Math.round(f*1440)}const m=/(\d{1,2}):(\d{2})/.exec(String(v));return m?(+m[1])*60+(+m[2]):-1};
@@ -6244,7 +6254,7 @@ function cadParseMDFE(aoa){
     rows.push({
       mdfe,ctrc,ctrcK:cadCtrcKey(ctrc),
       placa,placaK:cadPlacaKey(placa),
-      me,met,encD,encT,sit:s(g(r,"ds_situacao")),
+      me,met,encD,encT,sit:s(g(r,"ds_situacao")??r[29]),
       destCli:s(g(r,"nm_destinatario")),cidDes:s(g(r,"nm_cidade_destino")),
       rem:s(g(r,"nm_remetente")),cidOri:s(g(r,"nm_cidade_origem")),
       peso:pNum(g(r,"vl_peso"))||0
@@ -6265,16 +6275,23 @@ function cadReconcile(){
   const td=todayN();
   const out=ocs.map(o=>{
     let m=null;
-    if(o.ctrcK&&byCtrc.has(o.ctrcK))m=byCtrc.get(o.ctrcK)[0];
-    else if(o.placaK&&byPlaca.has(o.placaK)){
+    if(o.ctrcK&&byCtrc.has(o.ctrcK)){
+      const cand=byCtrc.get(o.ctrcK);
+      m=cand.find(c=>!/cancelad/i.test(c.sit||""))||cand[0];
+    }else if(o.placaK&&byPlaca.has(o.placaK)){
       const cand=byPlaca.get(o.placaK),refD=o.db||o.de;
-      let best=null,bestDiff=999;
-      for(const c of cand){const df=refD&&c.me?Math.abs(c.me-refD):99;if(df<=3&&df<bestDiff){best=c;bestDiff=df}}
+      let best=null,bestDiff=999,bestCanc=true;
+      for(const c of cand){
+        const df=refD&&c.me?Math.abs(c.me-refD):99;
+        const isC=/cancelad/i.test(c.sit||"");
+        if(df<=3&&(!best||(bestCanc&&!isC)||(bestCanc===isC&&df<bestDiff))){best=c;bestDiff=df;bestCanc=isC}
+      }
       m=best;
     }
-    const enc=Boolean(m&&(m.encD>0||m.encT>=0||/encerrad/i.test(m.sit||"")));
+    const canc=Boolean(m&&/cancelad/i.test(m.sit||""));
+    const enc=!canc&&Boolean(m&&(m.encD>0||m.encT>=0||/encerrad/i.test(m.sit||"")));
     const loaded=Boolean(o.ctrcK||o.loaded);
-    const st=!loaded&&!m?"A_CARREGAR":m?(enc?"ENTREGUE":"TRANSITO"):"CARREGADO_SEM_MDFE";
+    const st=canc?"CANCELADO":(!loaded&&!m?"A_CARREGAR":m?(enc?"ENTREGUE":"TRANSITO"):"CARREGADO_SEM_MDFE");
     const baseLoadD=(m&&m.me)||o.db||o.de;
     const dd=o.ddAuto?(baseLoadD?baseLoadD+1:0):o.dd;
     const atr=st==="TRANSITO"&&dd>0&&dd<td;
@@ -6298,7 +6315,15 @@ function cadReconcile(){
     }
   }
   for(const r of out){if(canon.has(r.destCli))r.destCli=canon.get(r.destCli)}
-  return out;
+  const[pIni,pFim]=cadPeriodBounds();
+  if(!pIni&&!pFim)return out;
+  return out.filter(r=>{
+    const d=(r.m&&r.m.me)||r.db||r.de||r.dd;
+    if(!d)return false;
+    if(pIni&&d<pIni)return false;
+    if(pFim&&d>pFim)return false;
+    return true;
+  });
 }
 function viewCad(){
   const td=todayN(),tm=td+1;
@@ -6307,8 +6332,8 @@ function viewCad(){
   const all=cadReconcile();
   const nTot=all.length,nPend=all.filter(r=>!r.loaded).length,nCar=all.filter(r=>r.loaded).length,
     nLib=all.filter(r=>r.m).length,nTrn=all.filter(r=>r.st==="TRANSITO").length,
-    nEnt=all.filter(r=>r.st==="ENTREGUE").length,nAtr=all.filter(r=>r.atr).length,
-    nHj=all.filter(r=>r.dd===td).length,nAm=all.filter(r=>r.dd===tm).length;
+    nEnt=all.filter(r=>r.st==="ENTREGUE").length,nCanc=all.filter(r=>r.st==="CANCELADO").length,
+    nAtr=all.filter(r=>r.atr).length,nHj=all.filter(r=>r.dd===td).length,nAm=all.filter(r=>r.dd===tm).length;
   const dates=[...new Set(all.flatMap(r=>[r.de,r.dd]).filter(Boolean))].sort((a,b)=>b-a);
   const cadNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
   const q=cadNorm(CAD_ST.q).trim();
@@ -6317,6 +6342,7 @@ function viewCad(){
     if(CAD_ST.st==="CARREGADOS"&&!r.loaded)return false;
     if(CAD_ST.st==="TRANSITO"&&r.st!=="TRANSITO")return false;
     if(CAD_ST.st==="ENTREGUE"&&r.st!=="ENTREGUE")return false;
+    if(CAD_ST.st==="CANCELADO"&&r.st!=="CANCELADO")return false;
     if(CAD_ST.st==="CARREGADO_SEM_MDFE"&&r.st!=="CARREGADO_SEM_MDFE")return false;
     if(CAD_ST.st==="ATRASADO"&&!r.atr)return false;
     if(CAD_ST.tp==="DD1"&&!r.ddAuto)return false;
@@ -6356,7 +6382,7 @@ function viewCad(){
     const c=cliM.get(k);c.tot++;c.peso+=cadTon(r.peso);
     if(!r.loaded){c.pend++;const pd=r.db||r.de;if(pd)c.pendDates.add(pd)}else c.car++;
     if(r.st==="TRANSITO")c.trn++;if(r.st==="ENTREGUE")c.ent++;if(r.atr)c.atr++;
-    if(r.st!=="ENTREGUE"&&r.dd>0&&(!c.nx||r.dd<c.nx))c.nx=r.dd;
+    if(r.st!=="ENTREGUE"&&r.st!=="CANCELADO"&&r.dd>0&&(!c.nx||r.dd<c.nx))c.nx=r.dd;
   }
   const cliSortFn=(a,b)=>CAD_ST.cliSort==="trn"?(b.trn-a.trn||b.tot-a.tot):CAD_ST.cliSort==="tot"?(b.tot-a.tot||b.peso-a.peso):CAD_ST.cliSort==="peso"?(b.peso-a.peso):CAD_ST.cliSort==="nome"?a.cli.localeCompare(b.cli):(b.pend-a.pend||b.trn-a.trn||b.tot-a.tot);
   const cliQ=cadNorm(CAD_ST.cliQ).trim();
@@ -6399,7 +6425,7 @@ function viewCad(){
   </tr>`}).join("");
   const detRows=filt.slice(0,250).map(r=>{
     const m=r.m;
-    const stBdg=r.st==="A_CARREGAR"?`<span class="cad-bdg sem">🕒 A CARREGAR · EM ABERTO</span>`:r.atr?`<span class="cad-bdg atr">⚠️ EM TRÂNSITO (ATRASO)</span>`:r.st==="TRANSITO"?`<span class="cad-bdg trn">🚚 EM TRÂNSITO · NÃO CHEGOU</span>`:r.st==="ENTREGUE"?`<span class="cad-bdg ent">✅ ENTREGUE · ENCERRADO</span>`:`<span class="cad-bdg dd1">📦 CARREGADO · SEM MDF-E</span>`;
+    const stBdg=r.st==="CANCELADO"?`<span class="cad-bdg atr">🚫 CANCELADO · MDF-E</span>`:r.st==="A_CARREGAR"?`<span class="cad-bdg sem">🕒 A CARREGAR · EM ABERTO</span>`:r.atr?`<span class="cad-bdg atr">⚠️ EM TRÂNSITO (ATRASO)</span>`:r.st==="TRANSITO"?`<span class="cad-bdg trn">🚚 EM TRÂNSITO · NÃO CHEGOU</span>`:r.st==="ENTREGUE"?`<span class="cad-bdg ent">✅ ENTREGUE · ENCERRADO</span>`:`<span class="cad-bdg dd1">📦 CARREGADO · SEM MDF-E</span>`;
     const progBdg=r.dd?`<b>${dfmt(r.dd)}</b> ${r.ddt>=0?cadFmtHM(r.ddt):""} ${r.ddAuto?`<span class="cad-bdg dd1" title="Sem data na Col. AT — aplicado D+1">DD1</span>`:`<span class="cad-bdg at" title="Data prevista informada na Col. AT">COL. AT</span>`}`:"—";
     const libTx=m?`<b>MDF-e ${esc(m.mdfe)}</b><br><small>${m.me?dfmt(m.me):"—"} ${cadFmtHM(m.met)}</small>`:"—";
     const encTx=m&&(m.encD||m.encT>=0)?`<b>${m.encD?dfmt(m.encD):"—"}</b> ${cadFmtHM(m.encT)}`:"<small style='opacity:.65'>Em aberto (Cols X/Y)</small>";
@@ -6418,7 +6444,14 @@ function viewCad(){
   return `<section class="cad">
     <div class="cad-hd">
       <div><h2>📅 CADÊNCIA DIÁRIA &amp; PROGRAMAÇÃO DE DESCARGAS</h2><p>Conciliação automática entre <b>Ordem de Carregamento (OC)</b> e <b>Manifesto Detalhado (MDF-e)</b> do ATUA · Coluna AI define <b>A Carregar / Carregado</b> e Coluna AT define descarga (ou <b>DD1</b> quando em branco).</p></div>
-      <div style="display:flex;gap:8px;align-items:center"><button type="button" class="cad-btn sec" id="cad_sync_btn" title="Sincronizar OC e MDF-e com a nuvem">☁️ SINCRONIZAR NUVEM</button><button type="button" class="pg-btn tvbtn">${TV?"SAIR DO MODO TV":"MODO TV"}</button></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="cad-btn" id="cad_exp_xlsx" title="Exportar Cadência e Programação para Excel (.xlsx)">📥 EXPORTAR EXCEL</button><button type="button" class="cad-btn sec" id="cad_sync_btn" title="Sincronizar OC e MDF-e com a nuvem">☁️ SINCRONIZAR NUVEM</button><button type="button" class="pg-btn tvbtn">${TV?"SAIR DO MODO TV":"MODO TV"}</button></div>
+    </div>
+    <div class="cad-flt" style="justify-content:space-between">
+      <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
+        <small style="font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--mute);margin-right:4px">📆 PERÍODO:</small>
+        ${[["MES","Mês Atual"],["HOJE","Hoje"],["7D","7 Dias"],["30D","30 Dias"],["ANT","Mês Anterior"],["ALL","Todos"],["PERS","Personalizado"]].map(([k,l])=>`<button type="button" class="${CAD_ST.per===k?"cad-btn":"cad-lbtn"}" data-cad-per="${k}">${l}</button>`).join("")}
+      </div>
+      ${CAD_ST.per==="PERS"?`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><small style="font-size:11px;color:var(--mute)">De</small><input type="date" id="cad_p_ini" value="${esc(CAD_ST.ini)}" style="min-width:130px;flex:0"><small style="font-size:11px;color:var(--mute)">Até</small><input type="date" id="cad_p_fim" value="${esc(CAD_ST.fim)}" style="min-width:130px;flex:0"></div>`:(()=>{const[a,b]=cadPeriodBounds();return `<small style="font-size:11px;font-weight:700;color:var(--mute)">${a&&b?`${dfmt(a)} até ${dfmt(b)}`:"Todos os registros importados"} · <b>${nf(all.length)} OCs</b></small>`})()}
     </div>
     ${isEmbOnly()?"":`<div class="cad-imps">
       <div class="cad-imp ${CAD_OC?"ok":""}">
@@ -6439,6 +6472,7 @@ function viewCad(){
       <button type="button" class="cad-kpi g ${CAD_ST.st==="ENTREGUE"?"on":""}" data-cad-kpi="ENTREGUE"><small>ENTREGUES (ENCERRADOS)</small><b>${nf(nEnt)}</b><em>MDF-e encerrado</em></button>
       <button type="button" class="cad-kpi b ${CAD_ST.dt==="HOJE"?"on":""}" data-cad-kpi="HOJE"><small>DESCARGAS HOJE / AMANHÃ</small><b>${nf(nHj)} / ${nf(nAm)}</b><em>${dfmt(td).slice(0,5)} · ${dfmt(tm).slice(0,5)}</em></button>
       <button type="button" class="cad-kpi ${nAtr?"r":""} ${CAD_ST.st==="ATRASADO"?"on":""}" data-cad-kpi="ATRASADO"><small>EM TRÂNSITO · PREV. VENCIDA</small><b>${nf(nAtr)}</b><em>Aguardando encerramento</em></button>
+      <button type="button" class="cad-kpi ${nCanc?"r":""} ${CAD_ST.st==="CANCELADO"?"on":""}" data-cad-kpi="CANCELADO"><small>CANCELADOS (MDF-E)</small><b>${nf(nCanc)}</b><em>Col. AD = Cancelado</em></button>
     </div>
     <section class="cad-spot">
       <div class="cad-spot-hd">
@@ -6466,7 +6500,7 @@ function viewCad(){
     </div>
     <div class="cad-flt">
       <input id="cad_q" type="search" placeholder="Buscar OC, CT-e, MDF-e, placa, motorista, cliente ou cidade…" value="${esc(CAD_ST.q)}">
-      <select id="cad_st"><option value="ALL">Status: Todos</option><option value="A_CARREGAR" ${CAD_ST.st==="A_CARREGAR"?"selected":""}>A Carregar (Sem CT-e · Col. AI)</option><option value="CARREGADOS" ${CAD_ST.st==="CARREGADOS"?"selected":""}>Já Carregados (Com CT-e · Col. AI)</option><option value="TRANSITO" ${CAD_ST.st==="TRANSITO"?"selected":""}>Em Trânsito (Não Chegou)</option><option value="ATRASADO" ${CAD_ST.st==="ATRASADO"?"selected":""}>Em Trânsito (Prev. Vencida)</option><option value="ENTREGUE" ${CAD_ST.st==="ENTREGUE"?"selected":""}>Entregue (MDF-e Encerrado)</option><option value="CARREGADO_SEM_MDFE" ${CAD_ST.st==="CARREGADO_SEM_MDFE"?"selected":""}>Carregado (CT-e) sem MDF-e</option></select>
+      <select id="cad_st"><option value="ALL">Status: Todos</option><option value="A_CARREGAR" ${CAD_ST.st==="A_CARREGAR"?"selected":""}>A Carregar (Sem CT-e · Col. AI)</option><option value="CARREGADOS" ${CAD_ST.st==="CARREGADOS"?"selected":""}>Já Carregados (Com CT-e · Col. AI)</option><option value="TRANSITO" ${CAD_ST.st==="TRANSITO"?"selected":""}>Em Trânsito (Não Chegou)</option><option value="ATRASADO" ${CAD_ST.st==="ATRASADO"?"selected":""}>Em Trânsito (Prev. Vencida)</option><option value="ENTREGUE" ${CAD_ST.st==="ENTREGUE"?"selected":""}>Entregue (MDF-e Encerrado)</option><option value="CANCELADO" ${CAD_ST.st==="CANCELADO"?"selected":""}>Cancelado (MDF-e Col. AD)</option><option value="CARREGADO_SEM_MDFE" ${CAD_ST.st==="CARREGADO_SEM_MDFE"?"selected":""}>Carregado (CT-e) sem MDF-e</option></select>
       <select id="cad_tp"><option value="ALL">Programação: Todas</option><option value="DD1" ${CAD_ST.tp==="DD1"?"selected":""}>Somente DD1 (Automático)</option><option value="AT" ${CAD_ST.tp==="AT"?"selected":""}>Somente Col. AT (Informada)</option></select>
       <select id="cad_dt"><option value="ALL">Data: Todas</option><option value="HOJE" ${CAD_ST.dt==="HOJE"?"selected":""}>Descarga Hoje (${dfmt(td)})</option><option value="AMANHA" ${CAD_ST.dt==="AMANHA"?"selected":""}>Descarga Amanhã (${dfmt(tm)})</option>${dates.map(d=>`<option value="${d}" ${CAD_ST.dt===String(d)?"selected":""}>${dfmt(d)}</option>`).join("")}</select>
     </div>
@@ -6516,6 +6550,44 @@ function bindCad(){
   const cs=$("cad_cli_sort");if(cs)cs.onchange=()=>{CAD_ST.cliSort=cs.value;render()};
   const cm=$("cad_cli_mode");if(cm)cm.onclick=()=>{CAD_ST.cliView=CAD_ST.cliView==="cards"?"table":"cards";render()};
   const mn=$("cad_mine_btn");if(mn)mn.onclick=()=>{CAD_ST.mine=!CAD_ST.mine;CAD_ST.cli="";render()};
+  document.querySelectorAll("[data-cad-per]").forEach(b=>b.onclick=()=>{
+    CAD_ST.per=b.dataset.cadPer;
+    if(CAD_ST.per==="PERS"&&!CAD_ST.ini&&!CAD_ST.fim){const td=todayN();CAD_ST.ini=diso(som(td));CAD_ST.fim=diso(eom(td))}
+    CAD_ST.cli="";render();
+  });
+  const pi=$("cad_p_ini"),pf=$("cad_p_fim");
+  if(pi)pi.onchange=()=>{CAD_ST.ini=pi.value;render()};
+  if(pf)pf.onchange=()=>{CAD_ST.fim=pf.value;render()};
+  const ex=$("cad_exp_xlsx");if(ex)ex.onclick=()=>{
+    if(typeof XLSX==="undefined"){flash("err","LEITOR/EXPORTADOR EXCEL NÃO CARREGADO.");return}
+    const all=cadReconcile();
+    if(!all.length){flash("info","NENHUM REGISTRO NO PERÍODO PARA EXPORTAR.");return}
+    const stTxt=r=>r.st==="CANCELADO"?"CANCELADO":r.st==="A_CARREGAR"?"A CARREGAR":r.atr?"EM TRÂNSITO (ATRASO)":r.st==="TRANSITO"?"EM TRÂNSITO":r.st==="ENTREGUE"?"ENTREGUE":"CARREGADO";
+    const s1=all.map(r=>{
+      const cd=(r.m&&r.m.me)||r.db||r.de,ct=(r.m&&r.m.met>=0)?r.m.met:(r.dbt>=0?r.dbt:r.det);
+      return {
+        "OC":r.ordem,"CT-e":r.ctrc||"","Emissão OC":r.de?dfmt(r.de):"",
+        "Data Carreg.":cd?dfmt(cd):"","Hora Carreg.":cadFmtHM(ct),
+        "MDF-e":r.m?r.m.mdfe:"","Placa Cavalo":r.placa||"","Placa Carreta":r.carreta||"","Tipo Veículo":r.modelo||"",
+        "Ton. Prog.":cadTon(r.peso),"Motorista":r.mot||"","Telefone":r.tel||"",
+        "Expedidor (Origem)":r.embCli||(r.m&&r.m.rem)||r.cidOri||"","Cliente Destino":r.destCli||"","Cidade Destino":r.cidDes||"","UF Destino":r.ufDes||"",
+        "Embarcador":r.u||"","Chegada Prev. Destino":r.dd?dfmt(r.dd):"","Regra Descarga":r.ddAuto?"DD1":"COL. AT",
+        "Encerramento MDF-e":r.m&&r.m.encD?dfmt(r.m.encD)+" "+cadFmtHM(r.m.encT):"","Status":stTxt(r)
+      };
+    });
+    const cliM=new Map();
+    for(const r of all){
+      const k=r.destCli;if(!cliM.has(k))cliM.set(k,{Cliente:k,Cidade:r.cidDes,UF:r.ufDes,OCs:0,"A Carregar":0,Carregados:0,"Em Trânsito":0,Entregues:0,Cancelados:0,Tonelagem:0});
+      const c=cliM.get(k);c.OCs++;c.Tonelagem+=cadTon(r.peso);
+      if(!r.loaded)c["A Carregar"]++;else c.Carregados++;
+      if(r.st==="TRANSITO")c["Em Trânsito"]++;if(r.st==="ENTREGUE")c.Entregues++;if(r.st==="CANCELADO")c.Cancelados++;
+    }
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(s1),"Conciliacao_Detalhada");
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([...cliM.values()]),"Clientes_Destino");
+    XLSX.writeFile(wb,`Cadencia_Descargas_${diso(todayN())}.xlsx`);
+    flash("ok",`EXPORTADO EXCEL COM ${nf(all.length)} REGISTROS NO PERÍODO.`);
+  };
   document.querySelectorAll("[data-cad-kpi]").forEach(b=>b.onclick=()=>{
     const k=b.dataset.cadKpi,all=cadReconcile(),td=todayN(),tm=td+1;
     let list=[],title="";
@@ -6526,6 +6598,7 @@ function bindCad(){
     else if(k==="ENTREGUE"){list=all.filter(r=>r.st==="ENTREGUE");title="✅ Entregues (MDF-e Encerrado)"}
     else if(k==="HOJE"){list=all.filter(r=>r.dd===td||r.dd===tm);title=`📅 Descargas Hoje (${dfmt(td).slice(0,5)}) e Amanhã (${dfmt(tm).slice(0,5)})`}
     else if(k==="ATRASADO"){list=all.filter(r=>r.atr);title="⚠️ Em Trânsito · Previsão Vencida"}
+    else if(k==="CANCELADO"){list=all.filter(r=>r.st==="CANCELADO");title="🚫 Cancelados (MDF-e · Col. AD)"}
     cadOpenList(list,title);
   });
   const sy=$("cad_sync_btn");if(sy)sy.onclick=()=>{
@@ -6572,7 +6645,7 @@ function cadOpenList(list,title){
     return nm?(nm+(ci?" — "+ci+(r.ufOri?"/"+r.ufOri:""):"")):(ci?ci+(r.ufOri?" / "+r.ufOri:""):("embCli" in r?"—":"Reimporte o OC"));
   };
   const modOf=r=>r.modelo||("modelo" in r?"—":"Reimporte o OC");
-  const stLbl=r=>r.st==="A_CARREGAR"?"A CARREGAR":r.atr?"ATRASO":r.st==="TRANSITO"?"EM TRÂNSITO":r.st==="ENTREGUE"?"ENTREGUE":"CARREGADO";
+  const stLbl=r=>r.st==="CANCELADO"?"CANCELADO":r.st==="A_CARREGAR"?"A CARREGAR":r.atr?"ATRASO":r.st==="TRANSITO"?"EM TRÂNSITO":r.st==="ENTREGUE"?"ENTREGUE":"CARREGADO";
   const chegLbl=r=>r.dd?dfmt(r.dd):"";
   const uniqSorted=fn=>[...new Set(list.map(fn).filter(v=>v&&v!=="—"))].sort((a,b)=>a.localeCompare(b));
   const mods=uniqSorted(modOf),exps=uniqSorted(expOf),dess=uniqSorted(r=>r.destCli||""),embs=uniqSorted(r=>r.u||""),chegs=uniqSorted(chegLbl),sts=uniqSorted(stLbl);
@@ -6628,7 +6701,7 @@ function cadOpenList(list,title){
     $("cml_sum").innerHTML=`${nf(curList.length)} ${curList.length===1?"veículo":"veículos"}${curList.length!==list.length?` (de ${nf(list.length)})`:""} · Total programado: <b>${nf(totTon,2)} t</b>`;
     $("cml_tb").innerHTML=curList.map(r=>{
       const local=expOf(r),modelo=modOf(r),ton=cadTon(r.peso);
-      const stBdg=r.st==="A_CARREGAR"?`<span class="cad-bdg sem">🕒 A CARREGAR</span>`:r.atr?`<span class="cad-bdg atr">⚠️ ATRASO</span>`:r.st==="TRANSITO"?`<span class="cad-bdg trn">🚚 EM TRÂNSITO</span>`:r.st==="ENTREGUE"?`<span class="cad-bdg ent">✅ ENTREGUE</span>`:`<span class="cad-bdg dd1">📦 CARREGADO</span>`;
+      const stBdg=r.st==="CANCELADO"?`<span class="cad-bdg atr">🚫 CANCELADO</span>`:r.st==="A_CARREGAR"?`<span class="cad-bdg sem">🕒 A CARREGAR</span>`:r.atr?`<span class="cad-bdg atr">⚠️ ATRASO</span>`:r.st==="TRANSITO"?`<span class="cad-bdg trn">🚚 EM TRÂNSITO</span>`:r.st==="ENTREGUE"?`<span class="cad-bdg ent">✅ ENTREGUE</span>`:`<span class="cad-bdg dd1">📦 CARREGADO</span>`;
       const carrD=(r.m&&r.m.me)||r.db||r.de,carrT=(r.m&&r.m.met>=0)?r.m.met:(r.dbt>=0?r.dbt:r.det);
       const carrTx=carrD?`<b>${dfmt(carrD)}</b> ${cadFmtHM(carrT)}`:"—";
       const chegTx=r.dd?`<b>${dfmt(r.dd)}</b>${r.ddt>=0?" "+cadFmtHM(r.ddt):""} <span class="cad-bdg ${r.ddAuto?"dd1":"at"}">${r.ddAuto?"DD1":"COL. AT"}</span>`:"—";
