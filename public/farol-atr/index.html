@@ -6290,16 +6290,14 @@ function cadReconcile(){
         const df=refD&&c.me?Math.abs(c.me-refD):0;
         if(refD&&c.me&&df>25)continue;
         const cSuf=c.ctrcSuf||cadCtrcSuf(c.ctrc);
-        if(oSuf&&cSuf&&oSuf!==cSuf)continue;
-        if(o.filial&&c.filial&&o.filial!==c.filial)continue;
-        if(o.ufOri&&c.ufOri&&o.ufOri!==c.ufOri)continue;
         const pEq=Boolean(o.placaK&&c.placaK&&o.placaK===c.placaK);
         const pDiff=Boolean(o.placaK&&c.placaK&&o.placaK!==c.placaK);
         const cliEq=sameTxt(o.destCli,c.destCli);
         const oriEq=sameTxt(o.cidOri,c.cidOri);
         if(pDiff&&!cliEq&&!oriEq)continue;
         const isC=/cancelad/i.test(c.sit||"");
-        const sc=(isC?0:10000)+(pEq?1000:0)+(oSuf&&cSuf&&oSuf===cSuf?500:0)+(oriEq?200:0)+(cliEq?100:0)-df;
+        const isEnc=!isC&&/encerrad/i.test(c.sit||"");
+        const sc=(isC?0:10000)+(pEq?1000:0)+(oSuf&&cSuf&&oSuf===cSuf?500:0)+(o.filial&&c.filial&&o.filial===c.filial?300:0)+(o.ufOri&&c.ufOri&&o.ufOri===c.ufOri?250:0)+(oriEq?200:0)+(cliEq?100:0)+(isEnc?50:0)-df;
         if(sc>bestScore){best=c;bestScore=sc}
       }
       m=best;
@@ -6308,8 +6306,6 @@ function cadReconcile(){
       let best=null,bestDiff=999,bestCanc=true;
       for(const c of cand){
         if(o.ctrcK&&c.ctrcK&&o.ctrcK!==c.ctrcK)continue;
-        if(o.filial&&c.filial&&o.filial!==c.filial)continue;
-        if(o.ufOri&&c.ufOri&&o.ufOri!==c.ufOri)continue;
         const df=refD&&c.me?Math.abs(c.me-refD):99;
         const isC=/cancelad/i.test(c.sit||"");
         if(df<=3&&(!best||(bestCanc&&!isC)||(bestCanc===isC&&df<bestDiff))){best=c;bestDiff=df;bestCanc=isC}
