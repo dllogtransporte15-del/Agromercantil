@@ -6197,8 +6197,8 @@ function cadFindHdr(aoa,keys){
 function cadParseOC(aoa){
   const hi=cadFindHdr(aoa,["cd_ordem","nr_ordem"]);
   if(hi<0)throw new Error("COLUNA 'cd_ordem' NÃO ENCONTRADA. CONFIRA SE É O RELATÓRIO DE ORDEM DE CARREGAMENTO DO ATUA.");
-  const hdr=aoa[hi].map(c=>String(c??"").trim()),H={};hdr.forEach((h,i)=>{const k=h.toLowerCase();if(k&&!(k in H))H[k]=i});
-  const g=(r,c)=>{const k=c.toLowerCase();return k in H?r[H[k]]:null},s=v=>v==null?"":String(v).trim();
+  const hdr=aoa[hi].map(c=>String(c??"").trim()),H={};hdr.forEach((h,i)=>{if(h&&!(h in H))H[h]=i});
+  const g=(r,c)=>c in H?r[H[c]]:null,s=v=>v==null?"":String(v).trim();
   const rows=[];
   for(let i=hi+1;i<aoa.length;i++){
     const r=aoa[i];if(!r||!r.some(c=>c!=null&&String(c).trim()!==""))continue;
@@ -6237,8 +6237,8 @@ function cadParseOC(aoa){
 function cadParseMDFE(aoa){
   const hi=cadFindHdr(aoa,["cd_manifesto","nr_manifesto"]);
   if(hi<0)throw new Error("COLUNAS 'cd_manifesto' / 'nr_manifesto' NÃO ENCONTRADAS. CONFIRA SE É O RELATÓRIO DE MANIFESTO DETALHADO DO ATUA.");
-  const hdr=aoa[hi].map(c=>String(c??"").trim()),H={};hdr.forEach((h,i)=>{const k=h.toLowerCase();if(k&&!(k in H))H[k]=i});
-  const g=(r,c)=>{const k=c.toLowerCase();return k in H?r[H[k]]:null},s=v=>v==null?"":String(v).trim();
+  const hdr=aoa[hi].map(c=>String(c??"").trim()),H={};hdr.forEach((h,i)=>{if(h&&!(h in H))H[h]=i});
+  const g=(r,c)=>c in H?r[H[c]]:null,s=v=>v==null?"":String(v).trim();
   const rows=[];
   for(let i=hi+1;i<aoa.length;i++){
     const r=aoa[i];if(!r||!r.some(c=>c!=null&&String(c).trim()!==""))continue;
@@ -6249,35 +6249,23 @@ function cadParseMDFE(aoa){
     const obsD=obsM?pDate(obsM[1]):null;
     const me=(meObj&&meObj.d)||(saiObj&&saiObj.d)||(obsD?obsD.d:0);
     const met=(meObj&&meObj.t>0)?meObj.t:(saiObj&&saiObj.t>0)?saiObj.t:(obsM?cadTime(obsM[2]):(meObj?meObj.t:-1));
-    const encObj=pDate(g(r,"dt_encerramento")??g(r,"data_encerramento")??r[23]);
-    const encHr=cadTime(g(r,"hr_encerramento")??g(r,"hora_encerramento")??r[24]);
+    const encObj=pDate(r[23])||pDate(g(r,"dt_encerramento"));
+    const encHr=(()=>{const t=cadTime(r[24]);return t>=0?t:cadTime(g(r,"hr_encerramento"))})();
     const encD=encObj?encObj.d:0;
     const encT=encHr>=0?encHr:(encObj&&encObj.t>0?encObj.t:-1);
+    const sit=s(r[29])||s(g(r,"ds_situacao"));
     const filial=s(g(r,"cd_empresa")??g(r,"cd_filial")??g(r,"ds_sigla_filial")??g(r,"nm_filial")??g(r,"ds_filial")??"").toUpperCase();
     const ufOri=s(g(r,"ds_uf_origem")??g(r,"ds_sigla_origem")??"").toUpperCase();
     rows.push({
       mdfe,ctrc,ctrcK:cadCtrcKey(ctrc),ctrcSuf:cadCtrcSuf(ctrc),filial,ufOri,
       placa,placaK:cadPlacaKey(placa),
-      me,met,encD,encT,sit:s(g(r,"ds_situacao")??g(r,"id_situacao")??g(r,"situacao")??r[29]),
+      me,met,encD,encT,sit,
       destCli:s(g(r,"nm_destinatario")),cidDes:s(g(r,"nm_cidade_destino")),
       rem:s(g(r,"nm_remetente")),cidOri:s(g(r,"nm_cidade_origem")),
       peso:pNum(g(r,"vl_peso"))||0
     });
   }
   if(!rows.length)throw new Error("NENHUM MANIFESTO ENCONTRADO NO RELATÓRIO DE MANIFESTO DETALHADO.");
-  // Se o mesmo MDF-e aparece em múltiplas linhas, propaga o encerramento entre suas linhas
-  const encByMdfe=new Map();
-  for(const r of rows){
-    if(!/cancelad/i.test(r.sit||"")&&(r.encD>0||r.encT>=0||/encerrad/i.test(r.sit||""))){
-      const prev=encByMdfe.get(r.mdfe);
-      if(!prev||r.encD>prev.encD)encByMdfe.set(r.mdfe,{encD:r.encD,encT:r.encT,sit:r.sit});
-    }
-  }
-  for(const r of rows){
-    if(!/cancelad/i.test(r.sit||"")&&!(r.encD>0||r.encT>=0||/encerrad/i.test(r.sit||""))&&encByMdfe.has(r.mdfe)){
-      const e=encByMdfe.get(r.mdfe);r.encD=e.encD;r.encT=e.encT;if(!r.sit)r.sit=e.sit||"Encerrado";
-    }
-  }
   return rows;
 }
 function cadReconcile(){
@@ -6312,8 +6300,7 @@ function cadReconcile(){
         const oriEq=sameTxt(o.cidOri,c.cidOri);
         if(pDiff&&!cliEq&&!oriEq)continue;
         const isC=/cancelad/i.test(c.sit||"");
-        const isE=!isC&&(c.encD>0||c.encT>=0||/encerrad/i.test(c.sit||""));
-        const sc=(isC?0:10000)+(pEq?1000:0)+(oSuf&&cSuf&&oSuf===cSuf?500:0)+(oriEq?200:0)+(cliEq?100:0)+(isE?50:0)-df;
+        const sc=(isC?0:10000)+(pEq?1000:0)+(oSuf&&cSuf&&oSuf===cSuf?500:0)+(oriEq?200:0)+(cliEq?100:0)-df;
         if(sc>bestScore){best=c;bestScore=sc}
       }
       m=best;
@@ -6369,7 +6356,8 @@ function cadReconcile(){
 function viewCad(){
   const td=todayN(),tm=td+1;
   const ocInfo=CAD_OC?`${nf(CAD_OC.rows.length)} ordens · ${esc(CAD_OC.name||"OC")}${CAD_OC.at?" ("+esc(CAD_OC.at)+")":""}`:"Nenhum arquivo importado";
-  const mfInfo=CAD_MDFE?`${nf(CAD_MDFE.rows.length)} manifestos · ${esc(CAD_MDFE.name||"MDF-e")}${CAD_MDFE.at?" ("+esc(CAD_MDFE.at)+")":""}`:"Nenhum arquivo importado";
+  const nMfEnc=CAD_MDFE&&Array.isArray(CAD_MDFE.rows)?CAD_MDFE.rows.filter(m=>!/cancelad/i.test(m.sit||"")&&(m.encD>0||m.encT>=0||/encerrad/i.test(m.sit||""))).length:0;
+  const mfInfo=CAD_MDFE?`${nf(CAD_MDFE.rows.length)} manifestos (${nf(nMfEnc)} encerrados) · ${esc(CAD_MDFE.name||"MDF-e")}${CAD_MDFE.at?" ("+esc(CAD_MDFE.at)+")":""}`:"Nenhum arquivo importado";
   const all=cadReconcile();
   const nTot=all.length,nPend=all.filter(r=>!r.loaded).length,nCar=all.filter(r=>r.loaded).length,
     nLib=all.filter(r=>r.m).length,nTrn=all.filter(r=>r.st==="TRANSITO").length,
