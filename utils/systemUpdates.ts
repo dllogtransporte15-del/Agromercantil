@@ -27,6 +27,20 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_08_v2_116_94',
+    version: 'v2.116.94',
+    date: '08/12/2026',
+    title: 'Farol ATR: Correção na Importação de Planilhas .XLS (Erro DIFAT)',
+    summary: 'Adicionado reparo automático de cabeçalho DIFAT para planilhas .XLS legadas exportadas pelo ATUA e orientação clara quando o arquivo precisar ser salvo como .XLSX.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Reparo Automático de Erro DIFAT em Arquivos .XLS',
+        description: 'Ao importar relatórios .XLS (Base ATUA, OC, MDF-e, Lotes ou DRE) com erro "DIFAT chain shorter than expected", o Farol ATR agora repara automaticamente o cabeçalho CFB em memória antes da leitura e orienta claramente caso o arquivo esteja corrompido.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_08_v2_116_93',
     version: 'v2.116.93',
     date: '08/12/2026',
