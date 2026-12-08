@@ -2984,23 +2984,24 @@ function repairCfbDifat(buf){
   if(u8.length<512||u8[0]!==0xD0||u8[1]!==0xCF||u8[2]!==0x11||u8[3]!==0xE0||u8[4]!==0xA1||u8[5]!==0xB1||u8[6]!==0x1A||u8[7]!==0xE1)return null;
   const copy=new Uint8Array(u8),v=new DataView(copy.buffer);
   const shift=v.getUint16(0x1E,true),ss=shift>=9&&shift<=12?(1<<shift):512;
-  const first=v.getInt32(0x44,true),num=v.getUint32(0x48,true);
+  const nsec=Math.ceil(copy.length/ss)-1;
+  const first=v.getInt32(0x44,true),num=v.getInt32(0x48,true);
   let sec=first,cnt=0,lastOff=-1;const seen=new Set();
-  while(sec>=0&&cnt<num&&!seen.has(sec)){
+  while(sec>=0&&sec<nsec&&!seen.has(sec)){
     const off=(sec+1)*ss;if(off+ss>copy.length)break;
     seen.add(sec);cnt++;lastOff=off;sec=v.getInt32(off+ss-4,true);
   }
-  if(cnt===num)return null;
-  v.setUint32(0x48,cnt,true);
-  if(cnt===0)v.setUint32(0x44,0xFFFFFFFE,true);
-  else if(lastOff>=0&&sec>=0)v.setUint32(lastOff+ss-4,0xFFFFFFFE,true);
+  if(cnt===num&&sec===-2)return null;
+  v.setInt32(0x48,cnt,true);
+  if(cnt===0)v.setInt32(0x44,-2,true);
+  else if(lastOff>=0&&sec!==-2&&sec!==-1)v.setInt32(lastOff+ss-4,-2,true);
   return copy;
 }
 function readWorkbookSafe(buf,opts={type:"array",cellDates:true}){
   try{return XLSX.read(buf,opts)}
   catch(er){
     const msg=String(er&&er.message||er||"");
-    if(/DIFAT/i.test(msg)){const fixed=repairCfbDifat(buf);if(fixed){try{return XLSX.read(fixed,opts)}catch(er2){}}}
+    if(/DIFAT/i.test(msg)){const fixed=repairCfbDifat(buf);if(fixed){try{return XLSX.read(fixed,opts)}catch(er2){console.warn("repairCfbDifat retry failed:",er2)}}}
     if(/DIFAT|Truncated|Record 0x|CFB|FAT|Unexpected end|Bad uncompressed/i.test(msg)){
       throw new Error("O ARQUIVO .XLS VEIO COM ESTRUTURA LEGADA/INCOMPLETA QUE O NAVEGADOR NÃO CONSEGUE LER ("+msg+"). ABRA O ARQUIVO NO EXCEL, CLIQUE EM SALVAR COMO › PASTA DE TRABALHO DO EXCEL (.XLSX) E CARREGUE O .XLSX AQUI (OU GERE O RELATÓRIO NOVAMENTE NO ATUA).");
     }

@@ -27,6 +27,20 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_08_v2_116_95',
+    version: 'v2.116.95',
+    date: '08/12/2026',
+    title: 'Farol ATR: Reparo Completo da Cadeia DIFAT em .XLS do ATUA',
+    summary: 'Corrigido o reparo automático de arquivos .XLS legados do ATUA para tratar também quando o cabeçalho informa contagem DIFAT menor que a cadeia real (arquivos > 7 MB).',
+    items: [
+      {
+        category: 'fix',
+        title: 'Reparo DIFAT Bidirecional (.XLS)',
+        description: 'A função de reparo automático agora percorre toda a cadeia real de setores DIFAT e corrige a contagem tanto quando o cabeçalho do .XLS informa um valor maior quanto menor (ex.: 0) que o real.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_08_v2_116_94',
     version: 'v2.116.94',
     date: '08/12/2026',
