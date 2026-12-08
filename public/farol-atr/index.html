@@ -2689,26 +2689,28 @@ body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
 .u-tag.adm{background:#1b381e;color:#8bc34a;border:1px solid #2e6b27}
 .u-tag.emb{background:#3b260b;color:#f7941d;border:1px solid #9a5b13}
 .com-obs{margin-top:6px;font-size:10px;line-height:1.25;font-weight:600;color:var(--cc-mu,var(--mute,#9cb3a0));opacity:.92;letter-spacing:.01em}
-.cad{display:flex;flex-direction:column;gap:14px;color:var(--ink)}
-.cad-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.cad-hd h2{margin:0;font-size:18px;font-weight:800;letter-spacing:.03em;color:var(--ink)}
-.cad-hd p{margin:3px 0 0;font-size:12px;color:var(--mute)}
-.cad-imps{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
-.cad-imp{background:var(--panel);border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cad{display:flex;flex-direction:column;gap:7px;color:var(--ink)}
+.cad-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 11px}
+.cad-hd h2{margin:0;font-size:13.5px;line-height:1.15;font-weight:800;letter-spacing:.03em;color:var(--ink)}
+.cad-hd p{margin:1px 0 0;font-size:10px;line-height:1.15;color:var(--mute)}
+.cad-hd .cad-btn,.cad-hd .pg-btn{padding:4px 9px;font-size:10px}
+.cad-imps{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:7px}
+.cad-imp{background:var(--panel);border:1.5px dashed var(--line);border-radius:8px;padding:5px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cad-imp.ok{border-style:solid;border-color:var(--ok)}
-.cad-imp b{display:block;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:.03em}
-.cad-imp small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
-.cad-imp-acts{display:flex;align-items:center;gap:6px;flex-shrink:0}
-.cad-btn{background:var(--accent);color:#fff;border:1px solid var(--ok);border-radius:7px;padding:7px 12px;font-size:11px;font-weight:800;cursor:pointer;letter-spacing:.04em;white-space:nowrap}
+.cad-imp b{display:block;font-size:10.5px;line-height:1.15;font-weight:800;color:var(--ink);letter-spacing:.03em}
+.cad-imp small{display:block;font-size:10px;line-height:1.15;color:var(--mute);margin-top:1px}
+.cad-imp .cad-btn{padding:4px 9px;font-size:10px}
+.cad-imp-acts{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.cad-btn{background:var(--accent);color:#fff;border:1px solid var(--ok);border-radius:6px;padding:5px 10px;font-size:10.5px;font-weight:800;cursor:pointer;letter-spacing:.04em;white-space:nowrap}
 .cad-btn:hover{filter:brightness(1.08)}
 .cad-btn.sec{background:var(--soft);color:var(--ink);border-color:var(--line)}
-.cad-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.cad-kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;cursor:pointer;text-align:left;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;box-shadow:0 3px 12px rgba(22,63,24,.04)}
+.cad-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}
+.cad-kpi{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:5px 9px;cursor:pointer;text-align:left;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;box-shadow:0 2px 8px rgba(22,63,24,.04)}
 .cad-kpi:hover{transform:translateY(-2px);border-color:var(--ok);box-shadow:0 8px 20px rgba(22,63,24,.09)}
 .cad-kpi.on{border-color:var(--ok);background:var(--accent-soft);box-shadow:0 0 0 2px rgba(46,107,39,.18)}
-.cad-kpi small{display:block;font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--mute)}
-.cad-kpi b{display:block;font-size:22px;font-weight:800;margin-top:3px;color:var(--ink);font-variant-numeric:tabular-nums}
-.cad-kpi em{display:block;font-style:normal;font-size:11px;color:var(--mute);margin-top:2px}
+.cad-kpi small{display:block;font-size:9px;line-height:1.1;font-weight:700;letter-spacing:.05em;color:var(--mute)}
+.cad-kpi b{display:block;font-size:16px;line-height:1.15;font-weight:800;margin-top:1px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cad-kpi em{display:block;font-style:normal;font-size:9.5px;line-height:1.1;color:var(--mute);margin-top:1px}
 .cad-kpi.g b{color:var(--ok)}.cad-kpi.y b{color:#d97706}.cad-kpi.r b{color:var(--bad)}.cad-kpi.b b{color:#0284c7}
 :root[data-theme="dark"] .cad-kpi.y b{color:#facc15}:root[data-theme="dark"] .cad-kpi.b b{color:#38bdf8}
 .cad-spot{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px rgba(22,63,24,.07)}
@@ -2735,8 +2737,10 @@ body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
 .cad-pbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
 .cad-pbar>i{display:block;height:100%}
 .cad-pbar .p-ent{background:#22c55e}.cad-pbar .p-trn{background:#f59e0b}.cad-pbar .p-car{background:#38bdf8}
-.cad-flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.cad-flt input,.cad-flt select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font-size:12px;font-family:var(--display)}
+.cad-flt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.cad-flt .cad-btn{padding:3px 8px;font-size:10px}
+.cad-flt .cad-lbtn{padding:2px 7px;font-size:10px}
+.cad-flt input,.cad-flt select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;font-family:var(--display)}
 .cad-flt input{min-width:220px;flex:1}
 .cad-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;overflow:hidden;color:var(--ink);box-shadow:0 3px 14px rgba(22,63,24,.05)}
 .cad-card h3{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
@@ -2822,12 +2826,12 @@ body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
   .gc-tw,.lt-sx{-webkit-overflow-scrolling:touch}
   /* Cadência / Descargas mobile */
   .cad{gap:10px}
-  .cad-hd{flex-direction:column;align-items:stretch;padding:11px 12px;gap:8px}
-  .cad-hd h2{font-size:15px}
-  .cad-hd>div:last-child{display:flex;flex-wrap:wrap;gap:6px}
-  .cad-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .cad-kpi{padding:9px 10px}
-  .cad-kpi b{font-size:19px}
+  .cad-hd{flex-direction:column;align-items:stretch;padding:7px 9px;gap:6px}
+  .cad-hd h2{font-size:13px}
+  .cad-hd>div:last-child{display:flex;flex-wrap:wrap;gap:5px}
+  .cad-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .cad-kpi{padding:6px 8px}
+  .cad-kpi b{font-size:15px}
   .cad-spot{padding:11px 10px;border-radius:12px}
   .cad-spot-hd{flex-direction:column;align-items:stretch;gap:8px}
   .cad-spot-ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
@@ -6172,7 +6176,7 @@ function bindDRE(){{/* ordem das colunas do DRE MÊS A MÊS: MÊS, LUCRO, VOLUME
 }
 /* ================= CADÊNCIA DIÁRIA & PROGRAMAÇÃO DE DESCARGAS ================= */
 let CAD_OC=null,CAD_MDFE=null;
-const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:"",cliQ:"",cliSort:"pend",cliView:"cards",mine:false,per:"MES",ini:"",fim:""};
+const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:"",cliQ:"",cliSort:"pend",cliView:"cards",mine:false,emb:"",per:"MES",ini:"",fim:""};
 function cadPeriodBounds(){
   const td=todayN();
   if(CAD_ST.per==="MES")return[som(td),eom(td)];
@@ -6269,7 +6273,9 @@ function cadParseMDFE(aoa){
 }
 function cadReconcile(){
   const rawOcs=CAD_OC&&Array.isArray(CAD_OC.rows)?CAD_OC.rows:[];
-  const ocs=(CAD_ST.mine&&USER_CTX&&USER_CTX.name)?rawOcs.filter(r=>matchEmbarcador(r.u,USER_CTX.name)):rawOcs;
+  const ocs=isEmbOnly()
+    ?((CAD_ST.mine&&USER_CTX&&USER_CTX.name)?rawOcs.filter(r=>matchEmbarcador(r.u,USER_CTX.name)):rawOcs)
+    :(CAD_ST.emb?rawOcs.filter(r=>tr(r.u)===CAD_ST.emb):rawOcs);
   const mdfes=CAD_MDFE&&Array.isArray(CAD_MDFE.rows)?CAD_MDFE.rows:[];
   const byCtrc=new Map(),byPlaca=new Map();
   for(const m of mdfes){
@@ -6353,6 +6359,8 @@ function viewCad(){
   const td=todayN(),tm=td+1;
   const ocInfo=CAD_OC?`${nf(CAD_OC.rows.length)} ordens · ${esc(CAD_OC.name||"OC")}${CAD_OC.at?" ("+esc(CAD_OC.at)+")":""}`:"Nenhum arquivo importado";
   const mfInfo=CAD_MDFE?`${nf(CAD_MDFE.rows.length)} manifestos · ${esc(CAD_MDFE.name||"MDF-e")}${CAD_MDFE.at?" ("+esc(CAD_MDFE.at)+")":""}`:"Nenhum arquivo importado";
+  const embList=[...new Set((CAD_OC&&Array.isArray(CAD_OC.rows)?CAD_OC.rows:[]).map(r=>tr(r.u)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  if(CAD_ST.emb&&!embList.includes(CAD_ST.emb))CAD_ST.emb="";
   const all=cadReconcile();
   const nTot=all.length,nPend=all.filter(r=>!r.loaded).length,nCar=all.filter(r=>r.loaded).length,
     nLib=all.filter(r=>r.m).length,nTrn=all.filter(r=>r.st==="AG_DESCARGA").length,
@@ -6502,7 +6510,9 @@ function viewCad(){
       <div class="cad-spot-hd">
         <h3>🏭 PROGRAMAÇÃO POR CLIENTE DE DESTINO <span class="cad-bdg dd1">${cliList.length} CLIENTES</span></h3>
         <div class="cad-spot-ctl">
-          ${USER_CTX&&USER_CTX.name?`<button type="button" class="${CAD_ST.mine?"cad-btn":"cad-lbtn"}" id="cad_mine_btn" title="Filtrar apenas embarques de ${esc(USER_CTX.name)}">${CAD_ST.mine?"✓ ":""}👤 Meus Embarques</button>`:""}
+          ${isEmbOnly()
+            ?(USER_CTX&&USER_CTX.name?`<button type="button" class="${CAD_ST.mine?"cad-btn":"cad-lbtn"}" id="cad_mine_btn" title="Filtrar apenas embarques de ${esc(USER_CTX.name)}">${CAD_ST.mine?"✓ ":""}👤 Meus Embarques</button>`:"")
+            :`<select id="cad_emb_sel" title="Filtrar apenas embarques de um embarcador específico" ${CAD_ST.emb?`style="border-color:var(--ok);background:var(--accent-soft);font-weight:700"`:""}><option value="">👤 Embarcador: Todos</option>${embList.map(u=>`<option value="${esc(u)}" ${CAD_ST.emb===u?"selected":""}>👤 ${esc(u)}</option>`).join("")}</select>`}
           <input id="cad_cli_q" type="search" placeholder="Filtrar cliente ou cidade…" value="${esc(CAD_ST.cliQ)}">
           <select id="cad_cli_sort">
             <option value="pend" ${CAD_ST.cliSort==="pend"?"selected":""}>Ordenar: A Carregar</option>
@@ -6574,6 +6584,7 @@ function bindCad(){
   const cs=$("cad_cli_sort");if(cs)cs.onchange=()=>{CAD_ST.cliSort=cs.value;render()};
   const cm=$("cad_cli_mode");if(cm)cm.onclick=()=>{CAD_ST.cliView=CAD_ST.cliView==="cards"?"table":"cards";render()};
   const mn=$("cad_mine_btn");if(mn)mn.onclick=()=>{CAD_ST.mine=!CAD_ST.mine;CAD_ST.cli="";render()};
+  const em=$("cad_emb_sel");if(em)em.onchange=()=>{CAD_ST.emb=em.value;CAD_ST.cli="";render()};
   document.querySelectorAll("[data-cad-per]").forEach(b=>b.onclick=()=>{
     CAD_ST.per=b.dataset.cadPer;
     if(CAD_ST.per==="PERS"&&!CAD_ST.ini&&!CAD_ST.fim){const td=todayN();CAD_ST.ini=diso(som(td));CAD_ST.fim=diso(eom(td))}
