@@ -27,6 +27,34 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_10_v2_116_97',
+    version: 'v2.116.97',
+    date: '10/12/2026',
+    title: 'Farol ATR: Correção das Listas "A Carregar" (Exclusão de Entregues)',
+    summary: 'Corrigida a contagem e listagem de "A Carregar" na aba Cadência / Descargas para não somar veículos já com MDF-e (Entregues, Ag. Descarga ou Cancelados).',
+    items: [
+      {
+        category: 'fix',
+        title: 'Listas e Contadores "A Carregar" sem Veículos Entregues',
+        description: 'Ordens sem CT-e na Col. AI mas já vinculadas a um MDF-e (status Entregue, Ag. Descarga ou Cancelado) não são mais somadas nem exibidas nas listas, KPIs, cards de clientes, cadência diária ou exportações de "A Carregar".'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_10_v2_116_96',
+    version: 'v2.116.96',
+    date: '10/12/2026',
+    title: 'Farol ATR: Ajuste dos Modelos de Veículo no Prompt Fretebras',
+    summary: 'Removidos os modelos Vanderléia, Truck e Bitruck da lista de veículos gerada pelo botão PROMPT FRETEBRAS (tanto na Gestão de Lotes quanto no Mapa Logístico).',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Modelos de Veículo no Prompt Fretebras',
+        description: 'Retirados "Vanderléia", "Truck" e "Bitruck" do campo VEÍCULO no PROMPT FRETEBRAS da aba Lotes e do Mapa Logístico, mantendo Carreta LS, Bitrem 7 eixos, Carreta 4º eixo, Bitrenzão e Rodotrem.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_08_v2_116_95',
     version: 'v2.116.95',
     date: '08/12/2026',
