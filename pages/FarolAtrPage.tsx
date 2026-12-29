@@ -46,17 +46,37 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
   const pushLatestBaseToIframe = useCallback(async () => {
     pushUserContextToIframe();
 
-    const [{ data: remoteBase, error }, { data: cadOc }, { data: cadMdfe }, { data: lotesBase }] = await Promise.all([
+    const [{ data: remoteBase, error }, { data: cadOc }, { data: cadMdfe }, { data: lotesBase }, { data: lotesFinished }, { data: tcAdjBase }, { data: tcNotesBase }, { data: cycleBase }] = await Promise.all([
       fetchLatestFarolAtrBaseWithStatus('latest'),
       fetchLatestFarolAtrBaseWithStatus('cad_oc'),
       fetchLatestFarolAtrBaseWithStatus('cad_mdfe'),
       fetchLatestFarolAtrBaseWithStatus('lotes'),
+      fetchLatestFarolAtrBaseWithStatus('tc_finished'),
+      fetchLatestFarolAtrBaseWithStatus('tc_adj'),
+      fetchLatestFarolAtrBaseWithStatus('tc_notes'),
+      fetchLatestFarolAtrBaseWithStatus('cycle'),
     ]);
     const targetWindow = iframeRef.current?.contentWindow;
     if (!targetWindow) return;
 
     targetWindow.postMessage(
+      { type: 'FAROL_ATR_LOAD_CYCLE', payload: cycleBase?.rows?.[0] || null },
+      window.location.origin
+    );
+    targetWindow.postMessage(
+      { type: 'FAROL_ATR_LOAD_TC_ADJ', payload: tcAdjBase?.rows?.[0] || null },
+      window.location.origin
+    );
+    targetWindow.postMessage(
+      { type: 'FAROL_ATR_LOAD_TC_NOTES', payload: tcNotesBase?.rows?.[0] || null },
+      window.location.origin
+    );
+    targetWindow.postMessage(
       { type: 'FAROL_ATR_LOAD_CAD_BASE', payload: { oc: cadOc || null, mdfe: cadMdfe || null } },
+      window.location.origin
+    );
+    targetWindow.postMessage(
+      { type: 'FAROL_ATR_LOAD_LOTES_FINISHED', payload: lotesFinished || null },
       window.location.origin
     );
     targetWindow.postMessage(
@@ -135,10 +155,74 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
           currentUser,
           'lotes'
         );
+        if (Array.isArray(p.finished)) {
+          if (p.finished.length > 0) {
+            await saveLatestFarolAtrBase(
+              { rows: p.finished, stamp: p.stamp || { d: 0, t: 0 }, src: p.src || 'FINALIZADAS' },
+              currentUser,
+              'tc_finished'
+            );
+          } else if (p.syncFinished) {
+            await clearFarolAtrBase('tc_finished');
+          }
+        }
         iframeRef.current?.contentWindow?.postMessage(
           {
             type: 'FAROL_ATR_LOTES_SYNC_STATUS',
             ok: res.ok,
+            error: res.error,
+          },
+          window.location.origin
+        );
+      } else if (event.data.type === 'FAROL_ATR_LOTES_FINISHED_UPLOADED' && Array.isArray(event.data.payload?.rows)) {
+        if (currentUser?.profile === UserProfile.FarolAtrEmbarcador) return;
+        const p = event.data.payload;
+        if (p.rows.length > 0) {
+          await saveLatestFarolAtrBase(
+            { rows: p.rows, stamp: p.stamp || { d: 0, t: 0 }, src: p.src || 'FINALIZADAS' },
+            currentUser,
+            'tc_finished'
+          );
+        } else {
+          await clearFarolAtrBase('tc_finished');
+        }
+      } else if (event.data.type === 'FAROL_ATR_TC_ADJ_SAVED' && event.data.payload && typeof event.data.payload === 'object') {
+        const p = event.data.payload;
+        const map = p.map && typeof p.map === 'object' ? p.map : {};
+        const res = await saveLatestFarolAtrBase(
+          { rows: [map], stamp: p.stamp || { d: 0, t: 0 }, src: 'TC_ADJ' },
+          currentUser,
+          'tc_adj'
+        );
+        iframeRef.current?.contentWindow?.postMessage(
+          {
+            type: 'FAROL_ATR_TC_ADJ_SYNC_STATUS',
+            ok: res.ok,
+            error: res.error,
+          },
+          window.location.origin
+        );
+      } else if (event.data.type === 'FAROL_ATR_TC_NOTES_SAVED' && event.data.payload && typeof event.data.payload === 'object') {
+        const p = event.data.payload;
+        const map = p.map && typeof p.map === 'object' ? p.map : {};
+        await saveLatestFarolAtrBase(
+          { rows: [map], stamp: p.stamp || { d: 0, t: 0 }, src: 'TC_NOTES' },
+          currentUser,
+          'tc_notes'
+        );
+      } else if (event.data.type === 'FAROL_ATR_CYCLE_SAVED' && event.data.payload) {
+        if (currentUser?.profile === UserProfile.FarolAtrEmbarcador) return;
+        const p = event.data.payload;
+        const res = await saveLatestFarolAtrBase(
+          { rows: [p], stamp: p.stamp || { d: 0, t: 0 }, src: 'CYCLE_CONFIG' },
+          currentUser,
+          'cycle'
+        );
+        iframeRef.current?.contentWindow?.postMessage(
+          {
+            type: 'FAROL_ATR_CYCLE_SYNC_STATUS',
+            ok: res.ok,
+            active: Boolean(p.active),
             error: res.error,
           },
           window.location.origin

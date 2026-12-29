@@ -27,6 +27,323 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_29_v2_116_115',
+    version: 'v2.116.115',
+    date: '29/12/2026',
+    title: 'Farol ATR: Comandos de Mapa, Divulgação, Fretebras, Abas e Alterações no Painel de Cargas Ativas',
+    summary: 'Os comandos operacionais da Gestão de Lotes foram transferidos diretamente para o Painel de Cargas Ativas dentro da Torre de Controle, concentrando toda a rotina diária de cargas em um único lugar.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Mapa Logístico, Divulgar Cargas e Prompt Fretebras no Painel de Cargas Ativas',
+        description: 'Os botões "Mapa Logístico", "Divulgar Cargas" (WhatsApp com saldo disponível real) e "Prompt Fretebras" agora ficam diretamente no topo do Painel de Cargas Ativas respeitando os filtros selecionados.'
+      },
+      {
+        category: 'improvement',
+        title: 'Seletor rápido "Aba da Planilha" e painel "O que mudou na planilha"',
+        description: 'Incluídas as pílulas rápidas de aba (TODAS, INTERNO, EXTERNO, PR EXTERNO e PR INTERNO) e o comparativo de alterações da última atualização da planilha (Cadastrados Novos, Mudaram de Status, Mudaram de Frete e Saíram da Planilha).'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_114',
+    version: 'v2.116.114',
+    date: '29/12/2026',
+    title: 'Farol ATR: Novo Frontend Editorial da Tela de Acesso',
+    summary: 'A tela de login do Farol ATR foi totalmente redesenhada com layout institucional em tela cheia inspirado na identidade visual da Agromercantil Transportes.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Hero fotográfico institucional com faixa lateral editorial',
+        description: 'Nova composição visual com fotografia limpa em alta definição do rodotrem Volvo FH 540 da Agromercantil Transportes, faixa vertical lateral, tipografia institucional e botão "Saiba Mais" interativo com os pilares da plataforma.'
+      },
+      {
+        category: 'improvement',
+        title: 'Painel de autenticação corporativo com logo transparente flutuante',
+        description: 'Painel lateral de acesso em paleta escuro-floresta e verde-oliva com logo oficial transparente flutuante, correção de autofill dos campos de login/senha e responsividade completa para desktop e celular.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_113',
+    version: 'v2.116.113',
+    date: '29/12/2026',
+    title: 'Farol ATR: Torre de Controle com Painel de Cargas Ativas e Controle de Embarque',
+    summary: 'A Torre de Controle agora conta com duas sub-janelas integradas: Painel de Cargas Ativas e o novo Controle de Embarque (no modelo da aba Embarques do Operacional), totalmente sincronizado com OC, MDF-e, Planilha e ATUA.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Nova sub-janela Controle de Embarque dentro da Torre de Controle',
+        description: 'Visualização completa em tabela embarque a embarque (semelhante a Operacional → Embarques) com barra de status (Todos, A Carregar, Trânsito/Ag. Descarga, Prev. Vencida, Entregue, Com Pendência), busca, filtros por embarcador/cliente/lote, link de rota no Google Maps, WhatsApp do motorista, cópia rápida de OC/placa/CT-e, modal de detalhes, paginação de 20 linhas + Ver mais e exportação Excel.'
+      },
+      {
+        category: 'feature',
+        title: 'Notas rápidas de Pendência (+ Pendência) sincronizadas na nuvem',
+        description: 'Permite registrar e editar observações operacionais de pendência diretamente em cada embarque com sugestões rápidas e sincronização automática no Supabase (tc_notes) para toda a equipe.'
+      },
+      {
+        category: 'improvement',
+        title: 'Seletor rápido Painel de Cargas Ativas × Controle de Embarque',
+        description: 'A visualização anterior por lotes foi nomeada Painel de Cargas Ativas e ganhou alternância em 1 clique com o Controle de Embarque mantendo o mesmo período da Cadência e KPIs compactos lado a lado.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_112',
+    version: 'v2.116.112',
+    date: '29/12/2026',
+    title: 'Farol ATR: Lotes com OC fora da Planilha em Finalizadas + Alerta de Ag. Descarga',
+    summary: 'Todos os lotes conciliados pela Col. AX da OC que não estão mais na Planilha Embarque agora entram automaticamente em Finalizadas, mantendo o alerta inferior focado apenas nos lotes com ordens ainda em Trânsito/Ag. Descarga.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Lotes fora da planilha integrados em 🏁 Finalizadas',
+        description: 'Os lotes encontrados via OC (Col. AX) que já saíram da Planilha Embarque agora são exibidos diretamente como cards completos na aba Finalizadas (com cliente, produto, rota, embarcador, barra de fluxo e drawer detalhado).'
+      },
+      {
+        category: 'improvement',
+        title: 'Radar inferior exclusivo para ordens em AG. DESCARGA',
+        description: 'O aviso inferior da Torre de Controle agora destaca apenas os lotes fora da planilha/finalizados que ainda possuem caminhões em Trânsito/Ag. Descarga, abrindo o Fluxo filtrado ao clicar.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_111',
+    version: 'v2.116.111',
+    date: '29/12/2026',
+    title: 'Farol ATR: Abas DRE, Lotes, Metas, Calculadora e % MCF movidas para Indicadores',
+    summary: 'As abas DRE, Lotes, Metas, Calculadora e % MCF agora estão organizadas dentro da janela Indicadores em grade de duas colunas, deixando a barra principal mais limpa e focada nas telas centrais.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Menu Indicadores consolidado em 2 colunas',
+        description: 'Reunidos os painéis Período, Ano, Analista ATR, Clientes Tomador, Análise Placas, DRE (respeitando permissão por perfil), Lotes, Metas, Calculadora e % MCF dentro do botão 📊 Indicadores.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_110',
+    version: 'v2.116.110',
+    date: '29/12/2026',
+    title: 'Farol ATR: Interface Mais Limpa no Topo e na Torre de Controle',
+    summary: 'Removidos os blocos redundantes do cabeçalho global (status da base e área "Solte o ATUA.XLS aqui") e o cabeçalho interno grande da Torre de Controle, liberando mais espaço útil para operação.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Cabeçalho global e Torre de Controle mais enxutos',
+        description: 'Retirados os quadros "BASE / ATUALIZADA EM" e "SOLTE O ATUA.XLS AQUI" da barra superior (informações já disponíveis na Central de Importação) e o banner interno da Torre de Controle, mantendo os botões Excel, Sincronizar, Cadência e Modo TV compactos na faixa superior.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_109',
+    version: 'v2.116.109',
+    date: '29/12/2026',
+    title: 'Farol ATR: Layout Compacto Lado a Lado na Torre de Controle (Período + KPIs)',
+    summary: 'O seletor de Período da Cadência e a faixa de KPIs da Torre de Controle agora ficam lado a lado na mesma altura compacta, ampliando a área útil para visualização das cargas.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Período da Cadência e KPIs compactos lado a lado',
+        description: 'Unificados em uma única linha proporcional (.tc-top-row) com altura padronizada igual à barra de Período da Cadência, mantendo os filtros clicáveis de fluxo e todos os detalhes no tooltip.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_108',
+    version: 'v2.116.108',
+    date: '29/12/2026',
+    title: 'Farol ATR: Ajuste Manual de Volume Executado na Torre de Controle (Redirecionamentos)',
+    summary: 'Adicionada a opção de editar manualmente o volume já executado de cada carga na Torre de Controle para compensar redirecionamentos operacionais e refletir o saldo real restante, com sincronização na nuvem.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Edição manual do executado por lote (Modo Ajuste +/− ou Valor Fixo)',
+        description: 'Cada card de carga e o painel lateral de Fluxo agora trazem o botão ✏️ Ajustar para informar o total executado real ou um ajuste (+ / − t) por redirecionamento, recalculando automaticamente o saldo real restante, a barra de progresso e os KPIs, com motivo/observação e opção de restaurar o cálculo automático das OCs.'
+      },
+      {
+        category: 'improvement',
+        title: 'Sincronização em nuvem e rastreabilidade no Excel',
+        description: 'Os ajustes manuais são salvos no Supabase (tc_adj) e propagados em tempo real para todos os usuários da Torre de Controle, além de constarem em colunas próprias na exportação Excel.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_107',
+    version: 'v2.116.107',
+    date: '29/12/2026',
+    title: 'Farol ATR: Histórico de Finalizadas e Paginação (20 linhas + Ver mais) na Torre de Controle',
+    summary: 'Adicionada a aba de filtro Finalizadas ao lado de Suspensas para registrar automaticamente toda carga removida da Planilha Embarque após atualizações, além de paginação inicial em 20 cargas com botão Ver mais.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Histórico automático de cargas Finalizadas',
+        description: 'Toda carga que sair da Planilha Embarque após uma nova atualização passa a ser arquivada automaticamente em 🏁 Finalizadas (com data/hora de finalização, conciliação de OCs/MDF-e preservada, sincronização na nuvem e aba dedicada na exportação Excel).'
+      },
+      {
+        category: 'improvement',
+        title: 'Carregamento inicial de 20 cargas com botão Ver mais',
+        description: 'A janela Torre de Controle agora carrega inicialmente 20 linhas de cargas para manter o painel leve e rápido, oferecendo os botões Ver mais (+20), Carregar todas e Mostrar 20.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_106',
+    version: 'v2.116.106',
+    date: '29/12/2026',
+    title: 'Farol ATR: Sincronização Contínua entre Torre de Controle e Cadência (OC / MDF-e)',
+    summary: 'O fluxo da Torre de Controle agora permanece sempre sincronizado em tempo real com o período, conciliação e importações de OC e MDF-e da Cadência, com barra de status ao vivo e atualização automática do painel lateral.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Conciliação e período unificados com a Cadência',
+        description: 'Torre de Controle e Cadência / Descargas compartilham exatamente a mesma conciliação OC × MDF-e, o mesmo seletor de período (Mês Atual, Hoje, 7D, 30D, Todos, Personalizado) e os 3 status padronizados (A CARREGAR, TRÂNSITO/AG. DESCARGA e ENTREGUE).'
+      },
+      {
+        category: 'improvement',
+        title: 'Sincronização em tempo real entre abas, nuvem e painel de Fluxo',
+        description: 'Adicionada barra de status ao vivo com horários de OC, MDF-e e Planilha (alertando se o MDF-e estiver anterior à OC), atualização automática do drawer de Fluxo aberto, BroadcastChannel entre janelas e pull automático da nuvem ao retornar para a aba.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_105',
+    version: 'v2.116.105',
+    date: '29/12/2026',
+    title: 'Farol ATR: Nova Janela Torre de Controle (Painel de Cargas Ativas)',
+    summary: 'Criada a janela Torre de Controle liberada para todos os usuários, conciliando as cargas ativas da Planilha Embarque (Coluna A = Lote e Coluna B = Saldo Total) com as ordens do relatório rel_ordem_carregamento_detalhada (Coluna AX) e MDF-e.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Painel de Cargas Ativas com Controle de Saldo Total',
+        description: 'Cada carga ativa da Planilha Embarque exibe barra de progresso segmentada comparando o saldo total (Col. B) com o volume carregado/programado e saldo disponível.'
+      },
+      {
+        category: 'feature',
+        title: 'Conciliação automática por Nº de Lote (Col. A × Col. AX)',
+        description: 'Cada ordem emitida no relatório rel_ordem_carregamento_detalhada entra automaticamente como embarque realizado no fluxo da carga correspondente seguindo os status A CARREGAR, AG. DESCARGA e ENTREGUE, com painel lateral de detalhamento e exportação em Excel/PDF.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_104',
+    version: 'v2.116.104',
+    date: '29/12/2026',
+    title: 'Farol ATR: Logo Agromercantil Transparente, Flutuante e Paleta Refinada',
+    summary: 'A logo oficial Agromercantil foi recortada com fundo 100% transparente (em versões dedicadas para tema escuro e tema claro/PDF), aplicada em estilo flutuante sem molduras em todas as telas e acompanhada de refinamento da paleta dos cabeçalhos para máximo destaque.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Logo com fundo transparente e efeito flutuante',
+        description: 'Removido o fundo verde opaco da imagem da logo e eliminadas todas as caixas/bordas dos containers no cabeçalho principal, tela de login, painéis internos (PGAV, Embarcador & Resultado, Lotes, Metas, % MCF, Calculadora, OC) e exportações em PDF/impressão, aplicando sombra de silhueta (drop-shadow) e flutuação suave.'
+      },
+      {
+        category: 'improvement',
+        title: 'Paleta de cores refinada para alto contraste',
+        description: 'Ajustado o gradiente do topo e cabeçalhos escuros para verde-obsidiana profundo (evitando concorrência cromática com o ícone) e adicionada variante logo-light.png automática para o Tema Branco e relatórios em papel branco.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_103',
+    version: 'v2.116.103',
+    date: '29/12/2026',
+    title: 'Farol ATR: Padronização de Status em Cadência / Descargas',
+    summary: 'A aba Cadência / Descargas foi simplificada para trabalhar exclusivamente com 3 status mutuamente exclusivos: A Carregar, Trânsito/Ag. Descarga e Entregue.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Status unificados em 3 etapas',
+        description: 'Cards de clientes, KPIs, cadência diária, filtros, tabela detalhada, modal de listagem e exportações (Excel e PDF) passam a exibir apenas A CARREGAR, TRÂNSITO/AG. DESCARGA e ENTREGUE, eliminando contagens duplicadas de "Carregados" e status extras.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_102',
+    version: 'v2.116.102',
+    date: '29/12/2026',
+    title: 'Farol ATR: Limpeza do Gráfico Diário em Embarcador & Resultado',
+    summary: 'Removido o gráfico "Faturamento × Lucro Líquido por Dia/Mês" da visão de Resultado em Embarcador & Resultado, deixando os cards de 5 maiores prejuízos e 5 maiores lucros em duas colunas equilibradas.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Visão de Resultado mais limpa',
+        description: 'Retirado o gráfico de barras Faturamento × Lucro Líquido da tela Embarcador & Resultado e reorganizados os cards de 5 Ordens com Maior Prejuízo e 5 Ordens com Maior Lucro em 2 colunas simétricas.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_101',
+    version: 'v2.116.101',
+    date: '29/12/2026',
+    title: 'Farol ATR: Unificação Embarcador & Resultado + Novo Design Corporativo',
+    summary: 'As telas Embarcador e Resultado foram unificadas em um único cockpit executivo com 4 visões sincronizadas, acompanhado de uma renovação visual corporativa em todo o Farol ATR.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Tela Unificada "Embarcador & Resultado"',
+        description: 'Unificadas as antigas abas Embarcador e Resultado em um único painel com seletor rápido entre Realizado, Projeção, Resultado (Faturamento × Lucro Líquido) e Painel Individual — com sincronização automática de mês/ano e atalhos diretos entre o Painel do Embarcador e a análise detalhada de Resultado.'
+      },
+      {
+        category: 'improvement',
+        title: 'Design System Corporativo e Moderno em Todo o Farol ATR',
+        description: 'Nova tipografia corporativa (Plus Jakarta Sans + IBM Plex Mono), cabeçalho executivo em gradiente verde-esmeralda com status em glassmorfismo, cartões com profundidade e bordas sutis, tabelas refinadas, grade balanceada de KPIs e acabamento harmonizado nos temas escuro, claro e mobile.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_100',
+    version: 'v2.116.100',
+    date: '29/12/2026',
+    title: 'Farol ATR: Janela Agrupadora "Indicadores" na Barra de Abas',
+    summary: 'As abas Período, Ano, Analista ATR, Clientes Tomador e Análise Placas foram agrupadas dentro da nova janela suspensa "Indicadores", deixando a navegação do Farol ATR mais limpa.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Menu "Indicadores" no Farol ATR',
+        description: 'Criada a janela suspensa "Indicadores" na barra de abas do Farol ATR reunindo Período, Ano, Analista ATR, Clientes Tomador e Análise Placas, com destaque visual do indicador ativo e suporte aos temas escuro, claro e mobile.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_99',
+    version: 'v2.116.99',
+    date: '29/12/2026',
+    title: 'Farol ATR: Fechamento de Ciclo e Importação Incremental',
+    summary: 'Adicionado o botão "Fechamento de Ciclo" dentro da Central de Importação do Farol ATR para congelar o histórico dos meses anteriores e importar apenas atualizações do mês atual para frente.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Fechamento de Ciclo com Histórico Protegido',
+        description: 'Ao encerrar um ciclo no Farol ATR, todo o histórico anterior ao mês escolhido fica salvo e protegido (localmente e na nuvem). As próximas importações de ATUA.XLS, OC e MDF-e mesclam automaticamente os registros do período aberto com o histórico fechado, eliminando a necessidade de exportar sempre o histórico completo.'
+      },
+      {
+        category: 'improvement',
+        title: 'Prévia de Contagens, Avanço Mensal e Reabertura de Ciclo',
+        description: 'O modal de Fechamento de Ciclo exibe quantos registros de ATUA, OC e MDF-e serão congelados e mantidos abertos antes da confirmação, permite avançar o fechamento nos meses seguintes e também reabrir o ciclo quando necessário.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_98',
+    version: 'v2.116.98',
+    date: '29/12/2026',
+    title: 'Farol ATR: Central de Importação de Bases no Cabeçalho',
+    summary: 'Criado botão "Importar Bases" no canto superior direito do Farol ATR com janela dropdown centralizando todas as importações de planilhas e bases.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Menu Central de Importação no Cabeçalho',
+        description: 'Adicionado botão no canto superior direito do Farol ATR que abre uma janela suspensa com horário, data e status em tempo real e acesso direto às 4 importações a partir de qualquer aba: Atualizar Base (ATUA.XLS), Importar OC, Importar MDF-e e Enviar Planilha (Lotes).'
+      },
+      {
+        category: 'improvement',
+        title: 'Interface mais limpa nas abas Cadência / Descargas e Lotes',
+        description: 'Os botões de importação de OC, MDF-e, Planilha de Lotes e Atualização da Base ATUA foram transferidos para dentro da nova Central de Importação, mantendo a opção de limpeza de OC/MDF-e e liberando espaço visual nas telas.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_10_v2_116_97',
     version: 'v2.116.97',
     date: '10/12/2026',

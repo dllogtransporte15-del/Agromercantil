@@ -19,7 +19,7 @@ export interface FarolAtrSaveResult {
   error?: string;
 }
 
-export type FarolAtrBaseKey = 'latest' | 'cad_oc' | 'cad_mdfe' | 'lotes';
+export type FarolAtrBaseKey = 'latest' | 'cad_oc' | 'cad_mdfe' | 'lotes' | 'tc_finished' | 'tc_adj' | 'tc_notes' | 'cycle';
 
 const TABLE = 'farol_atr_bases';
 const LATEST_ID = 'latest';
@@ -213,7 +213,7 @@ export async function saveLatestFarolAtrBase(
 
     // 3) Remove pedaços de versões anteriores apenas desta chave
     let cleanQ = supabase.from(TABLE).delete().like('id', `${prefix}%`).neq('id', rowId).neq('data_version', version);
-    if (key === 'latest') cleanQ = cleanQ.not('id', 'like', 'chunk_cad_%').not('id', 'like', 'chunk_lotes_%');
+    if (key === 'latest') cleanQ = cleanQ.not('id', 'like', 'chunk_cad_%').not('id', 'like', 'chunk_lotes_%').not('id', 'like', 'chunk_tc_finished_%').not('id', 'like', 'chunk_tc_adj_%').not('id', 'like', 'chunk_tc_notes_%').not('id', 'like', 'chunk_cycle_%');
     const { error: cleanErr } = await cleanQ;
     if (cleanErr) console.warn(`Não foi possível limpar versões antigas (${key}) do Farol ATR:`, cleanErr.message);
 
@@ -224,7 +224,7 @@ export async function saveLatestFarolAtrBase(
   }
 }
 
-export async function clearFarolAtrBase(key: 'cad_oc' | 'cad_mdfe'): Promise<void> {
+export async function clearFarolAtrBase(key: 'cad_oc' | 'cad_mdfe' | 'tc_finished' | 'tc_adj' | 'tc_notes' | 'cycle'): Promise<void> {
   try {
     await supabase.from(TABLE).delete().like('id', `${chunkPrefixFor(key)}%`);
   } catch (err) {
