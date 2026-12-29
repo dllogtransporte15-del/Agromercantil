@@ -27,6 +27,20 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_29_v2_116_116',
+    version: 'v2.116.116',
+    date: '29/12/2026',
+    title: 'Farol ATR: Exibição e Busca do Número FRETE-E (Col. C) no Painel de Cargas Ativas',
+    summary: 'Os cards do Painel de Cargas Ativas e o drawer de Fluxo agora exibem o número FRETE-E lido da coluna C da Planilha Embarque, com suporte à busca rápida e exportação Excel.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Badge FRETE-E (Col. C) nos cards e no Fluxo da Carga',
+        description: 'Leitura robusta do número FRETE-E tanto pelo cabeçalho FRETE-E quanto pela Coluna C da Planilha Embarque, exibido logo abaixo do número do lote nos cards do Painel de Cargas Ativas, no cabeçalho do drawer de Fluxo, na busca rápida e na exportação para Excel.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_29_v2_116_115',
     version: 'v2.116.115',
     date: '29/12/2026',

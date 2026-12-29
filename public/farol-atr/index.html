@@ -3271,6 +3271,9 @@ body.agro .pg-side{background:#f7faf7!important;border-color:#d6e1d9!important}
 .tc-id{display:flex;flex-direction:column;gap:5px;min-width:0}
 .tc-lote-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .tc-lote-num{font-family:var(--mono);font-size:15px;font-weight:800;color:#fbbf24;letter-spacing:.02em}
+.tc-fe{display:inline-flex;align-items:center;gap:4px;width:fit-content;max-width:100%;padding:1px 6px;border-radius:5px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.32);font-family:var(--mono);font-size:10px;line-height:1.35;color:#7dd3fc}
+.tc-fe span{font-family:var(--ui);font-size:8.5px;font-weight:800;letter-spacing:.05em;opacity:.85;white-space:nowrap}
+.tc-fe b{font-weight:800;color:#e0f2fe;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tc-dot{width:17px;height:17px;border-radius:5px;display:inline-grid;place-items:center;font-size:10px;font-weight:900;flex:none}
 .tc-dot.ok{background:#16a34a;color:#fff}.tc-dot.wait{background:rgba(245,158,11,.2);color:#fbbf24;border:1px solid rgba(245,158,11,.45)}
 .tc-badges{display:flex;flex-wrap:wrap;gap:4px}
@@ -3518,6 +3521,8 @@ body.agro .tc-bar,body.agro .tc-card,body.agro .tc-lt-cmd{background:#ffffff!imp
 body.agro .tc-wrap .lt-chc{background:#f8fbf8}
 body.agro .tc-card:hover{border-color:#1f5e24!important;box-shadow:0 10px 22px rgba(16,45,20,.09)}
 body.agro .tc-lote-num{color:#b45309}
+body.agro .tc-fe{background:#f0f9ff;border-color:#7dd3fc;color:#0369a1}
+body.agro .tc-fe b{color:#0c4a6e}
 body.agro .tc-cli span{color:#15803d}
 body.agro .tc-aba{background:#f2f6f3;color:#526658;border-color:#d6e1d9}
 body.agro .tc-st.g{background:#dcfce7;color:#15803d;border-color:#86efac}
@@ -5860,8 +5865,10 @@ function ltParseSheet(aba,M,Mraw){
   const H=M[hi].map(ltN),ix=n=>H.indexOf(n),top=hi>0?M[hi-1].map(ltN):[];
   const iE=ix("LOCAL DE ENTREGA"),iMg=Math.max(H.indexOf("PJ"),-1),end=iMg>iE?iMg:H.indexOf("EMPRESA")+1;
   const iSaldoHdr=H.findIndex(h=>/^(SALDO|SALDO TOTAL|VOLUME|VOLUME TOTAL|TONELAGEM|PESO TOTAL|TOTAL TON)/.test(h));
+  const iFeHdr=H.findIndex(h=>/^FRETE[\s\-_]*E\b/.test(h));
   const days=[];H.forEach((h,i)=>{if(h==="PREV."){let lab="";for(let j=i;j>=0&&!lab;j--)lab=top[j]||"";days.push({i,lab})}});
   const g=(r,n)=>{const i=ix(n);return i<0?"":String(r[i]??"").trim()};
+  const feSkipCols=new Set(["STATUS","PRODUTO","RESPONSAVEL","CLIENTE","CIDADE DE ORIGEM","UF ORIGEM","LOCAL DE COLETA","CIDADE DE DESTINO","LOCAL DE ENTREGA","TIPO DE VEICULO"]);
   for(let k=hi+1;k<M.length;k++){const r=M[k]||[],rr=(Mraw&&Mraw[k])||null;
     const rawA=(rr&&rr[0]!=null&&String(rr[0]).trim()!=="")?rr[0]:r[0];
     const colA=String(rawA??"").trim().replace(/\.0+$/,"");
@@ -5878,13 +5885,24 @@ function ltParseSheet(aba,M,Mraw){
       const rawS=(rr&&rr[iSaldoHdr]!=null&&String(rr[iSaldoHdr]).trim()!=="")?rr[iSaldoHdr]:r[iSaldoHdr];
       saldo=tcParseSaldo(rawS);
     }
+    // Número FRETE-E: prioridade para Coluna C (índice 2) / cabeçalho FRETE-E
+    let fe="";
+    if(iFeHdr>=0){
+      const rawF=(rr&&rr[iFeHdr]!=null&&String(rr[iFeHdr]).trim()!=="")?rr[iFeHdr]:r[iFeHdr];
+      fe=String(rawF??"").trim().replace(/\.0+$/,"");
+    }
+    if(!fe&&!feSkipCols.has(H[2]||"")){
+      const rawC=(rr&&rr[2]!=null&&String(rr[2]).trim()!=="")?rr[2]:r[2];
+      fe=String(rawC??"").trim().replace(/\.0+$/,"");
+    }
+    if(fe==="-"||fe==="0"||/^FRETE[\s\-_]*E$/i.test(fe))fe="";
     // números entre LOCAL DE ENTREGA e as margens: [COTA], ICMS, FRETE PJ, FRETE PF, EMPRESA (posições variam entre abas/linhas)
     const nums=[];let vei="";if(iE>=0&&end>iE){for(let i=iE+1;i<end&&i<r.length;i++){const c=r[i];if(c==null||String(c).trim()==="")continue;if(ltIsMoney(c))nums.push(ltNum(c));else if(!vei&&!String(c).includes("%"))vei=String(c).trim()}}
     const tv=g(r,"TIPO DE VEICULO")||vei;
     const emp=nums.length?nums[nums.length-1]:ltNum(g(r,"EMPRESA")),pf=nums.length>=2?nums[nums.length-2]:ltNum(g(r,"FRETE PF")),pj=nums.length>=3?nums[nums.length-3]:ltNum(g(r,"FRETE PJ")),icms=nums.length>=4?nums[nums.length-4]:(ltNum(g(r,"ICMS"))||0),cota=nums.length>=5?nums[nums.length-5]:null;
     let prev=null,preal=null;const dd=days.map(d=>({lab:d.lab,p:ltNum(r[d.i]),r:ltNum(r[d.i+1])}));const tot=dd.find(d=>ltN(d.lab)==="TOTAL");
     if(tot){prev=tot.p;preal=tot.r}else if(dd.length){prev=dd.reduce((s,d)=>s+(d.p||0),0);preal=dd.reduce((s,d)=>s+(d.r||0),0)}
-    out.push({aba,atua,lote,saldo,st:ltN(st),fe:g(r,"FRETE-E"),prod:ltN(prod),resp:ltN(g(r,"RESPONSAVEL")),cli:ltN(g(r,"CLIENTE")),ori,uf:ltN(g(r,"UF ORIGEM")),col:g(r,"LOCAL DE COLETA"),des,ent:g(r,"LOCAL DE ENTREGA"),
+    out.push({aba,atua,lote,saldo,st:ltN(st),fe,prod:ltN(prod),resp:ltN(g(r,"RESPONSAVEL")),cli:ltN(g(r,"CLIENTE")),ori,uf:ltN(g(r,"UF ORIGEM")),col:g(r,"LOCAL DE COLETA"),des,ent:g(r,"LOCAL DE ENTREGA"),
       icms:icms||0,pj,pf,vei:ltN(tv),emp,cota,prev,preal,dias:dd.filter(d=>ltN(d.lab)!=="TOTAL"&&(d.p||d.r))})}
   return out}
 // texto do conector (abas separadas por "## Sheet: NOME", células por TAB)
@@ -8113,7 +8131,7 @@ function tcReconcile(){
     const finishedAt=isFinished?(l.finishedAt||""):"";
     const fromOcOnly=Boolean(isFinished&&l.fromOcOnly);
     return {
-      idx,uid:lotUid,l,lote:loteRaw||"—",loteKeys:keys,aba:l.aba||"",st:isFinished?"FINALIZADA":(l.st||""),active,isFinished,fromOcOnly,
+      idx,uid:lotUid,l,lote:loteRaw||"—",loteKeys:keys,fe:String(l.fe||"").trim(),aba:l.aba||"",st:isFinished?"FINALIZADA":(l.st||""),active,isFinished,fromOcOnly,
       finishedAt,finishedTs:finishedAt?(Date.parse(finishedAt)||0):0,finishedFromSrc:isFinished?(l.finishedFromSrc||""):"",
       cli:cliName,prod:l.prod||"—",resp:l.resp||"",ori:l.ori||"—",uf:l.uf||"",
       col:l.col||"",des:l.des||"—",ent:l.ent||"",vei:l.vei||"",
@@ -8272,7 +8290,7 @@ function viewTC(){
     if(TC_ST.flow==="DONE"&&!(x.saldo>0&&x.tTotalEmb>=x.saldo))return false;
     if(q){
       const ocHay=x.ocs.map(o=>`${o.ordem} ${o.placa} ${o.mot} ${o.u} ${o.ctrc}`).join(" ");
-      const hay=ltN([x.lote,x.aba,x.cli,x.prod,x.resp,x.ori,x.uf,x.col,x.des,x.ent,x.vei,ocHay].join(" "));
+      const hay=ltN([x.lote,x.fe,x.aba,x.cli,x.prod,x.resp,x.ori,x.uf,x.col,x.des,x.ent,x.vei,ocHay].join(" "));
       if(!hay.includes(q))return false;
     }
     return true;
@@ -8293,7 +8311,7 @@ function viewTC(){
     if(TC_ST.resp!=="TODOS"&&x.resp!==TC_ST.resp)return false;
     if(!matchMine(x))return false;
     if(q){
-      const hay=ltN([x.lote,x.aba,x.cli,x.prod,x.resp,x.ori,x.uf,x.col,x.des,x.ent,x.vei].join(" "));
+      const hay=ltN([x.lote,x.fe,x.aba,x.cli,x.prod,x.resp,x.ori,x.uf,x.col,x.des,x.ent,x.vei].join(" "));
       if(!hay.includes(q))return false;
     }
     return true;
@@ -8361,6 +8379,7 @@ function viewTC(){
           <span class="tc-lote-num" title="Número do Lote (Col. A)">#${esc(x.lote)}</span>
           <span class="tc-dot ${x.nTot?"ok":"wait"}" title="${x.nTot?`${nf(x.nTot)} embarque(s) conciliado(s) pela Col. AX`:"Aguardando ordens no lote (Col. AX)"}">${x.nTot?"✓":"•"}</span>
         </div>
+        ${x.fe?`<div class="tc-fe" title="Número FRETE-E (Col. C da Planilha Embarque)"><span>FRETE-E</span><b>${esc(x.fe)}</b></div>`:""}
         <div class="tc-badges">
           ${x.aba?`<span class="tc-aba">${esc(x.aba)}</span>`:""}
           <span class="tc-st ${sc}">${esc(sl)}</span>
@@ -8719,7 +8738,7 @@ function viewTC(){
 
     <div class="tc-bar">
       <div class="tc-bar-r1">
-        <input id="tc_q" type="search" value="${esc(TC_ST.q)}" placeholder="🔎 Buscar por nº do lote, cliente, produto, origem, destino, placa, motorista ou OC…">
+        <input id="tc_q" type="search" value="${esc(TC_ST.q)}" placeholder="🔎 Buscar por nº do lote, FRETE-E, cliente, produto, origem, destino, placa, motorista ou OC…">
         ${resps.length?`<select id="tc_resp" title="Filtrar por responsável"><option value="TODOS">👤 Responsável: Todos</option>${resps.map(r=>`<option value="${esc(r)}" ${TC_ST.resp===r?"selected":""}>${esc(r)}</option>`).join("")}</select>`:""}
         <select id="tc_sort" title="Ordenação das cargas">
           <option value="prog" ${TC_ST.sort==="prog"?"selected":""}>Ordenar: Em Operação</option>
@@ -8783,7 +8802,7 @@ function tcOpenDrawer(item,initSt="ALL",initQ=""){
   ov.innerHTML=`<aside class="tc-drw" role="dialog" aria-modal="true" aria-label="Fluxo da Carga Lote ${esc(item.lote)}">
     <div class="tc-drw-hd">
       <div>
-        <h3>🗼 Lote #${esc(item.lote)} ${item.aba?`<span class="tc-aba">${esc(item.aba)}</span>`:""}${item.isFinished?`<span class="tc-st f">FINALIZADA</span>`:""}</h3>
+        <h3>🗼 Lote #${esc(item.lote)} ${item.fe?`<span class="tc-fe"><span>FRETE-E</span><b>${esc(item.fe)}</b></span>`:""}${item.aba?`<span class="tc-aba">${esc(item.aba)}</span>`:""}${item.isFinished?`<span class="tc-st f">FINALIZADA</span>`:""}</h3>
         <p><b>${esc(item.cli)}</b> · 🌾 ${esc(item.prod)}<br>📍 ${esc(item.ori)}${item.uf?" / "+esc(item.uf):""}${item.col?" ("+esc(item.col)+")":""} → ${esc(item.des)}${item.ent?" ("+esc(item.ent)+")":""}${item.isFinished?(item.fromOcOnly?`<br>📋 Lote fora da Planilha Embarque · conciliado via <b>OC (Col. AX)</b>`:(item.finishedAt?`<br>🏁 Finalizada (saiu da planilha) em <b>${esc(tcFmtStamp(null,item.finishedAt))}</b>${item.finishedFromSrc?" · "+esc(item.finishedFromSrc):""}`:"")):""}</p>
       </div>
       <button type="button" class="tc-drw-x" id="tc_drw_x" aria-label="Fechar">✕</button>
@@ -9316,7 +9335,7 @@ function bindTC(){
     }
     if(!TC_LAST_ITEMS.length){flash("info","NENHUMA CARGA PARA EXPORTAR.");return}
     const mapRow=x=>({
-      "Lote (Col. A)":x.lote,"Aba":x.aba,"Status Carga":x.st||"—","Responsável":x.resp||"",
+      "Lote (Col. A)":x.lote,"FRETE-E (Col. C)":x.fe||"","Aba":x.aba,"Status Carga":x.st||"—","Responsável":x.resp||"",
       "Cliente":x.cli,"Produto":x.prod,"Origem":x.ori+(x.uf?"/"+x.uf:""),"Coleta":x.col,"Destino":x.des,"Entrega":x.ent,
       "Saldo Total (t)":x.saldo,"A Carregar (OCs)":x.nPend,"A Carregar (t)":+x.tPend.toFixed(2),
       "Trânsito/Ag. Descarga (OCs)":x.nTrn,"Trânsito/Ag. Descarga (t)":+x.tTrn.toFixed(2),
