@@ -27,6 +27,20 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_29_v2_116_119',
+    version: 'v2.116.119',
+    date: '29/12/2026',
+    title: 'Farol ATR: Fotos Oficiais dos Embarcadores em Todos os Painéis',
+    summary: 'Adicionadas as fotos individuais de perfil da equipe de embarcadores (Camille, Fabio, Tassia, Ruan e Leonardo) recortadas e padronizadas em todos os painéis, rankings e na Torre de Controle.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Avatares oficiais para Camille, Fabio, Tassia, Ruan e Leonardo',
+        description: 'Salvas as fotos individuais em alta qualidade em public/farol-atr/fotos/ (foto1, foto2, foto4, foto5 e foto6) com compatibilidade para variações de grafia (Camille/Camile) e exibição integrada também nos cards do Painel de Cargas Ativas e na tabela do Controle de Embarque.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_29_v2_116_118',
     version: 'v2.116.118',
     date: '29/12/2026',

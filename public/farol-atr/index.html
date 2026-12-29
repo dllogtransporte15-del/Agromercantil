@@ -3288,7 +3288,9 @@ body.agro .pg-side{background:#f7faf7!important;border-color:#d6e1d9!important}
 .tc-more-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--q-pn);border:1px dashed var(--q-ln)}
 .tc-more-bar small{font-family:var(--mono);font-size:11px;color:var(--q-mu)}
 .tc-more-acts{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
-.tc-resp{font-size:10px;color:var(--q-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-resp{font-size:10px;color:var(--q-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.tc-av{width:18px;height:18px;box-shadow:0 0 0 1.5px rgba(245,158,11,.55);flex:none}
+.ce-emb-line{display:flex;align-items:center;gap:5px}
 .tc-cli{min-width:0;display:flex;flex-direction:column;gap:3px}
 .tc-cli b{font-size:13px;font-weight:800;color:var(--q-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tc-cli span{font-size:11.5px;font-weight:700;color:#86efac;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4286,8 +4288,8 @@ function setRot(){
     render()},20000);
 }
 
-const PHOTO={TASSIA:"fotos/foto1.jpg",RUAN:"fotos/foto2.jpg",LUISA:"fotos/foto3.jpg",LEONARDO:"fotos/foto4.jpg",FABIO:"fotos/foto5.jpg",CAMILLE:"fotos/foto6.jpg",SAMUEL:"fotos/foto7.webp"};
-const CITY={FABIO:"UNAÍ - MG",LUISA:"UBERLÂNDIA - MG",SAMUEL:"UBERLÂNDIA - MG",LEONARDO:"ARCOS - MG",TASSIA:"UBERLÂNDIA - MG",RUAN:"MARINGÁ - PR",CAMILLE:"PATOS DE MINAS - MG"};
+const PHOTO={TASSIA:"fotos/foto1.jpg?v=2",RUAN:"fotos/foto2.jpg?v=2",LUISA:"fotos/foto3.jpg",LEONARDO:"fotos/foto4.jpg?v=2",FABIO:"fotos/foto5.jpg?v=2",CAMILLE:"fotos/foto6.jpg?v=2",CAMILE:"fotos/foto6.jpg?v=2",SAMUEL:"fotos/foto7.webp"};
+const CITY={FABIO:"UNAÍ - MG",LUISA:"UBERLÂNDIA - MG",SAMUEL:"UBERLÂNDIA - MG",LEONARDO:"ARCOS - MG",TASSIA:"UBERLÂNDIA - MG",RUAN:"MARINGÁ - PR",CAMILLE:"PATOS DE MINAS - MG",CAMILE:"PATOS DE MINAS - MG"};
 const fkey=a=>tr(String(a||"").replace(/[._]/g," ")).toUpperCase().normalize("NFD").replace(/[^A-Z ]/g,"").split(" ")[0];
 const cityOf=a=>CITY[fkey(a)]||"";
 const photoOf=a=>PHOTO[(tr(String(a||"").replace(/[._]/g," ")).toUpperCase().normalize("NFD").replace(/[^A-Z ]/g,"").split(" ")[0])]||"";
@@ -8440,7 +8442,7 @@ function viewTC(){
           ${x.aba?`<span class="tc-aba">${esc(x.aba)}</span>`:""}
           <span class="tc-st ${sc}">${esc(sl)}</span>
         </div>
-        ${x.resp?`<div class="tc-resp" title="Responsável: ${esc(x.resp)}">👤 ${esc(x.resp)}</div>`:""}
+        ${x.resp?`<div class="tc-resp" title="Responsável: ${esc(x.resp)}">${photoOf(x.resp)?avatar(x.resp,"tc-av"):"👤"}<span>${esc(x.resp)}</span></div>`:""}
         ${finWhen?`<div class="tc-fin-dt" title="${x.fromOcOnly?"Lote com OC (Col. AX) fora da Planilha Embarque":`Saiu da planilha em ${esc(finWhen)}${x.finishedFromSrc?" ("+esc(x.finishedFromSrc)+")":""}`}">${x.fromOcOnly?"📋":"🏁"} ${esc(finWhen)}</div>`:""}
       </div>
 
@@ -8603,7 +8605,7 @@ function viewTC(){
           ${r.carreta?`<span class="ce-sub" style="margin:0">/ ${esc(r.carreta)}</span>`:""}
           ${r.modelo?`<span class="ce-vei">${esc(r.modelo)}</span>`:""}
         </div>
-        <span class="ce-sub">👤 ${esc(r.u||"Sem embarcador")}</span>
+        <span class="ce-sub ce-emb-line">${photoOf(r.u)?avatar(r.u,"tc-av"):"👤"}<span>${esc(r.u||"Sem embarcador")}</span></span>
       </td>
       <td>
         <div class="ce-main" style="justify-content:space-between">
