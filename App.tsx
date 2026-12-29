@@ -623,14 +623,22 @@ const App: React.FC = () => {
 
   // UI Effects (Branding & Theme)
   useEffect(() => {
-    if (isFarolAtrHost) {
-      const iconHref = '/farol-atr/fotos/logo.png';
+    const useAgromercantilFavicon =
+      isFarolAtrHost ||
+      location.pathname.toLowerCase().includes('farol-atr') ||
+      !companyLogo ||
+      companyLogo.includes('/farol-atr/fotos/logo');
+
+    if (useAgromercantilFavicon) {
+      const iconHref = '/farol-atr/fotos/favicon.png?v=3';
+      const appleIconHref = '/farol-atr/fotos/favicon-192.png?v=3';
       const existingLinks = document.querySelectorAll("link[rel*='icon']");
       if (existingLinks.length > 0) {
         existingLinks.forEach((el) => {
           const link = el as HTMLLinkElement;
-          link.type = 'image/png';
-          link.href = iconHref;
+          const isApple = link.rel.toLowerCase().includes('apple-touch-icon');
+          if (!isApple) link.type = 'image/png';
+          link.href = isApple ? appleIconHref : iconHref;
         });
       } else {
         const link = document.createElement('link');
@@ -645,14 +653,14 @@ const App: React.FC = () => {
     if (companyLogo) {
       localStorage.setItem('trancunha_companyLogo', companyLogo);
       const link = (document.querySelector("link[rel*='icon']") as HTMLLinkElement) || document.createElement('link');
-      link.type = 'image/x-icon';
-      link.rel = 'shortcut icon';
+      link.type = 'image/png';
+      link.rel = 'icon';
       link.href = companyLogo;
       if (!document.querySelector("link[rel*='icon']")) {
         document.getElementsByTagName('head')[0].appendChild(link);
       }
     }
-  }, [companyLogo, isFarolAtrHost]);
+  }, [companyLogo, isFarolAtrHost, location.pathname]);
 
   // Notification Sound Generator using Web Audio API
   const playNotificationSound = useCallback(() => {

@@ -27,6 +27,39 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_29_v2_116_118',
+    version: 'v2.116.118',
+    date: '29/12/2026',
+    title: 'Farol ATR: Novo Ícone (Favicon) Transparente na Aba do Navegador',
+    summary: 'O ícone da aba do navegador e do aplicativo PWA foi atualizado com o símbolo oficial da Agromercantil recortado com fundo transparente em alta definição.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Favicon quadrado com fundo transparente (64×64, 192×192 e 512×512)',
+        description: 'Substituída a logo horizontal esticada na aba do navegador pelo emblema oficial da Agromercantil com fundo transparente, configurado no HTML principal, no Farol ATR, no controle dinâmico do App e no manifesto PWA.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_117',
+    version: 'v2.116.117',
+    date: '29/12/2026',
+    title: 'Farol ATR: Refinamento de Contraste e Paleta no Modo Claro',
+    summary: 'Ajustada a paleta de cores e especificidade CSS do tema claro (Modo Claro) em todo o Farol ATR para garantir alta legibilidade sem ofuscar botões, abas selecionadas, filtros ou indicadores.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Correção de contraste em botões, abas e chips selecionados no Modo Claro',
+        description: 'Corrigida a sobreposição de cor no tema claro em sub-janelas da Torre de Controle (Painel de Cargas Ativas e Controle de Embarque), chips de período/status, abas de status do Controle de Embarque, seletores de modo do Ajuste Manual e controles do Modo TV.'
+      },
+      {
+        category: 'improvement',
+        title: 'Percentuais, datas de encerramento e alertas adaptados ao fundo claro',
+        description: 'Substituídas cores claras fixas por classes adaptáveis para percentuais de saldo, alertas de previsão vencida, datas de encerramento, tags de frete e estados de hover em botões e tabelas no tema claro.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_29_v2_116_116',
     version: 'v2.116.116',
     date: '29/12/2026',

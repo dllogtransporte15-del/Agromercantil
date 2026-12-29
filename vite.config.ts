@@ -34,13 +34,13 @@ export default defineConfig({
         orientation: 'any',
         icons: [
           {
-            src: '/farol-atr/fotos/logo.png',
+            src: '/farol-atr/fotos/favicon-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any'
           },
           {
-            src: '/farol-atr/fotos/logo.png',
+            src: '/farol-atr/fotos/favicon-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any'
