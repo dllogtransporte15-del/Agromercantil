@@ -63,6 +63,30 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
       { type: 'FAROL_ATR_LOAD_CYCLE', payload: cycleBase?.rows?.[0] || null },
       window.location.origin
     );
+    const activeCycle = cycleBase?.rows?.[0];
+    if (activeCycle && activeCycle.active && activeCycle.cutoffDay) {
+      const [{ data: archAtua }, { data: archOc }, { data: archMdfe }] = await Promise.all([
+        fetchLatestFarolAtrBaseWithStatus('arch_atua'),
+        fetchLatestFarolAtrBaseWithStatus('arch_oc'),
+        fetchLatestFarolAtrBaseWithStatus('arch_mdfe'),
+      ]);
+      const winAfter = iframeRef.current?.contentWindow;
+      if (winAfter) {
+        winAfter.postMessage(
+          {
+            type: 'FAROL_ATR_LOAD_CYCLE_ARCHIVE',
+            payload: {
+              cutoffDay: activeCycle.cutoffDay,
+              atua: archAtua?.rows || null,
+              oc: archOc?.rows || null,
+              mdfe: archMdfe?.rows || null,
+              updatedAt: archAtua?.updatedAt || archOc?.updatedAt || archMdfe?.updatedAt || activeCycle.closedAt || '',
+            },
+          },
+          window.location.origin
+        );
+      }
+    }
     targetWindow.postMessage(
       { type: 'FAROL_ATR_LOAD_TC_ADJ', payload: tcAdjBase?.rows?.[0] || null },
       window.location.origin
@@ -227,6 +251,30 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
           },
           window.location.origin
         );
+      } else if (event.data.type === 'FAROL_ATR_CYCLE_ARCHIVE_SAVED' && event.data.payload) {
+        if (currentUser?.profile === UserProfile.FarolAtrEmbarcador) return;
+        const p = event.data.payload;
+        const st = p.stamp || { d: 0, t: 0 };
+        const tasks: Promise<any>[] = [];
+        if (Array.isArray(p.atua) && p.atua.length > 0) {
+          tasks.push(saveLatestFarolAtrBase({ rows: p.atua, stamp: st, src: `CYCLE_ARCH_ATUA_${p.cutoffDay || ''}` }, currentUser, 'arch_atua'));
+        }
+        if (Array.isArray(p.oc) && p.oc.length > 0) {
+          tasks.push(saveLatestFarolAtrBase({ rows: p.oc, stamp: st, src: `CYCLE_ARCH_OC_${p.cutoffDay || ''}` }, currentUser, 'arch_oc'));
+        }
+        if (Array.isArray(p.mdfe) && p.mdfe.length > 0) {
+          tasks.push(saveLatestFarolAtrBase({ rows: p.mdfe, stamp: st, src: `CYCLE_ARCH_MDFE_${p.cutoffDay || ''}` }, currentUser, 'arch_mdfe'));
+        }
+        if (tasks.length) {
+          const results = await Promise.all(tasks);
+          const failed = results.find((r) => !r.ok);
+          if (failed) {
+            iframeRef.current?.contentWindow?.postMessage(
+              { type: 'FAROL_ATR_CYCLE_SYNC_STATUS', ok: false, active: true, error: failed.error },
+              window.location.origin
+            );
+          }
+        }
       } else if (event.data.type === 'FAROL_ATR_LIST_USERS') {
         if (!currentUser || currentUser.profile === UserProfile.FarolAtrEmbarcador) return;
         const { data } = await supabase

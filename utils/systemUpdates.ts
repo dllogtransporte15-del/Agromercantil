@@ -27,6 +27,49 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_29_v2_116_121',
+    version: 'v2.116.121',
+    date: '29/12/2026',
+    title: 'Farol ATR: Acesso Irrestrito ao Histórico com Fechamento de Ciclo + Backup em Nuvem',
+    summary: 'Garantido acesso completo a todos os meses e anos históricos em todas as abas do Farol ATR mesmo com o Fechamento de Ciclo ativo, com backup automático do arquivo fechado no Supabase e união mês a mês anti-perda.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Proteção mês a mês e backup em nuvem do histórico fechado',
+        description: 'Corrigido getFrozenRows para unir o histórico congelado mês a mês (nunca descartando meses anteriores ao fechar novos ciclos ou em bases parciais), com backup automático no Supabase (arch_atua, arch_oc, arch_mdfe), restauração automática na sincronização e bloqueio contra sobrescrita antes do carregamento da nuvem.'
+      },
+      {
+        category: 'improvement',
+        title: 'Acesso a 100% dos meses e anos históricos em todas as abas',
+        description: 'Adicionado seletor de meses anteriores em Embarcador & Resultado (>12 meses) e Metas (>6 meses), suporte a múltiplos anos no seletor da aba DRE, atalho "HISTÓRICO" em Resultado e % MCF, e tabela diária da Cadência ampliada para exibir meses completos sem cortes.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_120',
+    version: 'v2.116.120',
+    date: '29/12/2026',
+    title: 'Farol ATR: Correção do Erro em Embarcador & Resultado + Validação HTML/CSS',
+    summary: 'Corrigido o erro "Cannot read properties of undefined (reading \'forEach\')" ao montar a aba Embarcador & Resultado quando existem clientes em OUTROS apenas com CT-e complementar, além de ajustes de ordenação no PGAV e limpeza de diagnósticos HTML/CSS/TypeScript.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Correção de erro forEach em Embarcador & Resultado',
+        description: 'Protegida a contagem de ordens em "TOP 9 CLIENTES · OUTROS" (f1Board) para clientes que possuam somente CT-es complementares no período, além de proteção para bases sem mês válido em viewCalc e calcYear.'
+      },
+      {
+        category: 'fix',
+        title: 'Ordenação de embarcadores por faturamento no PGAV',
+        description: 'Corrigida a ordenação interna dos embarcadores dentro de cada cidade no PGAV (calc([b]).fM - calc([a]).fM).'
+      },
+      {
+        category: 'improvement',
+        title: 'Correções de estrutura HTML, CSS e tsconfig',
+        description: 'Reposicionado o fechamento de </head><body> após <title>, <meta>, <link> e <style> no Farol ATR, removido seletor inválido (.body.agro) e propriedade duplicada (gap), adicionados prefixos -webkit-backdrop-filter e removido .env.local do include do tsconfig.json.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_29_v2_116_119',
     version: 'v2.116.119',
     date: '29/12/2026',
