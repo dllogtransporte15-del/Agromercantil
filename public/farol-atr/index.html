@@ -7485,7 +7485,7 @@ function bindDRE(){{/* ordem das colunas do DRE MÊS A MÊS: MÊS, LUCRO, VOLUME
 }
 /* ================= CADÊNCIA DIÁRIA & PROGRAMAÇÃO DE DESCARGAS ================= */
 let CAD_OC=null,CAD_MDFE=null;
-const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:"",cliQ:"",cliSort:"pend",cliView:"cards",mine:false,emb:"",per:"MES",ini:"",fim:""};
+const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:"",cliQ:"",cliSort:"pend",cliView:"cards",mine:false,emb:"",per:"ALL",ini:"",fim:""};
 function cadPeriodBounds(){
   const td=todayN();
   if(CAD_ST.per==="MES")return[som(td),eom(td)];
@@ -7701,7 +7701,7 @@ function viewCad(){
     if(r.dd){addD(r.dd,"prog");if(r.ddAuto)addD(r.dd,"dd1")}
     if(r.st==="ENTREGUE")addD((r.m&&r.m.encD)||r.dd||r.db||r.de,"ent");
   }
-  const dayRows=[...dayM.values()].sort((a,b)=>b.d-a.d).slice(0,62).map(x=>{
+  const dayRows=[...dayM.values()].sort((a,b)=>b.d-a.d).slice(0,CAD_ST.per==="ALL"?366:62).map(x=>{
     const qb=(k,h)=>x[k]?`<button type="button" class="cad-qbtn" data-cad-list="day" data-d="${x.d}" data-k="${k}" title="Listar veículos">${h}</button>`:h;
     return `<tr>
     <td><b>${dfmt(x.d)}</b>${x.d===td?` <span class="cad-bdg trn">HOJE</span>`:x.d===tm?` <span class="cad-bdg dd1">AMANHÃ</span>`:""}</td>
@@ -8307,8 +8307,10 @@ function tcFmtStamp(stamp,atStr){
 function tcReconcile(){
   const rawLots=Array.isArray(LOT.rows)?LOT.rows:[];
   const rawFin=Array.isArray(LOT.finished)?LOT.finished:[];
-  // Sempre sincronizado com a conciliação e período da Cadência (OC × MDF-e)
-  const allOcs=cadReconcile({ignoreEmb:true});
+  // Os lotes e saldos da Torre de Controle sempre consideram 100% do histórico (incluindo ciclos encerrados),
+  // enquanto o Controle de Embarque / Cadência respeita o filtro de período selecionado.
+  const allOcs=cadReconcile({all:true});
+  const periodOcs=cadReconcile({ignoreEmb:true});
   const byLote=new Map();
   for(const o of allOcs){
     const k=o.loteK||tcLoteKey(o.lote);
@@ -8448,7 +8450,7 @@ function tcReconcile(){
     .sort((a,b)=>(b.nAtr-a.nAtr)||(b.nTrn-a.nTrn)||(b.ton-a.ton));
   const needReimportOc=Boolean(CAD_OC&&Array.isArray(CAD_OC.rows)&&CAD_OC.rows.length&&!("lote" in CAD_OC.rows[0]));
   const needReimportLot=Boolean(rawLots.length&&!("saldo" in rawLots[0]));
-  return {items,finishedItems,unmatched,allOcs,needReimportOc,needReimportLot};
+  return {items,finishedItems,unmatched,allOcs,periodOcs,needReimportOc,needReimportLot};
 }
 let TC_LAST_ITEMS=[],TC_LAST_ACTIVE=[],TC_LAST_FINISHED=[],TC_LAST_UNMATCHED=[],TC_LAST_FILT_LEN=0,TC_LAST_DIV_LOTS=[],CE_LAST_ROWS=[],CE_LAST_FILT=[];
 function ceBuildRows(allOcs,items,finishedItems){
@@ -8511,7 +8513,7 @@ function viewTC(){
     const cf=LS.get("farol-lotes-finished",null);
     if(Array.isArray(cf)&&cf.length)LOT.finished=LOT.kind==="CÓPIA PUBLICADA"?cf:tcMergeFinished(cf,[],LOT.rows,LOT.at||"",LOT.src||"");
   }
-  const {items,finishedItems,unmatched,allOcs,needReimportOc,needReimportLot}=tcReconcile();
+  const {items,finishedItems,unmatched,allOcs,periodOcs,needReimportOc,needReimportLot}=tcReconcile();
   TC_LAST_ACTIVE=items;TC_LAST_FINISHED=finishedItems;TC_LAST_ITEMS=[...items,...finishedItems];TC_LAST_UNMATCHED=unmatched;
   const meta=CFG.atr.metaMCF||.11;
   const isFinTab=TC_ST.st==="FINALIZADAS";
@@ -8716,7 +8718,7 @@ function viewTC(){
   </details>`:"";
 
   const isEmbarquesView=TC_ST.view==="EMBARQUES";
-  const ceAll=ceBuildRows(allOcs,items,finishedItems);
+  const ceAll=ceBuildRows(periodOcs,items,finishedItems);
   CE_LAST_ROWS=ceAll;
   const ceScoped=ceAll.filter(r=>!(isEmbOnly()&&CE_ST.mine&&USER_CTX&&USER_CTX.name)||matchEmbarcador(r.u,USER_CTX.name));
   const ceEmbs=[...new Set(ceScoped.map(r=>tr(r.u)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
@@ -8879,7 +8881,7 @@ function viewTC(){
     </div>
     ${CAD_ST.per==="PERS"
       ?`<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center"><small style="font-size:10.5px;color:var(--q-mu)">De</small><input type="date" id="tc_p_ini" value="${esc(CAD_ST.ini)}"><small style="font-size:10.5px;color:var(--q-mu)">Até</small><input type="date" id="tc_p_fim" value="${esc(CAD_ST.fim)}"></div>`
-      :`<small class="tc-per-meta" title="${pIni&&pFim?`${dfmt(pIni)} até ${dfmt(pFim)}`:"Todos os registros importados"} · ${nf(allOcs.length)} OCs na Cadência">${pIni&&pFim?`${dfmt(pIni).slice(0,5)}–${dfmt(pFim).slice(0,5)}`:"Todos"} · <b>${nf(allOcs.length)} OCs</b></small>`}
+      :`<small class="tc-per-meta" title="${pIni&&pFim?`${dfmt(pIni)} até ${dfmt(pFim)}`:"Todos os registros importados"} · ${nf(periodOcs.length)} OCs no período (${nf(allOcs.length)} no histórico completo)">${pIni&&pFim?`${dfmt(pIni).slice(0,5)}–${dfmt(pFim).slice(0,5)}`:"Todos"} · <b>${nf(isEmbarquesView?periodOcs.length:allOcs.length)} OCs</b>${!isEmbarquesView&&(pIni||pFim)?" (lotes: histórico total)":""}</small>`}
   </div>`;
 
   const kpiStrip=isEmbarquesView
@@ -9694,7 +9696,8 @@ if($("tabs"))$("tabs").addEventListener("scroll",()=>setIndDropOpen(false),{pass
 const curTab=()=>{let h=location.hash.slice(1);if(h==="resultado"){h="comissao";CFG.calc.view="RESULTADO"}const vt=visibleTabs();return vt.find(t=>t[0]===h)||vt[0]};
 function render(){
   const t=curTab(),vt=visibleTabs();
-  if(t[0]==="torre"&&TC_PREV_TAB!=="torre"){TC_ST.lim=TC_PAGE_SIZE;CE_ST.lim=TC_PAGE_SIZE}
+  if(t[0]==="torre"&&TC_PREV_TAB!=="torre"){TC_ST.lim=TC_PAGE_SIZE;CE_ST.lim=TC_PAGE_SIZE;CAD_ST.per="ALL";CAD_ST.ini="";CAD_ST.fim=""}
+  if(t[0]==="cadencia"&&TC_PREV_TAB!=="cadencia"){CAD_ST.per="ALL";CAD_ST.ini="";CAD_ST.fim=""}
   TC_PREV_TAB=t[0];
   const indTabs=vt.filter(x=>IND_IDS.includes(x[0]));
   const isIndCur=IND_IDS.includes(t[0]);

@@ -27,6 +27,39 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_30_v2_116_125',
+    version: 'v2.116.125',
+    date: '30/12/2026',
+    title: 'Farol ATR: Período da Cadência Sempre Abre em "Todos"',
+    summary: 'Garantido que ao abrir ou alternar para as abas Torre de Controle e Cadência/Descargas o filtro "Período da Cadência" sempre inicie selecionado em "Todos".',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Reset automático do período ao abrir a tela',
+        description: 'Ao entrar na Torre de Controle ou na Cadência/Descargas vindo de outra aba (ou ao recarregar a página), o período da Cadência é automaticamente redefinido para "Todos" para exibir todo o histórico sincronizado.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_30_v2_116_124',
+    version: 'v2.116.124',
+    date: '30/12/2026',
+    title: 'Farol ATR: Histórico Completo de Ciclos Encerrados na Torre de Controle e Cadência',
+    summary: 'Garantido que o fechamento de ciclo não oculte nem corte registros históricos nos cálculos e relatórios da Torre de Controle e da Cadência/Descargas, mantendo 100% dos dados sincronizados entre todos os usuários.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Torre de Controle sempre soma o histórico completo de cada lote',
+        description: 'Corrigida a conciliação dos lotes (tcReconcile) para considerar sempre todas as OCs e MDF-es conciliados — inclusive do ciclo encerrado — sem perder embarques anteriores ao aplicar filtros de período na Cadência ou no Controle de Embarque.'
+      },
+      {
+        category: 'improvement',
+        title: 'Cadência/Descargas e Controle de Embarque iniciam em "Todos"',
+        description: 'O período padrão de visualização passou para "Todos" (com tabela diária ampliada para até 366 dias), exibindo imediatamente o histórico fechado junto do ciclo atual e mantendo os atalhos de filtro (Mês Atual, Mês Anterior, 7/30 Dias, Personalizado) disponíveis.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_29_v2_116_123',
     version: 'v2.116.123',
     date: '29/12/2026',
