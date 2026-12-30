@@ -27,6 +27,49 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_29_v2_116_123',
+    version: 'v2.116.123',
+    date: '29/12/2026',
+    title: 'Farol ATR Mobile: Embarcador & Resultado, Indicadores e Torre de Controle',
+    summary: 'Ajustada a responsividade mobile dos cards do Painel do Embarcador, do menu suspenso de Indicadores e da barra superior da Torre de Controle para evitar cortes e sobreposições em telas pequenas.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Embarcador & Resultado legível no celular',
+        description: 'Os 4 cards de KPI (Faturamento, Caminhões, Placas Novas e Minha Comissão & Resultado) passam a empilhar em 1 coluna no mobile (<=768px), os gráficos empilham em coluna única e o seletor de abas virou uma grade 2x2 equilibrada.'
+      },
+      {
+        category: 'fix',
+        title: 'Menu Indicadores sem corte nem sobreposição',
+        description: 'O dropdown de Indicadores se ajusta à largura da tela com rolagem interna, descrições sem truncamento e margem inferior livre para que o botão FECHAR não fique atrás do botão flutuante Sair.'
+      },
+      {
+        category: 'fix',
+        title: 'Torre de Controle sem corte no seletor superior',
+        description: 'Os botões "Painel de Cargas Ativas" e "Controle de Embarque" agora ocupam 2 colunas iguais sem cortar texto na direita, com barra de ações (Excel, Sincronizar, Cadência, Modo TV) em grade 2x2.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_29_v2_116_122',
+    version: 'v2.116.122',
+    date: '29/12/2026',
+    title: 'Farol ATR: Reorganização Visual do Cabeçalho e Banner GP',
+    summary: 'Reorganizada a distribuição dos campos do cabeçalho de controle e do banner GP/Temporada no desktop para eliminar espaços vazios e quebras desalinhadas sem poluir a tela.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Cabeçalho alinhado em grade equilibrada (mensal e anual)',
+        description: 'Título, abas (Realizado, Projeção, Resultado, Painel) e botão Modo TV reunidos na mesma linha superior; seletor de meses e chips de meta alinhados em largura total; faixa de caminhões distribuída uniformemente na visão mensal e em grade sem cartões órfãos na visão anual (15 colunas em telas amplas ou 2 linhas alinhadas).'
+      },
+      {
+        category: 'improvement',
+        title: 'Banner GP / Temporada sem sobreposição',
+        description: 'Logo, título e semáforo da Meta Tabela A alinhados na faixa superior do banner, com os 5 cards de indicadores (Projeção Faturamento, Projeção Caminhões, % MCF Total, % PJ e % PF) distribuídos em uma linha uniforme abaixo, preservando o Modo TV e a responsividade mobile.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_29_v2_116_121',
     version: 'v2.116.121',
     date: '29/12/2026',
