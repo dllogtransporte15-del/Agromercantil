@@ -86,6 +86,17 @@ const FarolAtrPage: React.FC<FarolAtrPageProps> = ({
           window.location.origin
         );
       }
+    } else {
+      // Mesmo com o ciclo reaberto, envia o backup histórico do ATUA apenas como referência somente-leitura
+      // para a conciliação de Cadência/Torre identificar CT-es complementares e de subcontratação antigos.
+      const { data: archAtua } = await fetchLatestFarolAtrBaseWithStatus('arch_atua');
+      const winAfter = iframeRef.current?.contentWindow;
+      if (winAfter && archAtua?.rows?.length) {
+        winAfter.postMessage(
+          { type: 'FAROL_ATR_LOAD_ATUA_REF', payload: { atua: archAtua.rows } },
+          window.location.origin
+        );
+      }
     }
     targetWindow.postMessage(
       { type: 'FAROL_ATR_LOAD_TC_ADJ', payload: tcAdjBase?.rows?.[0] || null },

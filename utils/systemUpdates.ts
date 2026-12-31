@@ -27,6 +27,91 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_31_v2_116_130',
+    version: 'v2.116.130',
+    date: '31/12/2026',
+    title: 'Farol ATR: Data de Encerramento via Coluna X do CT-e quando não houver MDF-e',
+    summary: 'Quando um embarque não possui MDF-e vinculado, o Farol ATR agora lê e exibe a data de encerramento diretamente da Coluna X do relatório de CT-e (ATUA.XLS) na Cadência, Controle de Embarque, Torre de Controle e exportações Excel.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Leitura da Coluna X do relatório de CT-e (ATUA.XLS)',
+        description: 'powerQuery() e norm() passam a capturar a data/hora de encerramento da Coluna X (com validação de data e fallback por cabeçalho) em cada CT-e importado e sincronizado na nuvem.'
+      },
+      {
+        category: 'improvement',
+        title: 'Conciliação e exibição automática sem MDF-e',
+        description: 'Quando não há MDF-e conciliado para a OC, cadReconcile() busca o CT-e correspondente (por OC ou nº do CT-e) e utiliza a data da Coluna X como encerramento oficial (marcando como Entregue e exibindo a data em todas as telas e planilhas Excel).'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_31_v2_116_129',
+    version: 'v2.116.129',
+    date: '31/12/2026',
+    title: 'Farol ATR: Encerramento de CT-e Substituto e Históricos Sem MDF-e (>15 dias)',
+    summary: 'Eliminados os últimos falsos "Trânsito/Ag. Descarga" em CT-es substitutos e embarques históricos sem MDF-e no ATUA (ex.: OCs 9766, 10097, 11837, 11838 e 11839), mantendo 100% fiéis todos os MDF-es efetivamente em aberto (Normal).',
+    items: [
+      {
+        category: 'fix',
+        title: 'CT-e Substituto e histórico sem MDF-e após 15 dias da previsão',
+        description: 'Embarques sem MDF-e vinculado que sejam CT-e Substituto (após previsão vencida) ou registros históricos com mais de 15 dias após a previsão de descarga sem emissão de MDF-e no ATUA passam a ser marcados como Entregue com motivo explícito, sem afetar nenhum MDF-e com situação Normal.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_31_v2_116_128',
+    version: 'v2.116.128',
+    date: '31/12/2026',
+    title: 'Farol ATR: Suporte a cd_manifesto e Referência Histórica ATUA na Conciliação',
+    summary: 'Garantida a leitura completa de manifestos com cd_manifesto/nr_manifesto, busca por código do manifesto e carregamento automático da referência histórica ATUA na Cadência/Torre mesmo com o ciclo reaberto.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Fallback seguro de nr_manifesto → cd_manifesto e busca por código',
+        description: 'Corrigido o leitor de MDF-e (cadParseMDFE) para não descartar linhas com nr_manifesto em branco quando cd_manifesto está preenchido, preservando cdMdfe na busca de Cadência, Controle de Embarque e Fluxo de Lote.'
+      },
+      {
+        category: 'fix',
+        title: 'Referência histórica ATUA sempre disponível na conciliação',
+        description: 'Mesmo quando o ciclo está reaberto e a base ativa contém apenas o mês corrente, o Farol ATR carrega o arquivo histórico ATUA (somente leitura) para identificar subcontratações e CT-es complementares sem deixá-los travados em Trânsito/Ag. Descarga.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_31_v2_116_127',
+    version: 'v2.116.127',
+    date: '31/12/2026',
+    title: 'Farol ATR: Detecção Completa de Encerramentos (MDF-e, Subcontratação, Complementar e Intramunicipal)',
+    summary: 'Aprimorada a leitura de ds_situacao/dt_encerramento e a conciliação OC × MDF-e × ATUA para eliminar falsos "Trânsito/Ag. Descarga" em CT-es substitutos, complementares, subcontratados, intramunicipais e cidades com prefixo UF/.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Leitura prioritária das colunas nomeadas no MDF-e e normalização de cidades (UF/)',
+        description: 'cadParseMDFE agora prioriza os cabeçalhos ds_situacao, dt_encerramento e hr_encerramento (com fallback posicional), e cadReconcile remove o prefixo UF/ (ex.: MG/PARACATU) ao comparar origem e destino, além de ampliar a janela de conciliação de CT-e + mesma placa para 90 dias e cruzar CT-es da mesma OC com a base ATUA.'
+      },
+      {
+        category: 'fix',
+        title: 'Tratamento de embarques dispensados de MDF-e no ATUA',
+        description: 'CT-es de Complemento de Valores, operações de Subcontratação, transportes intramunicipais (mesma cidade) e embarques cuja placa já encerrou viagem posterior após a previsão de descarga não ficam mais travados em Trânsito/Ag. Descarga, exibindo o motivo claro na coluna de encerramento.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2026_12_31_v2_116_126',
+    version: 'v2.116.126',
+    date: '31/12/2026',
+    title: 'Farol ATR: Fallback Seguro na Conciliação de Encerramento (OC × MDF-e)',
+    summary: 'Corrigida a detecção de encerramento de centenas de embarques cuja numeração de CT-e na OC divergia do MDF-e (CT-e complementar, reemitido ou substituído).',
+    items: [
+      {
+        category: 'fix',
+        title: 'Conciliação por placa + destinatário + data quando o CT-e diverge',
+        description: 'Quando o número do CT-e da OC não encontra correspondência exata no MDF-e, a conciliação (cadReconcile) passa a buscar o MDF-e encerrado da mesma placa e mesmo destinatário em até 7 dias (sem nunca cruzar clientes diferentes), recuperando mais de 230 encerramentos que ficavam presos em Trânsito/Ag. Descarga.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_30_v2_116_125',
     version: 'v2.116.125',
     date: '30/12/2026',

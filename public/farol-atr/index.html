@@ -4126,6 +4126,7 @@ function powerQuery(aoa){
   log.push("CABEÇALHO PROMOVIDO ("+hdr.length+" COLUNAS)");
   const g=(r,c)=>c in H?r[H[c]]:null;
   const out=[];
+  const validEncDate=v=>{const d=pDate(v);return(d&&d.d>=18262&&d.d<=29584)?d:null};
   for(let i=1;i<rows.length;i++){
     const r=rows[i];
     const o={};
@@ -4134,6 +4135,9 @@ function powerQuery(aoa){
     const de=pDate(g(r,"dt_emissao")), db=pDate(g(r,"dt_embarque"));
     o.dt_emissao_oc=de; o.dt_embarque_cte=db;                  // Colunas Renomeadas1
     o.hora_emissao_oc=de?String(Math.floor(de.t/60)).padStart(2,"0")+":"+String(de.t%60).padStart(2,"0"):null;
+    const encCte=validEncDate(r[23])||validEncDate(g(r,"dt_encerramento")??g(r,"dt_entrega")??g(r,"dt_baixa")??g(r,"dt_descarga")??g(r,"dt_chegada")??g(r,"dt_recebimento")??g(r,"dt_canhoto"));
+    o._encD=encCte?encCte.d:0;
+    o._encT=(encCte&&encCte.t>0)?encCte.t:-1;
     const dm=pDate(g(r,"dt_mes_emissao"))||de;
     o.mes_emissao_oc=dm?MESL[dparts(dm.d)[1]-1]:null;          // Nome do Mês (maiúscula)
     o.mes_emissao_cte=db?MESL[dparts(db.d)[1]-1]:null;
@@ -4163,7 +4167,8 @@ function norm(o){
     pl:s(o.ds_placa), sit:s(o.id_situacao_cte), tipo:s(o.id_tipo), ctrc:s(o.nr_ctrc), cori:s(o.nm_cidade_origem),
     cdes:s(o.nm_cidade_destino), ufd:s(o.ds_uf_destino), dest:s(o.id_destino_mercadoria),
     fp:pNum(o.vl_base_empresa)||0, km:pNum(o.vl_km_rodado)||0, plc:s(o.ds_placa_carreta), plc2:s(o.ds_placa_carreta2??o.ds_placa_carreta_2??o.ds_placa_segunda_carreta??o.ds_placa_carreta_ii), prop:s(o.id_proprietario_veiculo).toUpperCase(), srv:s(o.ds_servico).toUpperCase(), tcg:s(o.nm_tipo_carga), fil:s(o.nm_agencia_ordem??o.nm_agencia).toUpperCase(),
-    mot:s(o.nm_pessoa_motorista),sin:s(o.id_sintegra??o.ID_SINTEGRA)
+    mot:s(o.nm_pessoa_motorista),sin:s(o.id_sintegra??o.ID_SINTEGRA),
+    encD:o._encD||0,encT:o._encT>=0?o._encT:-1
   };
 }
 function fromSeed(seed){
@@ -7515,7 +7520,7 @@ function cadParseOC(aoa){
   const rows=[];
   for(let i=hi+1;i<aoa.length;i++){
     const r=aoa[i];if(!r||!r.some(c=>c!=null&&String(c).trim()!==""))continue;
-    const ordem=s(g(r,"cd_ordem")??g(r,"nr_ordem"));if(!ordem)continue;
+    const ordem=s(g(r,"cd_ordem"))||s(g(r,"nr_ordem"));if(!ordem)continue;
     const deObj=pDate(g(r,"dt_emissao")),dbObj=pDate(g(r,"dt_embarque")),hrEmb=cadTime(g(r,"hr_embarque"));
     const de=deObj?deObj.d:0,det=deObj?deObj.t:-1,db=dbObj?dbObj.d:0,dbt=hrEmb>=0?hrEmb:(dbObj?dbObj.t:-1);
     const chegRaw=("dt_chegada_destino" in H)?g(r,"dt_chegada_destino"):r[45];
@@ -7558,23 +7563,24 @@ function cadParseMDFE(aoa){
   const rows=[];
   for(let i=hi+1;i<aoa.length;i++){
     const r=aoa[i];if(!r||!r.some(c=>c!=null&&String(c).trim()!==""))continue;
-    const mdfe=s(g(r,"nr_manifesto")??g(r,"cd_manifesto"));if(!mdfe)continue;
+    const nrMdfe=s(g(r,"nr_manifesto")),cdMdfe=s(g(r,"cd_manifesto"));
+    const mdfe=nrMdfe||cdMdfe;if(!mdfe)continue;
     const ctrc=s(g(r,"nr_ctrc")),placa=s(g(r,"ds_placa")).toUpperCase();
     const meObj=pDate(g(r,"dt_emissao")),saiObj=pDate(g(r,"dt_saida"));
     const obs=s(g(r,"ds_observacao")),obsM=/In[ií]cio da viagem:\s*(\d{2}\/\d{2}\/\d{4})\s+(\d{1,2}:\d{2})/i.exec(obs);
     const obsD=obsM?pDate(obsM[1]):null;
     const me=(meObj&&meObj.d)||(saiObj&&saiObj.d)||(obsD?obsD.d:0);
     const met=(meObj&&meObj.t>0)?meObj.t:(saiObj&&saiObj.t>0)?saiObj.t:(obsM?cadTime(obsM[2]):(meObj?meObj.t:-1));
-    const encObj=pDate(r[23])||pDate(g(r,"dt_encerramento"));
-    const encHr=(t=>t>=0?t:cadTime(g(r,"hr_encerramento")))(cadTime(r[24]));
+    const encObj=pDate(g(r,"dt_encerramento")??g(r,"dt_encerramento_mdfe")??g(r,"data_encerramento"))||pDate(r[23]);
+    const encHr=(t=>t>=0?t:cadTime(r[24]))(cadTime(g(r,"hr_encerramento")??g(r,"hora_encerramento")));
     const encD=encObj?encObj.d:0;
     const encT=encHr>=0?encHr:(encObj&&encObj.t>0?encObj.t:-1);
     const filial=s(g(r,"cd_empresa")??g(r,"cd_filial")??g(r,"ds_sigla_filial")??g(r,"nm_filial")??g(r,"ds_filial")??"").toUpperCase();
     const ufOri=s(g(r,"ds_uf_origem")??g(r,"ds_sigla_origem")??"").toUpperCase();
     rows.push({
-      mdfe,ctrc,ctrcK:cadCtrcKey(ctrc),ctrcSuf:cadCtrcSuf(ctrc),filial,ufOri,
+      mdfe,cdMdfe,ctrc,ctrcK:cadCtrcKey(ctrc),ctrcSuf:cadCtrcSuf(ctrc),filial,ufOri,
       placa,placaK:cadPlacaKey(placa),
-      me,met,encD,encT,sit:s(r[29])||s(g(r,"ds_situacao")),
+      me,met,encD,encT,sit:s(g(r,"ds_situacao")??g(r,"id_situacao")??g(r,"situacao")??g(r,"ds_status")??g(r,"status"))||s(r[29]),
       destCli:s(g(r,"nm_destinatario")),cidDes:s(g(r,"nm_cidade_destino")),
       rem:s(g(r,"nm_remetente")),cidOri:s(g(r,"nm_cidade_origem")),
       peso:pNum(g(r,"vl_peso"))||0
@@ -7591,16 +7597,35 @@ function cadReconcile(opts={}){
       ?((CAD_ST.mine&&USER_CTX&&USER_CTX.name)?rawOcs.filter(r=>matchEmbarcador(r.u,USER_CTX.name)):rawOcs)
       :(CAD_ST.emb?rawOcs.filter(r=>tr(r.u)===CAD_ST.emb):rawOcs));
   const mdfes=CAD_MDFE&&Array.isArray(CAD_MDFE.rows)?CAD_MDFE.rows:[];
-  const byCtrc=new Map(),byPlaca=new Map();
+  const isMdfeEnc=m=>{
+    if(!m)return false;
+    const sn=String(m.sit||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    return /encerrad/.test(sn)||m.encD>0||(!/normal/.test(sn)&&m.encT>=0);
+  };
+  const byCtrc=new Map(),byPlaca=new Map(),maxEncMeByPlaca=new Map();
   for(const m of mdfes){
     if(/cancelad/i.test(String(m.sit||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")))continue;
     if(m.ctrcK){if(!byCtrc.has(m.ctrcK))byCtrc.set(m.ctrcK,[]);byCtrc.get(m.ctrcK).push(m)}
-    if(m.placaK){if(!byPlaca.has(m.placaK))byPlaca.set(m.placaK,[]);byPlaca.get(m.placaK).push(m)}
+    if(m.placaK){
+      if(!byPlaca.has(m.placaK))byPlaca.set(m.placaK,[]);
+      byPlaca.get(m.placaK).push(m);
+      if(isMdfeEnc(m)&&m.me>(maxEncMeByPlaca.get(m.placaK)||0))maxEncMeByPlaca.set(m.placaK,m.me);
+    }
+  }
+  const atuaByOrd=new Map(),atuaByCtrc=new Map();
+  const atuaPool=[...(Array.isArray(RAW_DATA)?RAW_DATA:[]),...((typeof CYCLE_ARCH!=="undefined"&&CYCLE_ARCH&&Array.isArray(CYCLE_ARCH.atua))?CYCLE_ARCH.atua:[]),...(Array.isArray(ATUA_REF_ROWS)?ATUA_REF_ROWS:[])];
+  for(const r of atuaPool){
+    if(!r)continue;
+    if(r.o){const k=String(r.o).trim();if(!atuaByOrd.has(k))atuaByOrd.set(k,[]);atuaByOrd.get(k).push(r)}
+    const ck=cadCtrcKey(r.ctrc);
+    if(ck){if(!atuaByCtrc.has(ck))atuaByCtrc.set(ck,[]);atuaByCtrc.get(ck).push(r)}
   }
   const cKey=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const cityKey=s=>cKey(String(s||"").replace(/^[A-Z]{2}\s*\/\s*/i,""));
   const sameTxt=(a,b)=>{const ka=cKey(a),kb=cKey(b);return Boolean(ka&&kb&&(ka===kb||(ka.length>=10&&kb.startsWith(ka.slice(0,10)))||(kb.length>=10&&ka.startsWith(kb.slice(0,10)))))};
+  const sameCity=(a,b)=>{const ka=cityKey(a),kb=cityKey(b);return Boolean(ka&&kb&&ka===kb)};
   const td=todayN();
-  const out=ocs.map(o=>{
+  const matched=ocs.map(o=>{
     const refD=o.db||o.de;
     const oSuf=o.ctrcSuf||cadCtrcSuf(o.ctrc);
     let m=null;
@@ -7609,38 +7634,102 @@ function cadReconcile(opts={}){
       let best=null,bestScore=-1e9;
       for(const c of cand){
         const df=refD&&c.me?Math.abs(c.me-refD):0;
-        if(refD&&c.me&&df>25)continue;
         const cSuf=c.ctrcSuf||cadCtrcSuf(c.ctrc);
         const pEq=Boolean(o.placaK&&c.placaK&&o.placaK===c.placaK);
         const pDiff=Boolean(o.placaK&&c.placaK&&o.placaK!==c.placaK);
         const cliEq=sameTxt(o.destCli,c.destCli);
-        const oriEq=sameTxt(o.cidOri,c.cidOri);
-        if(pDiff&&!cliEq&&!oriEq)continue;
-        const isEnc=/encerrad/i.test(c.sit||"");
-        const sc=10000+(pEq?1000:0)+(oSuf&&cSuf&&oSuf===cSuf?500:0)+(o.filial&&c.filial&&o.filial===c.filial?300:0)+(o.ufOri&&c.ufOri&&o.ufOri===c.ufOri?250:0)+(oriEq?200:0)+(cliEq?100:0)+(isEnc?50:0)-df;
+        const oriEq=sameCity(o.cidOri,c.cidOri);
+        const desEq=sameCity(o.cidDes,c.cidDes);
+        const maxDf=(pEq&&(cliEq||oriEq||desEq))?90:25;
+        if(refD&&c.me&&df>maxDf)continue;
+        if(pDiff&&!cliEq&&!oriEq&&!desEq)continue;
+        const isEnc=isMdfeEnc(c);
+        const sc=10000+(pEq?1000:0)+(oSuf&&cSuf&&oSuf===cSuf?500:0)+(o.filial&&c.filial&&o.filial===c.filial?300:0)+(o.ufOri&&c.ufOri&&o.ufOri===c.ufOri?250:0)+(oriEq?200:0)+(desEq?150:0)+(cliEq?100:0)+(isEnc?50:0)-df;
         if(sc>bestScore){best=c;bestScore=sc}
       }
       m=best;
-    }else if(o.placaK&&byPlaca.has(o.placaK)){
+    }
+    if(!m&&o.placaK&&byPlaca.has(o.placaK)){
       const cand=byPlaca.get(o.placaK);
-      let best=null,bestDiff=999;
+      let best=null,bestSc=-1e9;
       for(const c of cand){
-        if(o.ctrcK&&c.ctrcK&&o.ctrcK!==c.ctrcK)continue;
         const df=refD&&c.me?Math.abs(c.me-refD):99;
-        if(df<=3&&(!best||df<bestDiff)){best=c;bestDiff=df}
+        const cliEq=sameTxt(o.destCli,c.destCli);
+        const oriEq=sameCity(o.cidOri,c.cidOri);
+        const desEq=sameCity(o.cidDes,c.cidDes);
+        if(o.ctrcK&&c.ctrcK&&o.ctrcK!==c.ctrcK){
+          // Fallback seguro para CT-e reemitido/complementar/substituto:
+          // mesma placa + (mesmo destinatário OU mesma rota origem->destino) em até 7 dias
+          const bothDest=Boolean(cKey(o.destCli)&&cKey(c.destCli));
+          if(!((cliEq&&df<=7)||(oriEq&&desEq&&df<=7)||(oriEq&&!bothDest&&df<=2)))continue;
+        }else if(df>3){
+          continue;
+        }
+        const isEnc=isMdfeEnc(c);
+        const sc=(cliEq?500:0)+(oriEq&&desEq?400:0)+(oriEq?150:0)+(desEq?100:0)+(isEnc?50:0)-df*10;
+        if(sc>bestSc){best=c;bestSc=sc}
       }
       m=best;
     }
-    const sitN=String(m?m.sit||"":"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-    const enc=Boolean(m&&(/encerrad/.test(sitN)||(!/normal/.test(sitN)&&(m.encD>0||m.encT>=0))));
+    return {o,m};
+  });
+  // Pass 2: herda MDF-e encerrado de outra linha da mesma OC ou de outro CT-e da mesma OC na base ATUA
+  const encByOrd=new Map();
+  for(const x of matched){
+    if(x.m&&isMdfeEnc(x.m)&&x.o.ordem&&!encByOrd.has(x.o.ordem))encByOrd.set(x.o.ordem,x.m);
+  }
+  const out=matched.map(({o,m})=>{
+    const refD=o.db||o.de;
+    if(!m&&o.ordem){
+      if(encByOrd.has(o.ordem)){
+        m=encByOrd.get(o.ordem);
+      }else{
+        const atRows=atuaByOrd.get(String(o.ordem).trim())||[];
+        for(const r of atRows){
+          const ck=cadCtrcKey(r.ctrc);
+          if(ck&&ck!==o.ctrcK&&byCtrc.has(ck)){
+            const hit=byCtrc.get(ck).find(c=>isMdfeEnc(c)&&(!o.placaK||!c.placaK||o.placaK===c.placaK));
+            if(hit){m=hit;break}
+          }
+        }
+      }
+    }
+    let enc=isMdfeEnc(m),encReason="",cteEncD=0,cteEncT=-1;
     const loaded=Boolean(o.ctrcK||o.loaded||m);
-    const st=!loaded?"A_CARREGAR":(enc?"ENTREGUE":"AG_DESCARGA");
     const baseLoadD=(m&&m.me)||o.db||o.de;
     const dd=o.ddAuto?(baseLoadD?baseLoadD+1:0):o.dd;
+    if(loaded&&!enc&&!m){
+      const atOrd=o.ordem?(atuaByOrd.get(String(o.ordem).trim())||[]):[];
+      const atCtrc=o.ctrcK?(atuaByCtrc.get(o.ctrcK)||[]):[];
+      const atCands=atOrd.length?atOrd:atCtrc.filter(r=>{
+        const rPl=cadPlacaKey(r.pl);
+        const df=refD&&(r.db||r.de)?Math.abs((r.db||r.de)-refD):0;
+        return (!o.placaK||!rPl||o.placaK===rPl)&&df<=30;
+      });
+      const atWithEnc=atCands.find(r=>cadCtrcKey(r.ctrc)===o.ctrcK&&r.encD>0)||atCands.find(r=>r.encD>0);
+      const at=atWithEnc||atCands.find(r=>cadCtrcKey(r.ctrc)===o.ctrcK)||atCands[0];
+      const pastDue=Boolean(dd>0&&dd<td);
+      if(at&&at.encD>0){
+        enc=true;cteEncD=at.encD;cteEncT=at.encT>=0?at.encT:-1;encReason="CT-e (Col. X)";
+      }else if(at&&/COMPLEMENT/i.test(at.tipo||"")){
+        enc=true;encReason="CT-e complementar (sem MDF-e)";
+      }else if(at&&/SUBSTIT/i.test(at.tipo||"")&&pastDue){
+        enc=true;encReason="CT-e substituto (sem MDF-e)";
+      }else if(at&&/SUBCONTRAT/i.test(at.srv||"")&&pastDue){
+        enc=true;encReason="Subcontratação (sem MDF-e ATUA)";
+      }else if(o.cidOri&&o.cidDes&&sameCity(o.cidOri,o.cidDes)&&(!o.ufOri||!o.ufDes||o.ufOri===o.ufDes)&&pastDue){
+        enc=true;encReason="Intramunicipal (disp. MDF-e)";
+      }else if(pastDue&&o.placaK&&refD&&(maxEncMeByPlaca.get(o.placaK)||0)>=refD+2){
+        enc=true;encReason="Encerrado (viagem posterior)";
+      }else if(dd>0&&td-dd>=15){
+        enc=true;encReason="Sem MDF-e no ATUA (>15d)";
+      }
+    }
+    const st=!loaded?"A_CARREGAR":(enc?"ENTREGUE":"AG_DESCARGA");
     const atr=st==="AG_DESCARGA"&&dd>0&&dd<td;
     const destCli=(m&&m.destCli)?m.destCli:o.destCli;
     const cidDes=((m&&m.cidDes)?m.cidDes:o.cidDes||"").replace(/^[A-Z]{2}\/\s*/i,"").trim();
-    return {...o,destCli,cidDes,dd,m,loaded,st,atr};
+    return {...o,destCli,cidDes,dd,m,loaded,st,atr,encReason,cteEncD,cteEncT};
   });
   // Unifica nomes truncados no MDF-e (18 chars) com o nome completo da OC
   const allNames=new Set();
@@ -7689,7 +7778,7 @@ function viewCad(){
     if(CAD_ST.dt==="AMANHA"&&r.dd!==tm)return false;
     if(/^\d+$/.test(CAD_ST.dt)&&r.dd!==+CAD_ST.dt&&r.de!==+CAD_ST.dt&&r.db!==+CAD_ST.dt)return false;
     if(CAD_ST.cli&&r.destCli!==CAD_ST.cli)return false;
-    if(q){const hay=cadNorm([r.ordem,r.ctrc,r.placa,r.mot,r.destCli,r.cidDes,r.ufDes,r.u,r.m?r.m.mdfe:""].join(" "));if(!hay.includes(q))return false}
+    if(q){const hay=cadNorm([r.ordem,r.ctrc,r.placa,r.mot,r.destCli,r.cidDes,r.ufDes,r.u,r.m?r.m.mdfe:"",r.m?r.m.cdMdfe:""].join(" "));if(!hay.includes(q))return false}
     return true;
   });
   const dayM=new Map();
@@ -7699,7 +7788,7 @@ function viewCad(){
     if(r.st==="A_CARREGAR")addD(r.db||r.de,"pend");
     else if(r.st==="AG_DESCARGA")addD((r.m&&r.m.me)||r.db||r.de,"trn");
     if(r.dd){addD(r.dd,"prog");if(r.ddAuto)addD(r.dd,"dd1")}
-    if(r.st==="ENTREGUE")addD((r.m&&r.m.encD)||r.dd||r.db||r.de,"ent");
+    if(r.st==="ENTREGUE")addD((r.m&&r.m.encD)||r.cteEncD||r.dd||r.db||r.de,"ent");
   }
   const dayRows=[...dayM.values()].sort((a,b)=>b.d-a.d).slice(0,CAD_ST.per==="ALL"?366:62).map(x=>{
     const qb=(k,h)=>x[k]?`<button type="button" class="cad-qbtn" data-cad-list="day" data-d="${x.d}" data-k="${k}" title="Listar veículos">${h}</button>`:h;
@@ -7765,7 +7854,7 @@ function viewCad(){
     const stBdg=r.st==="A_CARREGAR"?`<span class="cad-bdg sem">🕒 A CARREGAR</span>`:r.st==="AG_DESCARGA"?`<span class="cad-bdg ${r.atr?"atr":"trn"}"${r.atr?` title="Previsão de descarga vencida"`:""}>🚛 TRÂNSITO/AG. DESCARGA</span>`:`<span class="cad-bdg ent">✅ ENTREGUE</span>`;
     const progBdg=r.dd?`<b>${dfmt(r.dd)}</b> ${r.ddt>=0?cadFmtHM(r.ddt):""} ${r.ddAuto?`<span class="cad-bdg dd1" title="Sem data na Col. AT — aplicado D+1">DD1</span>`:`<span class="cad-bdg at" title="Data prevista informada na Col. AT">COL. AT</span>`}`:"—";
     const libTx=m?`<b>MDF-e ${esc(m.mdfe)}</b><br><small>${m.me?dfmt(m.me):"—"} ${cadFmtHM(m.met)}</small>`:"—";
-    const encTx=m&&(m.encD||m.encT>=0)?`<b>${m.encD?dfmt(m.encD):"—"}</b> ${cadFmtHM(m.encT)}`:"<small style='opacity:.65'>Em aberto (Cols X/Y)</small>";
+    const encTx=m&&(m.encD||m.encT>=0)?`<b>${m.encD?dfmt(m.encD):"—"}</b> ${cadFmtHM(m.encT)}`:(r.cteEncD?`<b>${dfmt(r.cteEncD)}</b>${r.cteEncT>=0?" "+cadFmtHM(r.cteEncT):""}<br><small style='opacity:.8'>CT-e (Col. X)</small>`:(r.encReason?`<small style='opacity:.85'>${esc(r.encReason)}</small>`:"<small style='opacity:.65'>Em aberto (Cols X/Y)</small>"));
     return `<tr>
       <td><b>OC ${esc(r.ordem)}</b><br><small>${r.ctrc?"CT-e "+esc(r.ctrc):"<span class='cad-warn-tx'>Sem CT-e (Col. AI)</span>"}</small></td>
       <td>${r.de?dfmt(r.de):"—"} ${cadFmtHM(r.det)}${r.db?`<br><small>Carr. ${dfmt(r.db)} ${cadFmtHM(r.dbt)}</small>`:""}</td>
@@ -7936,7 +8025,7 @@ function bindCad(){
         "Ton. Prog.":cadTon(r.peso),"Motorista":r.mot||"","Telefone":r.tel||"",
         "Expedidor (Origem)":r.embCli||(r.m&&r.m.rem)||r.cidOri||"","Cliente Destino":r.destCli||"","Cidade Destino":r.cidDes||"","UF Destino":r.ufDes||"",
         "Embarcador":r.u||"","Chegada Prev. Destino":r.dd?dfmt(r.dd):"","Regra Descarga":r.ddAuto?"DD1":"COL. AT",
-        "Encerramento MDF-e":r.m&&r.m.encD?dfmt(r.m.encD)+" "+cadFmtHM(r.m.encT):"","Status":stTxt(r)
+        "Encerramento MDF-e":r.m&&r.m.encD?dfmt(r.m.encD)+" "+cadFmtHM(r.m.encT):(r.cteEncD?dfmt(r.cteEncD)+(r.cteEncT>=0?" "+cadFmtHM(r.cteEncT):"")+" (CT-e Col. X)":(r.encReason||"")),"Status":stTxt(r)
       };
     });
     const cliM=new Map();
@@ -7985,8 +8074,8 @@ function bindCad(){
         if(k==="pend")return r.st==="A_CARREGAR"&&(r.db||r.de)===d;
         if(k==="trn")return r.st==="AG_DESCARGA"&&((r.m&&r.m.me)||r.db||r.de)===d;
         if(k==="prog")return r.dd===d;
-        if(k==="ent")return r.st==="ENTREGUE"&&(((r.m&&r.m.encD)||r.dd||r.db||r.de)===d);
-        return r.de===d||(r.db||r.de)===d||r.dd===d||(r.m&&(r.m.me===d||r.m.encD===d));
+        if(k==="ent")return r.st==="ENTREGUE"&&(((r.m&&r.m.encD)||r.cteEncD||r.dd||r.db||r.de)===d);
+        return r.de===d||(r.db||r.de)===d||r.dd===d||r.cteEncD===d||(r.m&&(r.m.me===d||r.m.encD===d));
       });
       title=`📅 ${dfmt(d)} · ${lbls[k]||"Listagem"}`;
     }else{
@@ -8419,7 +8508,7 @@ function tcReconcile(){
     };
     const ocGroups=[...ocOnlyMap.values()].sort((a,b)=>b.ocs.length-a.ocs.length);
     for(const g of ocGroups){
-      const lastD=g.ocs.reduce((mx,o)=>Math.max(mx,(o.m&&o.m.encD)||0,o.db||0,o.de||0),0);
+      const lastD=g.ocs.reduce((mx,o)=>Math.max(mx,(o.m&&o.m.encD)||0,o.cteEncD||0,o.db||0,o.de||0),0);
       const lastIso=lastD?`${diso(lastD)}T12:00:00.000Z`:"";
       const cli=modeStr(g.ocs,o=>o.destCli)||"NÃO INFORMADO";
       const ori=modeStr(g.ocs,o=>o.cidOri||(o.m&&o.m.cidOri))||"—";
@@ -8491,7 +8580,7 @@ function ceBuildRows(allOcs,items,finishedItems){
     const noteObj=ceGetNote(noteKey);
     const carrD=(o.m&&o.m.me)||o.db||o.de;
     const carrT=(o.m&&o.m.met>=0)?o.m.met:(o.dbt>=0?o.dbt:o.det);
-    const encD=o.m?o.m.encD:0,encT=o.m?o.m.encT:-1;
+    const encD=(o.m&&o.m.encD)||o.cteEncD||0,encT=(o.m&&o.m.encD)?o.m.encT:(o.cteEncD?o.cteEncT:-1);
     const lotStatus=lot?(lot.isFinished?"FINALIZADA":(lot.st||"ATIVO")):"";
     return {
       ...o,ceIdx,loteDisp:o.lote||(lot?lot.lote:""),loteKey:lk,lotIdx:lot?lot.idx:-1,lotActive:Boolean(lot&&!lot.isFinished),lotStatus,
@@ -8749,7 +8838,7 @@ function viewTC(){
     else if(CE_ST.lote==="SEM_LOTE"&&r.loteKey)return false;
     else if(CE_ST.lote!=="TODOS"&&!["COM_LOTE","FORA_PLAN","SEM_LOTE"].includes(CE_ST.lote)&&r.loteDisp!==CE_ST.lote)return false;
     if(ceQ){
-      const hay=ltN([r.ordem,r.ctrc,r.m?r.m.mdfe:"",r.loteDisp,r.placa,r.carreta,r.mot,r.tel,r.modelo,r.cliNm,r.prod,r.oriFull,r.expNm,r.desFull,r.u,r.note].join(" "));
+      const hay=ltN([r.ordem,r.ctrc,r.m?r.m.mdfe:"",r.m?r.m.cdMdfe:"",r.loteDisp,r.placa,r.carreta,r.mot,r.tel,r.modelo,r.cliNm,r.prod,r.oriFull,r.expNm,r.desFull,r.u,r.note].join(" "));
       if(!hay.includes(ceQ))return false;
     }
     return true;
@@ -8835,7 +8924,7 @@ function viewTC(){
       <td>
         <span class="ce-sub" style="margin:0">Carr: <b>${r.carrD?dfmt(r.carrD).slice(0,5):"—"}</b> ${cadFmtHM(r.carrT)}</span>
         <span class="ce-sub">Prev: <b>${r.dd?dfmt(r.dd).slice(0,5):"—"}</b> ${r.dd?`<span class="cad-bdg ${r.ddAuto?"dd1":"at"}" style="padding:0 5px;font-size:8.5px">${r.ddAuto?"DD1":"AT"}</span>`:""}</span>
-        ${r.encD?`<span class="ce-sub ce-enc-tx">Enc: <b>${dfmt(r.encD).slice(0,5)}</b> ${cadFmtHM(r.encT)}</span>`:""}
+        ${r.encD?`<span class="ce-sub ce-enc-tx">Enc: <b>${dfmt(r.encD).slice(0,5)}</b>${r.encT>=0?" "+cadFmtHM(r.encT):""}${r.cteEncD&&!r.m?" (CT-e)":""}</span>`:(r.encReason?`<span class="ce-sub ce-enc-tx">${esc(r.encReason)}</span>`:"")}
       </td>
       <td class="c">
         <div class="ce-acts">
@@ -9108,7 +9197,7 @@ function tcOpenDrawer(item,initSt="ALL",initQ=""){
     const q=ltN(curQ);
     visOcs=item.ocs.filter(r=>{
       if(curSt!=="ALL"&&r.st!==curSt)return false;
-      if(q&&!ltN([r.ordem,r.ctrc,r.placa,r.carreta,r.mot,r.tel,r.u,r.m?r.m.mdfe:""].join(" ")).includes(q))return false;
+      if(q&&!ltN([r.ordem,r.ctrc,r.placa,r.carreta,r.mot,r.tel,r.u,r.m?r.m.mdfe:"",r.m?r.m.cdMdfe:""].join(" ")).includes(q))return false;
       return true;
     });
     const visTon=visOcs.reduce((s,r)=>s+cadTon(r.peso),0);
@@ -9117,7 +9206,7 @@ function tcOpenDrawer(item,initSt="ALL",initQ=""){
       const cls=r.st==="ENTREGUE"?"ent":r.atr?"atr":r.st==="AG_DESCARGA"?"trn":"pend";
       const ton=cadTon(r.peso);
       const cd=(r.m&&r.m.me)||r.db||r.de,ct=(r.m&&r.m.met>=0)?r.m.met:(r.dbt>=0?r.dbt:r.det);
-      const enc=r.m&&(r.m.encD||r.m.encT>=0)?`${r.m.encD?dfmt(r.m.encD):"—"} ${cadFmtHM(r.m.encT)}`:"—";
+      const enc=r.m&&(r.m.encD||r.m.encT>=0)?`${r.m.encD?dfmt(r.m.encD):"—"} ${cadFmtHM(r.m.encT)}`:(r.cteEncD?`${dfmt(r.cteEncD)}${r.cteEncT>=0?" "+cadFmtHM(r.cteEncT):""} (CT-e Col. X)`:(r.encReason||"—"));
       return `<div class="tc-ship ${cls}">
         <div class="tc-ship-top">
           <div class="tc-ship-drv">
@@ -9158,7 +9247,7 @@ function tcOpenDrawer(item,initSt="ALL",initQ=""){
       "Lote":item.lote,"OC":r.ordem,"CT-e":r.ctrc||"","MDF-e":r.m?r.m.mdfe:"",
       "Placa":r.placa||"","Carreta":r.carreta||"","Veículo":r.modelo||"","Motorista":r.mot||"","Telefone":r.tel||"",
       "Tonelagem (t)":cadTon(r.peso),"Embarcador":r.u||"","Emissão OC":r.de?dfmt(r.de):"",
-      "Prev. Descarga":r.dd?dfmt(r.dd):"","Encerramento":r.m&&r.m.encD?dfmt(r.m.encD):"",
+      "Prev. Descarga":r.dd?dfmt(r.dd):"","Encerramento":r.m&&r.m.encD?dfmt(r.m.encD):(r.cteEncD?dfmt(r.cteEncD)+" (CT-e Col. X)":(r.encReason||"")),
       "Status":stName(r)
     }));
     const wb=XLSX.utils.book_new();
@@ -9415,7 +9504,7 @@ function ceOpenDetailModal(row){
           <div class="ce-det-kv"><span>Emissão OC</span><b>${row.de?dfmt(row.de):"—"} ${cadFmtHM(row.det)}</b></div>
           <div class="ce-det-kv"><span>Carregamento</span><b>${row.carrD?dfmt(row.carrD):"—"} ${cadFmtHM(row.carrT)}</b></div>
           <div class="ce-det-kv"><span>Prev. Descarga</span><b>${row.dd?dfmt(row.dd)+(row.ddAuto?" (DD1)":" (Col. AT)"):"—"}</b></div>
-          <div class="ce-det-kv"><span>Encerramento</span><b>${row.encD?dfmt(row.encD)+" "+cadFmtHM(row.encT):"—"}</b></div>
+          <div class="ce-det-kv"><span>Encerramento</span><b>${row.encD?dfmt(row.encD)+(row.encT>=0?" "+cadFmtHM(row.encT):"")+(row.cteEncD&&!row.m?" (CT-e Col. X)":""):(row.encReason?esc(row.encReason):"—")}</b></div>
         </div>
         <div class="ce-det-card">
           <h4>💲 Financeiro (ATUA / Lote)</h4>
@@ -9577,7 +9666,7 @@ function bindTC(){
         "Embarcador":r.u||"","Cliente Destino":r.cliNm,"Origem":r.oriFull,"Coleta":r.expNm,"Destino":r.desFull,
         "Emissão OC":r.de?dfmt(r.de)+" "+cadFmtHM(r.det):"","Carregamento":r.carrD?dfmt(r.carrD)+" "+cadFmtHM(r.carrT):"",
         "Prev. Descarga":r.dd?dfmt(r.dd):"","Regra Descarga":r.ddAuto?"DD1":"COL. AT",
-        "Encerramento":r.encD?dfmt(r.encD)+" "+cadFmtHM(r.encT):"","Status":stName(r),
+        "Encerramento":r.encD?dfmt(r.encD)+(r.encT>=0?" "+cadFmtHM(r.encT):"")+(r.cteEncD&&!r.m?" (CT-e Col. X)":""):(r.encReason||""),"Status":stName(r),
         "Prev. Vencida":r.atr?"SIM":"NÃO","Pendência / Obs.":r.note||"",
         "Frete Emp./t":r.empPt??"","Frete Mot./t":r.motPt??"",
         ...(!isEmbOnly()?{"% MCF":r.mcfVal!=null?+(r.mcfVal*100).toFixed(2):""}:{})
@@ -9611,7 +9700,7 @@ function bindTC(){
           "Lote":x.lote,"Status Lote":x.isFinished?"FINALIZADA":(x.st||"—"),"Cliente":x.cli,"Produto":x.prod,"Rota":`${x.ori} → ${x.des}`,
           "OC":r.ordem,"CT-e":r.ctrc||"","MDF-e":r.m?r.m.mdfe:"","Placa":r.placa||"","Motorista":r.mot||"",
           "Tonelagem (t)":+cadTon(r.peso).toFixed(2),"Embarcador":r.u||"",
-          "Emissão OC":r.de?dfmt(r.de):"","Prev. Descarga":r.dd?dfmt(r.dd):"","Encerramento":r.m&&r.m.encD?dfmt(r.m.encD):"",
+          "Emissão OC":r.de?dfmt(r.de):"","Prev. Descarga":r.dd?dfmt(r.dd):"","Encerramento":r.m&&r.m.encD?dfmt(r.m.encD):(r.cteEncD?dfmt(r.cteEncD)+" (CT-e Col. X)":(r.encReason||"")),
           "Status":stName(r)
         });
       }
@@ -9753,7 +9842,7 @@ function flash(cls,html){const f=$("flash");f.className="msg "+cls;f.innerHTML=h
 /* ================= FECHAMENTO DE CICLO & IMPORTAÇÃO ================= */
 let CYCLE=LS.get("farol-cycle",null);
 if(CYCLE&&(!CYCLE.active||!CYCLE.cutoffDay))CYCLE=CYCLE.updatedAt?{active:false,updatedAt:CYCLE.updatedAt}:null;
-let CYCLE_ARCH=null;
+let CYCLE_ARCH=null,ATUA_REF_ROWS=[];
 const isCycleActive=()=>Boolean(CYCLE&&CYCLE.active&&CYCLE.cutoffDay>0);
 const atuaRowDay=r=>(r&&(r.de||r.db))||0;
 const ocRowDay=r=>(r&&(r.de||r.db||r.dd))||0;
@@ -10247,6 +10336,14 @@ window.addEventListener("message",async ev=>{if(ev.origin!==window.location.orig
     if(isCycleActive()){await hydrateCycleArchiveFromLive(false)}
     return;
   }
+  if(ev.data.type==="FAROL_ATR_LOAD_ATUA_REF"){
+    const p=ev.data.payload||{};
+    if(Array.isArray(p.atua)&&p.atua.length){
+      ATUA_REF_ROWS=p.atua;
+      if(curTab()[0]==="cadencia"||curTab()[0]==="torre"){render();if(typeof tcRefreshOpenDrawer==="function")tcRefreshOpenDrawer()}
+    }
+    return;
+  }
   if(ev.data.type==="FAROL_ATR_LOAD_CYCLE_ARCHIVE"){
     const p=ev.data.payload||{};
     const cut=p.cutoffDay||(CYCLE&&CYCLE.cutoffDay)||0;
@@ -10356,7 +10453,7 @@ window.addEventListener("message",async ev=>{if(ev.origin!==window.location.orig
     }
     return;
   }
-  if(ev.data.type!=="FAROL_ATR_LOAD_REMOTE_BASE")return;const p=ev.data.payload;if(!p||!Array.isArray(p.rows)||!p.rows.length)return;const curS=(STAMP&&STAMP.d?STAMP.d*1440+(STAMP.t||0):0),remS=(p.stamp&&p.stamp.d?p.stamp.d*1440+(p.stamp.t||0):0);if(RAW_DATA.length&&curS>remS)return;if(RAW_DATA.length&&curS===remS&&SRC===p.src&&p.rows.length===RAW_DATA.length)return;RAW_DATA=p.rows;RAW_DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});if(isCycleActive()){await ensureCycleHistoryInLive(["atua"]);await hydrateCycleArchiveFromLive(false)}applyUserScope();STAMP=p.stamp;SRC=p.src||"ATUA.XLSX";await IDB.put({rows:RAW_DATA,stamp:STAMP,src:SRC});resetPeriodos();setStamp();render();flash("ok","ÚLTIMA BASE ATUA SINCRONIZADA: "+nf(DATA.length)+" CT-E ("+esc(SRC)+").")});
+  if(ev.data.type!=="FAROL_ATR_LOAD_REMOTE_BASE")return;const p=ev.data.payload;if(!p||!Array.isArray(p.rows)||!p.rows.length)return;const curS=(STAMP&&STAMP.d?STAMP.d*1440+(STAMP.t||0):0),remS=(p.stamp&&p.stamp.d?p.stamp.d*1440+(p.stamp.t||0):0);if(RAW_DATA.length&&curS>remS)return;const missingEncD=Boolean(RAW_DATA.length&&!("encD" in (RAW_DATA[0]||{}))&&("encD" in (p.rows[0]||{})));if(RAW_DATA.length&&curS===remS&&SRC===p.src&&p.rows.length===RAW_DATA.length&&!missingEncD)return;RAW_DATA=p.rows;RAW_DATA.forEach(r=>{if(/^SORGO\s*\/\s*DERIVADOS$/i.test(r.prod||""))r.prod="SORGO";r.tom=tomN(r.tom)});if(isCycleActive()){await ensureCycleHistoryInLive(["atua"]);await hydrateCycleArchiveFromLive(false)}applyUserScope();STAMP=p.stamp;SRC=p.src||"ATUA.XLSX";await IDB.put({rows:RAW_DATA,stamp:STAMP,src:SRC});resetPeriodos();setStamp();render();flash("ok","ÚLTIMA BASE ATUA SINCRONIZADA: "+nf(DATA.length)+" CT-E ("+esc(SRC)+").")});
 (async function boot(){
   await ltLoad();
   render();
