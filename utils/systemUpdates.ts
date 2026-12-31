@@ -27,6 +27,20 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2026_12_31_v2_116_131',
+    version: 'v2.116.131',
+    date: '31/12/2026',
+    title: 'Farol ATR: Paleta e Contraste Corrigidos no Seletor "Embarcador"',
+    summary: 'Ajustada a paleta de cores do campo "EMBARCADOR" e das opções do menu suspenso nos temas escuro e claro para eliminar texto escuro sobre fundo escuro.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Menu suspenso de Embarcadores 100% legível nos temas escuro e claro',
+        description: 'Substituído o fundo amarelo com texto preto herdado pelas opções do dropdown por uma paleta harmonizada com o Farol ATR (verde-esmeralda escuro com borda âmbar e texto claro no tema escuro; verde suave com texto escuro no tema claro), com contraste explícito em todas as opções.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_31_v2_116_130',
     version: 'v2.116.130',
     date: '31/12/2026',

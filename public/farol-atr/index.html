@@ -3173,8 +3173,11 @@ body:not(.tv) .f1-gp h3,body:not(.tv) .pn-who h3,body:not(.tv) .eq-tt h2{font-st
 .eq-btn{font-family:var(--ui)!important;border-radius:9px!important;font-weight:700;transition:all .15s ease}
 .eq-btn.gold,.eq-qk button[aria-pressed=true],.eq-gb button[aria-pressed=true]{background:linear-gradient(135deg,#2e7d32 0%,#1f5e24 100%)!important;border-color:#2e7d32!important;color:#fff!important;box-shadow:0 2px 10px rgba(46,125,50,.32)}
 .eq-qk button,.eq-gb button,.eq-tgg button{font-family:var(--ui);font-size:11px;font-weight:700;padding:5px 12px;transition:all .15s ease}
-.eq input,.eq select{background:#0e1611!important;border:1px solid rgba(196,222,200,.15)!important;border-radius:9px!important;font-family:var(--ui)!important;font-size:12.5px!important;padding:7px 10px!important}
-.eq-ansel select{background:linear-gradient(135deg,#f59e0b,#d97706)!important;color:#111!important;border:0!important;font-weight:800!important}
+.eq input,.eq select{background:#0e1611!important;border:1px solid rgba(196,222,200,.15)!important;border-radius:9px!important;font-family:var(--ui)!important;font-size:12.5px!important;padding:7px 10px!important;color-scheme:dark}
+.eq select option,.eq-ansel select option{background-color:#132018!important;color:#f1f6f2!important;font-weight:600}
+.eq select option:checked,.eq-ansel select option:checked{background-color:#1f5e24!important;color:#ffffff!important}
+.eq-ansel select{background:linear-gradient(135deg,#1b2f23 0%,#122118 100%)!important;color:#f8faf8!important;border:1px solid rgba(245,158,11,.55)!important;font-weight:800!important;box-shadow:0 2px 10px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.06)!important;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.eq-ansel select:hover,.eq-ansel select:focus{border-color:#f59e0b!important;background:linear-gradient(135deg,#223b2c 0%,#16291e 100%)!important;outline:none}
 
 /* Cadência / Descargas & Gestão de Lotes */
 .cad-hd,.cad-flt,.cad-card,.cad-spot{border-radius:13px!important;box-shadow:0 6px 20px rgba(0,0,0,.14)}
@@ -3222,8 +3225,11 @@ body.agro .eq-t td{border-bottom-color:#e6ede8!important}
 body.agro .eq-t tbody tr:nth-child(even) td{background:#f9fbf9!important}
 body.agro .eq-t tbody tr:hover td{background:#ebf5ec!important}
 body.agro .eq-t thead tr.eq-tot td{background:#edf5ee!important;color:#143d1a!important}
-body.agro .eq input,body.agro .eq select{background:#f7faf7!important;border-color:#cbd7ce!important;color:#111c14!important}
-body.agro .eq-ansel select{background:linear-gradient(135deg,#1f5e24,#143d1a)!important;color:#fff!important}
+body.agro .eq input,body.agro .eq select{background:#f7faf7!important;border-color:#cbd7ce!important;color:#111c14!important;color-scheme:light}
+body.agro .eq select option,body.agro .eq-ansel select option{background-color:#ffffff!important;color:#111c14!important;font-weight:600}
+body.agro .eq select option:checked,body.agro .eq-ansel select option:checked{background-color:#1f5e24!important;color:#ffffff!important}
+body.agro .eq-ansel select{background:linear-gradient(135deg,#eef6f0 0%,#e1efe4 100%)!important;color:#143d1a!important;border:1px solid rgba(31,94,36,.42)!important;box-shadow:0 1px 4px rgba(16,45,20,.08)!important}
+body.agro .eq-ansel select:hover,body.agro .eq-ansel select:focus{border-color:#1f5e24!important;background:linear-gradient(135deg,#e4f2e7 0%,#d5ead9 100%)!important}
 body.agro .cad-hd,body.agro .cad-flt,body.agro .cad-card,body.agro .cad-spot{box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 22px rgba(16,45,20,.05)}
 body.agro .mt-ms button[aria-pressed=true],body.agro .cf-chips button[aria-pressed="true"],body.agro .cf-tg button[aria-pressed="true"],body.agro .oc-uf{color:#ffffff!important}
 body.agro .f1-col .f1-row:nth-child(1){background:linear-gradient(90deg,#ebf6ed,#ffffff 62%)!important}
