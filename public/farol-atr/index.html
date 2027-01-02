@@ -2668,6 +2668,13 @@ td.pl-mot{max-width:240px;overflow:hidden;text-overflow:ellipsis}
 .f1-cp b{font-weight:700}.f1-cp b.g{color:#7bc67e}.f1-cp b.r{color:#f0a3a3}.f1-cp em{font-style:normal;font-size:.88em;color:var(--f-mu);margin-left:3px}
 .f1-tot-cp{background:rgba(247,148,29,.12);border:1px solid rgba(247,148,29,.35);border-radius:4px;padding:1px 8px;color:#fde68a}
 body.agro .f1-tot-cp{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+.cc-camp-cp{font-style:normal;font-size:10px;font-weight:700;color:#7bc67e;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:1px;letter-spacing:.01em}
+.cc-camp-cp.neg{color:#f0a3a3}
+.cc-camp-sub{font-size:10.5px;font-weight:700;color:#7bc67e;margin-left:6px;letter-spacing:.02em;white-space:nowrap}
+body.agro .cc-camp-cp,body.agro .cc-camp-sub{color:#15803d}
+body.agro .cc-camp-cp.neg{color:#b91c1c}
+body.tv .cc-camp-cp{font-size:.95vh}
+@media (max-width:768px){.cc-camp-cp{font-size:9.5px}.cc-camp-sub{white-space:normal;margin-left:4px}}
 /* ===== CADASTRO DE USUÁRIOS EXCLUSIVOS FAROL ATR ===== */
 .u-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.28);border:1px solid rgba(247,148,29,.45);font-size:11px;font-weight:700;color:#edf4ee;letter-spacing:.03em}
 .u-badge em{font-style:normal;font-size:9.5px;padding:1px 6px;border-radius:99px;background:#f7941d;color:#111;font-weight:800;letter-spacing:.05em}
@@ -4141,25 +4148,37 @@ const PCT_COLS=["pr_tolerancia_de_quebra","pr_dif_frete","pr_margem_resultado"];
 // Recebe a "Planilha 1" crua do Atua.xls e devolve a mesma tabela que o Power Query gera
 function powerQuery(aoa){
   const log=[];
-  let rows=aoa.filter(r=>r&&r[0]!=null&&String(r[0]).trim()!==""); // Linhas Filtradas (Column1 <> null)
-  const hi=rows.findIndex(r=>r.some(c=>String(c??"").trim()==="nr_ordem"));
-  if(hi>0)rows=rows.slice(hi);                                   // cabeçalho = linha que tem nr_ordem
-  if(rows.length<2)throw new Error("A PLANILHA NÃO TEM LINHAS DE DADOS NA COLUNA A.");
-  const hdr=rows[0].map(h=>String(h??"").trim());              // Cabeçalhos Promovidos
+  const hi=aoa.findIndex(r=>Array.isArray(r)&&r.some(c=>String(c??"").trim()==="nr_ordem"));
+  if(hi<0)throw new Error("CABEÇALHO (nr_ordem) NÃO ENCONTRADO NO ARQUIVO. CONFIRA SE É O ATUA.XLS EXPORTADO DO SISTEMA.");
+  const hdr=aoa[hi].map(h=>String(h??"").trim());              // Cabeçalhos Promovidos
   const H={};hdr.forEach((h,i)=>{if(h&&!(h in H))H[h]=i});
   const need=["nr_ordem","nm_usuario_ordem","dt_emissao","dt_embarque","vl_frete_empresa"];
   const miss=need.filter(c=>!(c in H));
   if(miss.length)throw new Error("COLUNAS NÃO ENCONTRADAS NO ARQUIVO: "+miss.join(", ")+". CONFIRA SE É O ATUA.XLS EXPORTADO DO SISTEMA.");
   log.push("CABEÇALHO PROMOVIDO ("+hdr.length+" COLUNAS)");
   const g=(r,c)=>c in H?r[H[c]]:null;
+  const rows=aoa.slice(hi+1).filter(r=>{
+    if(!Array.isArray(r))return false;
+    const ordRaw=g(r,"nr_ordem")??r[0];
+    if(ordRaw!=null&&String(ordRaw).trim()!=="")return true;
+    // Mantém CT-es complementares mesmo sem nº de ordem (emitidos avulsos)
+    const tp=String(g(r,"id_tipo")??"").toUpperCase();
+    if(!/COMPLEMENT/i.test(tp))return false;
+    const hasDate=Boolean(pDate(g(r,"dt_emissao"))||pDate(g(r,"dt_embarque")));
+    const hasDoc=String(g(r,"nr_ctrc")??"").trim()!=="";
+    const hasVal=Boolean((pNum(g(r,"vl_base_empresa"))||0)!==0||(pNum(g(r,"vl_frete_empresa"))||0)!==0);
+    return hasDate&&(hasDoc||hasVal);
+  });
+  if(!rows.length)throw new Error("A PLANILHA NÃO TEM LINHAS DE DADOS NA COLUNA A.");
   const out=[];
   const validEncDate=v=>{const d=pDate(v);return(d&&d.d>=18262&&d.d<=29584)?d:null};
-  for(let i=1;i<rows.length;i++){
+  for(let i=0;i<rows.length;i++){
     const r=rows[i];
     const o={};
     for(const c of hdr)if(c)o[c]=r[H[c]];
     // tipos de data / hora
-    const de=pDate(g(r,"dt_emissao")), db=pDate(g(r,"dt_embarque"));
+    const isCompRaw=/COMPLEMENT/i.test(String(g(r,"id_tipo")??""));
+    const db=pDate(g(r,"dt_embarque")), de=pDate(g(r,"dt_emissao"))||(isCompRaw?db:null);
     o.dt_emissao_oc=de; o.dt_embarque_cte=db;                  // Colunas Renomeadas1
     o.hora_emissao_oc=de?String(Math.floor(de.t/60)).padStart(2,"0")+":"+String(de.t%60).padStart(2,"0"):null;
     const encCte=validEncDate(r[23])||validEncDate(g(r,"dt_encerramento")??g(r,"dt_entrega")??g(r,"dt_baixa")??g(r,"dt_descarga")??g(r,"dt_chegada")??g(r,"dt_recebimento")??g(r,"dt_canhoto"));
@@ -4185,15 +4204,17 @@ const tomN=t=>/AGROMERCANTIL/i.test(t||"")?"AGROMERCANTIL":t;
 function norm(o){
   const s=v=>v==null?"":String(v).trim();
   const de=o.dt_emissao_oc, db=o.dt_embarque_cte;
+  const tipo=s(o.id_tipo), fe=pNum(o.vl_frete_empresa)||0, fpRaw=pNum(o.vl_base_empresa);
+  const fp=(fpRaw!=null&&fpRaw!==0)?fpRaw:(/COMPLEMENT/i.test(tipo)?fe:0);
   return{
     o:s(o.nr_ordem), u:tr(o.nm_usuario_ordem), de:de?de.d:0, dem:de?de.t:0, db:db?db.d:0,
-    fe:pNum(o.vl_frete_empresa)||0, fm:pNum(o.vl_frete_motorista)||0, fpm:pNum(o.vl_frete_pedagio_motorista)||0,
+    fe, fm:pNum(o.vl_frete_motorista)||0, fpm:pNum(o.vl_frete_pedagio_motorista)||0,
     pr:pNum(o.pr_dif_frete)||0, rs:pNum(o.vl_resultado)||0, kg:pNum(o.vl_peso_cte)||0,
     enq:s(o.id_enquadramento_proprietario_antt).toUpperCase(), tom:tomN(s(o.nm_pessoa_tomador)), pag:s(o.nm_pessoa_pagador),
     cat:s(o.nm_categoria), eix:s(o.nr_eixo), uf:s(o.ds_uf_origem), prod:s(o.nm_produto).replace(/^SORGO\s*\/\s*DERIVADOS$/i,"SORGO"), own:s(o.nm_pessoa_proprietario_veiculo_posse),
-    pl:s(o.ds_placa), sit:s(o.id_situacao_cte), tipo:s(o.id_tipo), ctrc:s(o.nr_ctrc), cori:s(o.nm_cidade_origem),
+    pl:s(o.ds_placa), sit:s(o.id_situacao_cte), tipo, ctrc:s(o.nr_ctrc), cori:s(o.nm_cidade_origem),
     cdes:s(o.nm_cidade_destino), ufd:s(o.ds_uf_destino), dest:s(o.id_destino_mercadoria),
-    fp:pNum(o.vl_base_empresa)||0, km:pNum(o.vl_km_rodado)||0, plc:s(o.ds_placa_carreta), plc2:s(o.ds_placa_carreta2??o.ds_placa_carreta_2??o.ds_placa_segunda_carreta??o.ds_placa_carreta_ii), prop:s(o.id_proprietario_veiculo).toUpperCase(), srv:s(o.ds_servico).toUpperCase(), tcg:s(o.nm_tipo_carga), fil:s(o.nm_agencia_ordem??o.nm_agencia).toUpperCase(),
+    fp, km:pNum(o.vl_km_rodado)||0, plc:s(o.ds_placa_carreta), plc2:s(o.ds_placa_carreta2??o.ds_placa_carreta_2??o.ds_placa_segunda_carreta??o.ds_placa_carreta_ii), prop:s(o.id_proprietario_veiculo).toUpperCase(), srv:s(o.ds_servico).toUpperCase(), tcg:s(o.nm_tipo_carga), fil:s(o.nm_agencia_ordem??o.nm_agencia).toUpperCase(),
     mot:s(o.nm_pessoa_motorista),sin:s(o.id_sintegra??o.ID_SINTEGRA),
     encD:o._encD||0,encT:o._encT>=0?o._encT:-1
   };
@@ -4256,7 +4277,8 @@ const tn=r=>r.kg/1000;
 const sum=(a,f)=>{let s=0;for(const x of a)s+=f(x);return s};
 const mcf=a=>{let n=0,d=0;for(const r of a){n+=r.fe*r.pr;d+=r.fe}return d?n/d:0};
 const isComp=r=>/COMPLEMENT/i.test(r&&r.tipo||"");
-const compStats=(rows,totG)=>{const rs=rows.filter(isComp),n=rs.length,G=sum(rs,r=>r.fp||0),fe=sum(rs,r=>r.fe||0),res=sum(rs,r=>r.rs||0),base=totG!=null?totG:sum(rows,r=>r.fp||0);return{n,G,fe,res,pctG:dv(G,base)}};
+const fatVal=r=>{if(!r)return 0;const fp=r.fp||0;return fp?fp:(isComp(r)?(r.fe||0):0)};
+const compStats=(rows,totG)=>{const rs=rows.filter(isComp),n=rs.length,G=sum(rs,fatVal),fe=sum(rs,r=>r.fe||0),res=sum(rs,r=>r.rs||0),base=totG!=null?totG:sum(rows,fatVal);return{n,G,fe,res,pctG:dv(G,base)}};
 const ords=a=>uniq(a.filter(r=>r.o&&!isComp(r)).map(r=>r.o));
 const catOf=c=>{const u=up(c);if(!u)return"(sem categoria)";if(u.startsWith("NAO ASSOCIADO"))return"TERCEIRO";if(u.startsWith("ASSOCIADO - AGREGADO"))return"AGREGADO";return c.trim()};
 const isPF=r=>r.enq==="TAC";
@@ -4274,7 +4296,7 @@ const nextM=m=>eom(m)+1;
 const pL=s=>tr(s).toUpperCase();
 function plateSet(a,b){const s=new Set();for(const r of DATA)if(r.db>=a&&r.db<b&&r.pl)s.add(pL(r.pl));return s}
 function comRows(){const C=CFG.com;const band=fm=>{for(const b of C.bands)if(fm<=b[0])return b;return C.bands[C.bands.length-1]};
-  for(const r of DATA){const fp=r.fp||0,fm=r.fm||0,b=band(fm),ex=up(r.dest)==="EXPORTAÇÃO"?C.mExp:1,mg=(fp-fm-fp*C.desc)*ex;r.cA=mg*b[1];r.cB=mg*b[2];r.f1=fp*C.pF1;r.f2=fp*C.pF2}}
+  for(const r of DATA){const fp=fatVal(r),fm=r.fm||0,b=band(fm),ex=up(r.dest)==="EXPORTAÇÃO"?C.mExp:1,mg=(fp-fm-fp*C.desc)*ex;r.cA=mg*b[1];r.cB=mg*b[2];r.f1=fp*C.pF1;r.f2=fp*C.pF2}}
 const gate=(cam,G,a,b,c,d)=>{const C=CFG.com;return[cam>=C.tA?a:0,cam>=C.tB?b:0,G>=C.f1&&(C.reqCam!=="SIM"||cam>=C.tA)?c:0,G>=C.f2&&(C.reqCam!=="SIM"||cam>=C.tB)?d:0]};
 const critOf=v=>{const m=Math.max(...v);return m<=0?"Sem comissão":LBLC[v.indexOf(m)]};
 const bonusOf=(pn,cam)=>cam&&pn/cam>=CFG.com.minPl?pn*CFG.com.bonusPl:0;
@@ -4289,7 +4311,7 @@ function monthStats(M1){
   for(const r of DATA){if(!r.u||r.db<M1||r.db>=E)continue;tRv+=r.fe;const isN=r.pl&&!old.has(pL(r.pl));if(isN)tPl.add(pL(r.pl));
     const x=by.get(r.u)||get(r.u);if(!isComp(r))x.cam.add(r.o);x.rv+=r.fe;if(isN)x.pls.add(pL(r.pl))}
   const calc=a=>{const x=by.get(a)||{a,rows:[],cam:new Set(),pls:new Set(),rv:0};const s=f=>sum(x.rows,r=>r[f]||0);
-    const cA=s("cA"),cB=s("cB"),f1=s("f1"),f2=s("f2"),G=s("fp"),O=s("rs"),t=sum(x.rows,tn),cam=x.cam.size,pn=x.pls.size;
+    const cA=s("cA"),cB=s("cB"),f1=s("f1"),f2=s("f2"),G=sum(x.rows,fatVal),O=s("rs"),t=sum(x.rows,tn),cam=x.cam.size,pn=x.pls.size;
     const v=gate(cam,G,cA,cB,f1,f2),Q=Math.max(...v)+bonusOf(pn,cam);
     const camP=Math.round(cam*k),pnP=Math.round(pn*k),GP=G*k,raw=[cA*k,cB*k,f1*k,f2*k],vP=gate(camP,GP,...raw),QP=Math.max(...vP)+bonusOf(pnP,camP);
     return{a,cam,pn,G,O,t,v,Q,crit:critOf(v),camP,GP,raw,vP,QP,critP:critOf(vP),rv:x.rv}};
@@ -4304,7 +4326,7 @@ function yearStats(Y){
   const J=dnum(Y,1,1),N=dnum(Y+1,1,1),A=new Map(),C=CFG.com;
   for(const r of DATA){if(!r.u||r.de<J||r.de>=N)continue;const m=dparts(r.de)[1]-1;let x=A.get(r.u);
     if(!x){x=Array.from({length:12},()=>({o:new Set(),cA:0,cB:0,f1:0,f2:0,fp:0}));A.set(r.u,x)}
-    const c=x[m];if(!isComp(r))c.o.add(r.o);c.cA+=r.cA;c.cB+=r.cB;c.f1+=r.f1;c.f2+=r.f2;c.fp+=r.fp||0}
+    const c=x[m];if(!isComp(r))c.o.add(r.o);c.cA+=r.cA;c.cB+=r.cB;c.f1+=r.f1;c.f2+=r.f2;c.fp+=fatVal(r)}
   const by={};for(const[a,x]of A){const ne=x.map(c=>c.o.size),com=x.map((c,i)=>{const n=ne[i],ct=n>=C.tB?c.cB:n>=C.tA?c.cA:0,
       x1=c.fp>=C.f1&&(C.reqCam!=="SIM"||n>=C.tA)?c.f1:0,x2=c.fp>=C.f2&&(C.reqCam!=="SIM"||n>=C.tB)?c.f2:0;return Math.max(ct,x1,x2)});
     by[a]={ne,com,tot:com.reduce((s,v)=>s+v,0)}}
@@ -4340,7 +4362,7 @@ function viewProd(){
   if(!isAno){const x=isT?MS.team:MS.calc(an),per=MS.per;
     S={Q:x.Q,crit:x.crit,closed:MS.closed,QP:MS.closed?x.Q:x.QP,critP:x.critP,cam:x.cam,camP:MS.closed?x.cam:x.camP,G:x.G,GP:MS.closed?x.G:x.GP,pn:x.pn,O:x.O,
       sim:MS.closed?x.v:(isT?x.vP:x.raw),dd:MS.d,da:MS.D,rank:1+per.filter(p=>p.Q>x.Q).length,nA:per.length,avg:dv(sum(per,p=>p.Q),per.length),pc:dv(x.rv,C.f1*n)};
-  }else{const dd=P1-J,da=dnum(Y+1,1,1)-J,yr=DATA.filter(r=>r.de>=J&&r.de<P1&&(isT?r.u:r.u===an)),G=sum(yr,r=>r.fp||0),O=sum(yr,r=>r.rs);
+  }else{const dd=P1-J,da=dnum(Y+1,1,1)-J,yr=DATA.filter(r=>r.de>=J&&r.de<P1&&(isT?(r.u||isComp(r)):r.u===an)),G=sum(yr,fatVal),O=sum(yr,r=>r.rs);
     const cam=camsY.reduce((s,v)=>s+v,0),old=plateSet(edate(J,-CFG.lookback),J);
     const pn=uniq(DATA.filter(r=>r.db>=J&&r.db<P1&&(isT?r.u:r.u===an)&&r.pl&&!old.has(pL(r.pl))).map(r=>pL(r.pl)));
     const tots=YS.names.map(a=>YS.by[a].tot);
@@ -4355,7 +4377,7 @@ function viewProd(){
   const ufT={};for(const r of pr)if(r.uf)ufT[r.uf]=(ufT[r.uf]||0)+tn(r);const tTot=sum(pr,tn);
   const ufs=Object.entries(ufT).sort((a,b)=>b[1]-a[1]).slice(0,7);
   const ag=prE.filter(r=>/AGROMERCANTIL/i.test(r.tom)),te=prE.filter(r=>!/AGROMERCANTIL/i.test(r.tom));
-  const agC=ords(ag),teC=ords(te),agF=sum(ag,r=>r.fp||0),teF=sum(te,r=>r.fp||0),agP=dv(agC,agC+teC);
+  const agC=ords(ag),teC=ords(te),agF=sum(ag,fatVal),teF=sum(te,fatVal),agP=dv(agC,agC+teC);
   const ex={};for(const r of pr){const e=tr(r.eix);if(!e)continue;(ex[e]=ex[e]||new Set()).add(r.o)}
   const exL=Object.entries(ex).map(([e,s])=>[e,s.size]).sort((a,b)=>b[1]-a[1]),exT=sum(exL,x=>x[1]);
   const pnP=dv(S.pn,S.cam);
@@ -4406,14 +4428,16 @@ function viewProd(){
   // faixa de caminhões por período (igual à aba EMBARCADOR): ordens únicas pela data de embarque, R$ pelo frete da emissão
   const camStrip=(()=>{const TD=todayN();if(!TD)return "";
     const M0=isAno?J:M1,MEe=isAno?dnum(Y,12,31):ME-1,D0=Math.min(TD,MEe),curM=isAno?dparts(TD)[0]===Y:M1===som(TD),wk=[];
-    const ok=r=>r.u&&match(r);
+    const ok=r=>r.u&&match(r),fatOk=r=>ok(r)||(isT&&isComp(r)&&!r.u);
     const cnt=(x,y)=>{const o=new Set();for(const r of DATA)if(r.db>=x&&r.db<=y&&ok(r)&&!isComp(r))o.add(r.o);return o.size};
-    const fat=(x,y)=>{let g=0;for(const r of DATA)if(r.de>=x&&r.de<=y&&ok(r))g+=r.fp||0;return g};
+    const fat=(x,y)=>{let g=0;for(const r of DATA)if(r.de>=x&&r.de<=y&&fatOk(r))g+=fatVal(r);return g};
+    const compOf=(x,y)=>{let n=0,g=0;for(const r of DATA)if(r.de>=x&&r.de<=y&&fatOk(r)&&isComp(r)){n++;g+=fatVal(r)}return{n,g}};
     if(isAno){for(let m=1;m<=12;m++){const s=dnum(Y,m,1);wk.push([MESC[m-1],s,nextM(s)-1,1])}}
     else for(let s=M0,k=1;s<=MEe;k++){const[a,b,c]=dparts(s),e=Math.min(MEe,s+6-(new Date(a,b-1,c).getDay()+0)%7);wk.push([`SEMANA ${k} · ${String(dparts(s)[2]).padStart(2,"0")}–${String(dparts(e)[2]).padStart(2,"0")}`,s,e,1]);s=e+1}
     const P=[["ONTEM",TD-1,TD-1,0,!curM],["HOJE",TD,TD,0,!curM],...wk,[isAno?"ANO "+Y:MESL[mi-1],M0,D0,2]];
-    return `<div class="pd-camp" style="grid-template-columns:repeat(${P.length},minmax(0,1fr))">${P.map(([l,x,y,w,z])=>{const fut=!z&&x>D0,cur=w===1&&x<=D0&&D0<=y,c=fut||z?0:cnt(x,Math.min(y,D0)),g=fut||z?0:fat(x,Math.min(y,D0));
-      return `<span class="cc-camp-i${cur?" cur":""}${fut?" fut":""}" title="${dfmt(x)}${x!==y?" a "+dfmt(y):""}"><small>${l}</small><b>${fut?"—":(!z&&!isAno&&l!=="ONTEM"?camCmp(ok,x,y,D0,w):"")+nf(c)+" 🚛"}</b>${fut||z?"":`<em class="cc-camp-f">${g?kM(g):"R$ 0"}</em><em class="cc-camp-k">TM ${c?brl(g/c,0):"—"}</em>`}</span>`}).join("")}</div>`})();
+    return `<div class="pd-camp" style="grid-template-columns:repeat(${P.length},minmax(0,1fr))">${P.map(([l,x,y,w,z])=>{const fut=!z&&x>D0,cur=w===1&&x<=D0&&D0<=y,eD=Math.min(y,D0),c=fut||z?0:cnt(x,eD),g=fut||z?0:fat(x,eD),cp=fut||z?{n:0,g:0}:compOf(x,eD);
+      const tip=`${dfmt(x)}${x!==y?" a "+dfmt(y):""}`+(fut||z||!g?"":` · Fat. ${brl(g,2)}`+(cp.n?` (inclui ${nf(cp.n)} CT-e${cp.n===1?"":"s"} compl.: ${cp.g>=0?"+":"−"}${brl(Math.abs(cp.g),2)} · normais ${brl(g-cp.g,2)})`:""));
+      return `<span class="cc-camp-i${cur?" cur":""}${fut?" fut":""}" title="${tip}"><small>${l}</small><b>${fut?"—":(!z&&!isAno&&l!=="ONTEM"?camCmp(ok,x,y,D0,w):"")+nf(c)+" 🚛"}</b>${fut||z?"":`<em class="cc-camp-f">${g?kM(g):"R$ 0"}</em><em class="cc-camp-k">TM ${c?brl(g/c,0):"—"}</em>${cp.n?`<em class="cc-camp-cp${cp.g<0?" neg":""}">${cp.g>=0?"+":"−"}${kM(Math.abs(cp.g)).replace("R$ ","")} compl.</em>`:""}`}</span>`}).join("")}</div>`})();
   const html=`<section class="emb" id="pgav">
    <div class="eb-r1">
      ${isT?"":avatar(an,"eb-av")}<span class="eb-sl">👤 SELECIONE O EMBARCADOR ▶</span>
@@ -4512,14 +4536,14 @@ const BR_MAP={"RR":{"d":"M301,15 L296,15 L296,17 L291,22 L278,29 L272,31 L266,30
 const UF_LBL={"RR":[280,52],"AP":[423,69],"AM":[224,151],"PA":[404,169],"MA":[518,165],"CE":[604,166],"PI":[557,210],"PE":[599,213],"TO":[473,250],"BA":[571,272],"MT":[364,286],"RO":[255,247],"AC":[169,242],"GO":[431,343],"MS":[379,384],"MG":[531,356],"SP":[466,416],"PR":[420,457],"SC":[445,497],"RS":[402,531]};
 
 function tomPanel(M1,k,E,only){const nw=n=>({n,o:new Set(),G:0,fe:0,pw:0,kg:0,J:{o:new Set(),fe:0,pw:0,G:0},F:{o:new Set(),fe:0,pw:0,G:0}}),A={AG:nw("AGROMERCANTIL"),OT:nw("OUTROS")};
-  for(const r of DATA){if(!r.u||(only&&!only.has(r.u)))continue;const x=A[tomN(r.tom)==="AGROMERCANTIL"?"AG":"OT"],y=isPF(r)?x.F:x.J;if(r.db>=M1&&r.db<E&&!isComp(r)){x.o.add(r.o);y.o.add(r.o)}if(r.de>=M1&&r.de<E){x.G+=r.fp||0;x.fe+=r.fe;x.pw+=r.fe*r.pr;x.kg+=r.kg;y.fe+=r.fe;y.pw+=r.fe*r.pr;y.G+=r.fp||0}}
+  for(const r of DATA){if(!r.u||(only&&!only.has(r.u)))continue;const x=A[tomN(r.tom)==="AGROMERCANTIL"?"AG":"OT"],y=isPF(r)?x.F:x.J;if(r.db>=M1&&r.db<E&&!isComp(r)){x.o.add(r.o);y.o.add(r.o)}if(r.de>=M1&&r.de<E){const fv=fatVal(r);x.G+=fv;x.fe+=r.fe;x.pw+=r.fe*r.pr;x.kg+=r.kg;y.fe+=r.fe;y.pw+=r.fe*r.pr;y.G+=fv}}
   const L=[A.AG,A.OT].map(x=>({...x,cam:Math.round(x.o.size*k),G:x.G*k,kg:x.kg*k,m:dv(x.pw,x.fe)})),tG=sum(L,x=>x.G),tC=sum(L,x=>x.cam),tK=sum(L,x=>x.kg),mt=CFG.atr.metaMCF||.11,cl=m=>m>=mt?"g":m>=mt-.02?"y":"r";
   const row=(l,v,p)=>`<div class="tm-r tm-i"><small>${l}</small><b>${v}</b><em>${pct(p,0)}</em><span class="tm-b"><i style="width:${Math.min(100,p*100)}%"></i></span></div>`;
   return `<div class="uf-card tm-p"><div class="cl10-h">🏢 TOMADOR · % DO MÊS</div>${L.map(x=>`<div class="tm-c"><div class="tm-n">${x.n}</div><div class="tm-m ${cl(x.m)}"><small>% MCF</small><b>${x.fe?pct(x.m):"—"}</b></div>${row("FAT.",kM(x.G),dv(x.G,tG))}${row("CAM.",nf(x.cam),dv(x.cam,tC))}<div class="tm-pq"><small></small><small>CAM.</small><small>% CAM.</small><small>% MCF</small>${[["PJ",x.J,CFG.com.mPJ||.08],["PF",x.F,CFG.com.mPF||.12]].map(([l,y,m])=>{const c=y.o.size,mm=dv(y.pw,y.fe),cc=mm>=m?"g":mm>=m-.02?"y":"r";return `<b class="tm-pl">${l}</b><b>${nf(Math.round(c*k))}</b><b>${pct(dv(c,x.o.size),0)}</b><em class="${y.fe?cc:""}">${y.fe?pct(mm):"—"}</em>`}).join("")}</div></div>`).join("")}</div>`}
 function ufMap(M1,k,E0,only,extra,tom){
   const E=E0||nextM(M1),agg={};
   for(const r of DATA){const u=tr(r.uf).toUpperCase();if(!u||!r.u||(only&&!only.has(r.u)))continue;const x=agg[u]=agg[u]||{o:new Set(),G:0,fe:0,fm:0,kg:0,rs:0,pw:0};
-    if(r.db>=M1&&r.db<E&&!isComp(r))x.o.add(r.o);if(r.de>=M1&&r.de<E){x.G+=r.fp||0;x.fe+=r.fe;x.fm+=r.fm;x.kg+=r.kg;x.rs+=r.rs;x.pw+=r.fe*r.pr}}
+    if(r.db>=M1&&r.db<E&&!isComp(r))x.o.add(r.o);if(r.de>=M1&&r.de<E){x.G+=fatVal(r);x.fe+=r.fe;x.fm+=r.fm;x.kg+=r.kg;x.rs+=r.rs;x.pw+=r.fe*r.pr}}
   const L=Object.entries(agg).map(([u,x])=>({u,cam:Math.round(x.o.size*k),G:x.G*k,fe:x.fe*k,fm:x.fm*k,kg:x.kg*k,rs:x.rs*k,pw:x.pw*k})).filter(x=>x.cam||x.G).sort((a,b)=>b.G-a.G);
   const tKg=L.reduce((a,x)=>a+x.kg,0),by=Object.fromEntries(L.map(x=>[x.u,x])),mx=Math.max(1,...L.map(x=>x.G)),tG=sum(L,x=>x.G),tC=sum(L,x=>x.cam);
   const grn=t=>{const a=[178,222,168],b=[46,139,62];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(",")})`};
@@ -4560,13 +4584,13 @@ function f1Board(rows0,prev,M1,st,proj){
   // HOJE / ONTEM: último dia com ordens no período e o dia anterior com ordens
   const EE=st.E||nextM(M1),GLD=DATA.reduce((m,r)=>r.de>m?r.de:m,0);let LD=0,PD=0;
   for(const r of DATA)if(r.de>=M1&&r.de<EE&&r.de>LD)LD=r.de;for(const r of DATA)if(r.de>=M1&&r.de<EE&&r.de<LD&&r.de>PD)PD=r.de;
-  const dayOf=d=>{const m={};if(!d)return m;for(const r of DATA){if(!r.u)continue;const x=m[r.u]=m[r.u]||{G:0,o:new Set()};if(r.de===d)x.G+=r.fp||0;if(r.db===d&&!isComp(r))x.o.add(r.o)}for(const k in m)m[k].cam=m[k].o.size;return m};
+  const dayOf=d=>{const m={};if(!d)return m;for(const r of DATA){if(!r.u)continue;const x=m[r.u]=m[r.u]||{G:0,o:new Set()};if(r.de===d)x.G+=fatVal(r);if(r.db===d&&!isComp(r))x.o.add(r.o)}for(const k in m)m[k].cam=m[k].o.size;return m};
   const DH=dayOf(LD),DO=dayOf(PD),lbH=LD?(LD===GLD?"HOJE":dfmt(LD).slice(0,5)):"HOJE",lbO=LD&&LD===GLD&&PD?"ONTEM":dfmt(PD).slice(0,5);
   const sk=v=>kM(v).replace("R$ ","");
   const VT={};{const seen=new Set();for(const r of DATA){if(!r.u||!r.db||r.db<M1||r.db>=EE||isComp(r)||seen.has(r.o))continue;seen.add(r.o);const x=VT[r.u]=VT[r.u]||{n:0,m:{}};const k=EIXO[+r.eix]||"OUTROS";x.m[k]=(x.m[k]||0)+1;x.n++}}
   const PP={};for(const r of DATA){if(!r.u||!r.de||r.de<M1||r.de>=EE||!r.enq)continue;const x=PP[r.u]=PP[r.u]||{pf:{n:0,d:0,kg:0},pj:{n:0,d:0,kg:0},ag:{n:0,d:0,kg:0}};const g=isPF(r)?x.pf:x.pj;g.n+=r.fe*r.pr;g.d+=r.fe;g.kg+=r.kg;if(catOf(r.cat)==="AGREGADO"){x.ag.n+=r.fe*r.pr;x.ag.d+=r.fe;x.ag.kg+=r.kg}}
-  const TKE={};{for(const r of DATA){if(!r.u||!r.de||r.de<M1||r.de>=EE)continue;const x=TKE[r.u]=TKE[r.u]||{fe:0,o:new Set()};x.fe+=r.fe||0;x.G=(x.G||0)+(r.fp||0);x.kg=(x.kg||0)+(r.kg||0);if(!isComp(r))x.o.add(r.o)}}
-  const CP={};{const us=new Set(rows0.map(r=>r.x.a)),gt={};for(const r of DATA){if(!us.has(r.u)||!r.de||r.de<M1||r.de>=EE)continue;gt[r.u]=(gt[r.u]||0)+(r.fp||0);if(!isComp(r))continue;const x=CP[r.u]=CP[r.u]||{n:0,G:0,res:0};x.n++;x.G+=r.fp||0;x.res+=r.rs||0}for(const u in CP)CP[u].pctG=dv(CP[u].G,gt[u]||0)}
+  const TKE={};{for(const r of DATA){if(!r.u||!r.de||r.de<M1||r.de>=EE)continue;const x=TKE[r.u]=TKE[r.u]||{fe:0,o:new Set()};x.fe+=r.fe||0;x.G=(x.G||0)+fatVal(r);x.kg=(x.kg||0)+(r.kg||0);if(!isComp(r))x.o.add(r.o)}}
+  const CP={};{const us=new Set(rows0.map(r=>r.x.a)),gt={};for(const r of DATA){if(!us.has(r.u)||!r.de||r.de<M1||r.de>=EE)continue;const fv=fatVal(r);gt[r.u]=(gt[r.u]||0)+fv;if(!isComp(r))continue;const x=CP[r.u]=CP[r.u]||{n:0,G:0,res:0};x.n++;x.G+=fv;x.res+=r.rs||0}for(const u in CP)CP[u].pctG=dv(CP[u].G,gt[u]||0)}
   const cpCell=a=>{const c=CP[a];if(!c||!c.n)return "";const sg=c.G>=0?"+":"−";return `<span class="f1-k f1-cp" title="CT-es complementares somam no faturamento e resultado, sem impactar no número de ordens (${nf(c.n)} CT-e · LL ${brl(c.res,0)})"><small>🧾 COMPLEM. (${c.n} · 0 ORD.)</small><b class="${c.G>=0?"g":"r"}">${sg}${kM(Math.abs(c.G))}</b> <em>${pct(c.pctG)} fat.</em></span>`};
   const tkNm=a=>{const t=TKE[a],n=t?t.o.size:0;return `<span class="f1-tkn"><i>|</i>TICKET MÉDIO <b>${n?brl(dv(t.G,n),0):"—"}</b><i>|</i>TICKET EMPRESA/t <b>${t&&t.kg?brl(dv(t.fe,t.kg/1000),2):"—"}</b></span>`};
   const ppCell=a=>{const x=PP[a];if(!x)return `<span class="f1-k f1-pp"><span class="pp1"><span class="pps"><small>% MCF</small> —</span></span></span>`;const kg=x.pf.kg+x.pj.kg,m=CFG.atr.metaMCF||.11,c=(v,mt)=>v>=mt?"g":v>=mt-.02?"y":"r";
@@ -4611,7 +4635,8 @@ function f1Board(rows0,prev,M1,st,proj){
   rows0.filter(r=>r.cam<=0).forEach(r=>msgs.push(`🚩 ${fnm(r.x.a)} AINDA SEM CARREGAMENTO NO ${PER}`));
   if(!msgs.length)msgs.push(`📅 TEMPORADA ${dparts(M1)[0]} · AGUARDANDO PRIMEIROS CARREGAMENTOS DE ${YR?YR:MESL[dparts(M1)[1]-1]+"/"+dparts(M1)[0]}`);
   const tick=msgs.map(m=>`<span>${esc(m)}</span>`).join("");
-  const totG=sum(rows0,r=>r.G),totC=sum(rows0,r=>r.cam);
+  const unCompG=sum(DATA.filter(r=>isComp(r)&&!r.u&&r.de>=M1&&r.de<EE),fatVal);
+  const totG=sum(rows0,r=>r.G)+unCompG*kp,totC=sum(rows0,r=>r.cam);
   const dd=Math.min(st.d,st.D),fr=dd/st.D,rest=Math.max(0,st.D-dd),mC=C.tA;
   const eG=C.f1*fr,eC=mC*fr;
   const pdG=C.f1/st.D,pdC=mC/st.D;
@@ -4640,8 +4665,8 @@ function f1Board(rows0,prev,M1,st,proj){
       return `<div class="f1-sem ${q}" title="Meta Tabela A para todos"><div class="f1-sl"><i class="r"></i><i class="y"></i><i class="g"></i></div>
        <div class="f1-st"><small>META TABELA A · ${nf(CFG.com.tA)} CAM. × ${N}</small><b>${tx}</b><em>${!N?"SEM CARREGAMENTOS NO PERÍODO":`${proj?"PROJETADO":"FEITO"} ${nf(cm)} · ${proj?"":"DEVERIA "+nf(dev,0)+" · "}META ${nf(mt,0)} CAM.`}</em></div></div>`})()}</div>
    </div>
-   <div class="f1-sub"><div class="f1-tot"><span><b>${kM(totG)}</b> FATURADOS</span><span><b>${nf(totC)}</b> CAMINHÕES</span>${(()=>{const us=new Set(rows0.map(r=>r.x.a));let fe=0,fm=0,kg=0;for(const r of DATA)if(us.has(r.u)&&r.de>=M1&&r.de<EE){fe+=r.fe;fm+=r.fm;kg+=r.kg}fe*=kp;fm*=kp;kg*=kp;
-      return `<span>TICKET MÉDIO <b>${brl(dv(totG,totC),0)}</b></span><span>TICKET EMPRESA <b>${brl(dv(fe,totC),0)}</b></span><span>TICKET MOTORISTA <b>${brl(dv(fm,totC),0)}</b></span><span>EMPRESA/t <b>${brl(dv(fe,kg/1000),2)}</b></span><span>MOTORISTA/t <b>${brl(dv(fm,kg/1000),2)}</b></span><span class="f1-tot-h">${lbH} <b>${nf(rows0.reduce((t,r)=>t+((DH[r.x.a]||{}).cam||0),0))}</b> CAM. · <b>${kM(rows0.reduce((t,r)=>t+((DH[r.x.a]||{}).G||0),0))}</b></span>${(()=>{const cp=compStats(DATA.filter(r=>us.has(r.u)&&r.de>=M1&&r.de<EE),totG);return cp.n?`<span class="f1-tot-cp" title="CT-es complementares somam no faturamento e no resultado, mas não impactam no número de ordens">🧾 COMPLEMENTARES <b>${nf(cp.n)} CT-E · ${cp.G>=0?"+":"−"}${kM(Math.abs(cp.G))}</b> (${pct(cp.pctG)} FAT. · LL ${cp.res>=0?"+":"−"}${kM(Math.abs(cp.res))} · 0 ORDENS)</span>`:""})()}${(()=>{const tk=dv(fe,totC),mn=tk?Math.ceil(C.f1/tk):0;return mn?`<span class="f1-tot-m" title="Faturamento meta ${kM(C.f1)} ÷ ticket empresa ${brl(tk,0)}">CAMINHÕES MÍNIMO POR EMBARCADOR PARA META ${C.f1>=1e6?nf(C.f1/1e6,2).replace(/,00$/,"")+" MI":nf(C.f1/1000,0)+" MIL"} = <b>${nf(mn)}</b>/${PER} OU <b>${nf(mn/st.D,1)}</b> POR DIA</span>`:""})()}`})()}</div></div>
+   <div class="f1-sub"><div class="f1-tot"><span><b>${kM(totG)}</b> FATURADOS</span><span><b>${nf(totC)}</b> CAMINHÕES</span>${(()=>{const us=new Set(rows0.map(r=>r.x.a)),fatOk=r=>us.has(r.u)||(isComp(r)&&!r.u);let fe=0,fm=0,kg=0;for(const r of DATA)if(fatOk(r)&&r.de>=M1&&r.de<EE){fe+=r.fe;fm+=r.fm;kg+=r.kg}fe*=kp;fm*=kp;kg*=kp;
+      return `<span>TICKET MÉDIO <b>${brl(dv(totG,totC),0)}</b></span><span>TICKET EMPRESA <b>${brl(dv(fe,totC),0)}</b></span><span>TICKET MOTORISTA <b>${brl(dv(fm,totC),0)}</b></span><span>EMPRESA/t <b>${brl(dv(fe,kg/1000),2)}</b></span><span>MOTORISTA/t <b>${brl(dv(fm,kg/1000),2)}</b></span><span class="f1-tot-h">${lbH} <b>${nf(rows0.reduce((t,r)=>t+((DH[r.x.a]||{}).cam||0),0))}</b> CAM. · <b>${kM(rows0.reduce((t,r)=>t+((DH[r.x.a]||{}).G||0),0))}</b></span>${(()=>{const cp=compStats(DATA.filter(r=>fatOk(r)&&r.de>=M1&&r.de<EE),totG);return cp.n?`<span class="f1-tot-cp" title="CT-es complementares somam no faturamento e no resultado, mas não impactam no número de ordens">🧾 COMPLEMENTARES <b>${nf(cp.n)} CT-E · ${cp.G>=0?"+":"−"}${kM(Math.abs(cp.G))}</b> (${pct(cp.pctG)} FAT. · LL ${cp.res>=0?"+":"−"}${kM(Math.abs(cp.res))} · 0 ORDENS)</span>`:""})()}${(()=>{const tk=dv(fe,totC),mn=tk?Math.ceil(C.f1/tk):0;return mn?`<span class="f1-tot-m" title="Faturamento meta ${kM(C.f1)} ÷ ticket empresa ${brl(tk,0)}">CAMINHÕES MÍNIMO POR EMBARCADOR PARA META ${C.f1>=1e6?nf(C.f1/1e6,2).replace(/,00$/,"")+" MI":nf(C.f1/1000,0)+" MIL"} = <b>${nf(mn)}</b>/${PER} OU <b>${nf(mn/st.D,1)}</b> POR DIA</span>`:""})()}`})()}</div></div>
    ${!rows0.length&&DATA.length?`<div class="cc-per-empty">📅 Ainda não há CT-es lançados em <b>${YR?"ANO INTEIRO "+YR:MESL[dparts(M1)[1]-1]+" / "+dparts(M1)[0]}</b> na base atual (${STAMP?dfmt(STAMP.d):"—"}). Assim que a base de <b>${dparts(M1)[0]}</b> for importada, os resultados aparecerão aqui automaticamente — ou selecione <b>2026</b> em <b>PERÍODO</b> acima para consultar o ano completo de 2026.</div>`:""}
    <div class="f1-body">
     ${tower(byG,"G","FATURAMENTO","💰")}
@@ -4764,7 +4789,7 @@ function calcStats(M1){
   const A=names.map(a=>{
     const re=DATA.filter(r=>r.u===a&&r.de>=M1&&r.de<E),rb=DATA.filter(r=>r.u===a&&r.db>=M1&&r.db<E);
     const s=f=>sum(re,r=>r[f]||0),cam=ords(rb),pn=uniq(rb.filter(r=>r.pl&&!old.has(pL(r.pl))).map(r=>pL(r.pl)));
-    const G=s("fp"),cA=s("cA"),cB=s("cB"),f1=s("f1"),f2=s("f2"),ov=ctrl[a],O=typeof ov==="number"?ov:s("rs");
+    const G=sum(re,fatVal),cA=s("cA"),cB=s("cB"),f1=s("f1"),f2=s("f2"),ov=ctrl[a],O=typeof ov==="number"?ov:s("rs");
     const v=[cam>=C.tA?cA:0,cam>=C.tB?cB:0,G>=C.f1&&cam>=K.minCam?f1:0,G>=C.f2&&cam>=K.minCam?f2:0];
     const camP=Math.round(cam*k),pnP=Math.round(pn*k),GP=G*k,raw=[cA*k,cB*k,f1*k,f2*k];
     const vP=[camP>=C.tA?raw[0]:0,camP>=C.tB?raw[1]:0,GP>=C.f1&&camP>=K.minCam?raw[2]:0,GP>=C.f2&&camP>=K.minCam?raw[3]:0];
@@ -4796,8 +4821,8 @@ function calcDay(d){ // visão HOJE: só o dia d (sem comissão, metas = meta do
   const A=names.map(a=>{const re=DATA.filter(r=>r.u===a&&r.de===d),rb=DATA.filter(r=>r.u===a&&r.db===d);
     const s=f=>sum(re,r=>r[f]||0),cam=ords(rb),pn=uniq(rb.filter(r=>r.pl&&!old.has(pL(r.pl))).map(r=>pL(r.pl)));
     const pf=re.filter(isPF),pj=re.filter(r=>!isPF(r)&&r.enq),z=[0,0,0,0];
-    return{a,t:sum(re,tn),cam,pn,G:s("fp"),H:s("fm"),O:s("rs"),ov:false,v:z,crit:"Hoje",mc:[mcf(re),mcf(pf),mcf(pj)],rv:sum(rb,r=>r.fe),
-      camP:cam,pnP:pn,tP:sum(re,tn),GP:s("fp"),OP:s("rs"),raw:z,vP:z,critP:"Hoje",P:0,PP:0,Q:0,QP:0}});
+    return{a,t:sum(re,tn),cam,pn,G:sum(re,fatVal),H:s("fm"),O:s("rs"),ov:false,v:z,crit:"Hoje",mc:[mcf(re),mcf(pf),mcf(pj)],rv:sum(rb,r=>r.fe),
+      camP:cam,pnP:pn,tP:sum(re,tn),GP:sum(re,fatVal),OP:s("rs"),raw:z,vP:z,critP:"Hoje",P:0,PP:0,Q:0,QP:0}});
   const C0=CFG.com,C={...C0,tA:C0.tA/Dm,tB:C0.tB/Dm,f1:C0.f1/Dm,f2:C0.f2/Dm};
   return{A,d:1,D:1,L:d,k:1,mkey:diso(d),DAY:d,E,C};
 }
@@ -4852,7 +4877,9 @@ function viewCalc(){
   if(YR||DAY)comRows();const C=st.C||CFG.com;
   const V=x=>proj?{Q:x.QP,v:x.vP,crit:x.critP,P:x.PP,cam:x.camP,pn:x.pnP,G:x.GP,O:x.OP,t:x.tP}:{Q:x.Q,v:x.v,crit:x.crit,P:x.P,cam:x.cam,pn:x.pn,G:x.G,O:x.O,t:x.t};
   const rows=A.map(x=>({x,...V(x)})).sort((a,b)=>b.Q-a.Q);
-  const tot=sum(rows,r=>r.Q),totG=sum(rows,r=>r.G),totO=sum(rows,r=>r.O),totCam=sum(rows,r=>r.cam),totPn=sum(rows,r=>r.pn),totP=sum(rows,r=>r.P);
+  const unCompPeriod=DATA.filter(r=>isComp(r)&&!r.u&&r.de>=M1&&r.de<(st.E||nextM(M1)));
+  const unCompG=sum(unCompPeriod,fatVal)*(proj?st.k:1),unCompO=sum(unCompPeriod,r=>r.rs||0)*(proj?st.k:1);
+  const tot=sum(rows,r=>r.Q),totG=sum(rows,r=>r.G)+unCompG,totO=sum(rows,r=>r.O)+unCompO,totCam=sum(rows,r=>r.cam),totPn=sum(rows,r=>r.pn),totP=sum(rows,r=>r.P);
   const nF=rows.filter(r=>r.crit.startsWith("Faixa")).length,nT=rows.filter(r=>r.crit.startsWith("Tabela")).length,nS=rows.filter(r=>r.crit==="Sem comissão").length;
   const maxPl=rows.reduce((m,r)=>r.pn>(m?m.pn:-1)?r:m,null);
   const nm=a=>{const w=tr(a.replace(/[._]/g," ")).split(" ");return(w.length>1&&w[0]!==w[w.length-1]?w[0]+" "+w[w.length-1]:w[0]).toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())};
@@ -4904,8 +4931,8 @@ function viewCalc(){
      <div class="cc-seg" role="group"><button type="button" data-view="REAL" aria-pressed="${!proj&&!PN&&!RS}">REALIZADO</button><button type="button" data-view="PROJ" aria-pressed="${proj}" ${closed?`disabled title="${YR||DAY?"SÓ NA VISÃO MENSAL":"MÊS FECHADO"}"`:""}>PROJEÇÃO</button><button type="button" data-view="RESULTADO" aria-pressed="${RS}">💰 RESULTADO</button><button type="button" data-view="PAINEL" aria-pressed="${PN}">👤 PAINEL</button></div>
      <div class="cc-months"><span class="cc-per-grp" role="group" aria-label="Selecionar ano do período"><small class="cc-per-lbl">PERÍODO</small>${availYears.map(y=>`<button type="button" class="cc-yopt" data-year="${y}" aria-pressed="${selYear===y}" title="${y<curYear?"Ver todos os meses e o consolidado de "+y:"Voltar para o ano atual ("+y+")"}">${y}</button>`).join("")}</span><i class="cc-msep" aria-hidden="true"></i><button type="button" class="cc-yr" data-mes="Y${selYear}" aria-pressed="${YR===selYear}">ANO<small>${String(selYear).slice(2)}</small></button>${yearMonths.map(m=>`<button type="button" data-mes="${diso(m)}" aria-pressed="${!YR&&!DAY&&m===M1}">${MESC[dparts(m)[1]-1]}<small>${String(dparts(m)[0]).slice(2)}</small></button>`).join("")}</div>${(()=>{const Nn=A.length,dd=Math.min(st.d,st.D),Cg=st.C||CFG.com;
       const usM=new Set(A.map(x=>x.a)),EEm=st.E||nextM(M1);let feM=0;for(const r of DATA)if(usM.has(r.u)&&r.de>=M1&&r.de<EEm)feM+=r.fe;
-      const camM=A.reduce((t,x)=>t+(x.cam||0),0),tkM=dv(feM,camM),mnE=tkM?Math.ceil(Cg.f1/tkM):Cg.tA,mnT=mnE*Nn;const camP=(()=>{const TD=todayN();if(!TD)return "";const D0=YR?Math.min(TD,dnum(YR,12,31)):Math.min(TD,eom(M1)),isCur=D0===TD;const[wy,wm,wd]=dparts(D0),dow=(new Date(wy,wm-1,wd).getDay()+0)%7,mon=D0-dow,us=new Set(A.map(x=>x.a));
-        const cnt=(x,y)=>{const o=new Set();for(const r of DATA)if(r.db>=x&&r.db<=y&&us.has(r.u)&&!isComp(r))o.add(r.o);return o.size};const fat=(x,y)=>{let g=0;for(const r of DATA)if(r.de>=x&&r.de<=y&&us.has(r.u))g+=r.fp||0;return g};
+      const camM=A.reduce((t,x)=>t+(x.cam||0),0),tkM=dv(feM,camM),mnE=tkM?Math.ceil(Cg.f1/tkM):Cg.tA,mnT=mnE*Nn;const camP=(()=>{const TD=todayN();if(!TD)return "";const D0=YR?Math.min(TD,dnum(YR,12,31)):Math.min(TD,eom(M1)),isCur=D0===TD;const[wy,wm,wd]=dparts(D0),dow=(new Date(wy,wm-1,wd).getDay()+0)%7,mon=D0-dow,us=new Set(A.map(x=>x.a)),fatOk=r=>us.has(r.u)||(isComp(r)&&!r.u);
+        const cnt=(x,y)=>{const o=new Set();for(const r of DATA)if(r.db>=x&&r.db<=y&&us.has(r.u)&&!isComp(r))o.add(r.o);return o.size};const fat=(x,y)=>{let g=0;for(const r of DATA)if(r.de>=x&&r.de<=y&&fatOk(r))g+=fatVal(r);return g};const compOf=(x,y)=>{let n=0,g=0;for(const r of DATA)if(r.de>=x&&r.de<=y&&fatOk(r)&&isComp(r)){n++;g+=fatVal(r)}return{n,g}};
         const M0=YR?dnum(YR,1,1):M1,ME=YR?dnum(YR,12,31):nextM(M1)-1,wk=[];
         if(YR){for(let m=1;m<=12;m++){const s=dnum(YR,m,1);wk.push([MES[m-1],s,nextM(s)-1,1])}}
         else for(let s=M0,k=1;s<=ME;k++){const[a,b,c]=dparts(s),e=Math.min(ME,s+6-(new Date(a,b-1,c).getDay()+0)%7);wk.push([`SEMANA ${k} · ${String(dparts(s)[2]).padStart(2,"0")}–${String(dparts(e)[2]).padStart(2,"0")}`,s,e,1]);s=e+1}
@@ -4913,7 +4940,10 @@ function viewCalc(){
         const P=[["ONTEM",TD-1,TD-1,0,!curM],["HOJE",TD,TD,0,!curM],...wk,[YR?"ANO "+YR:MESL[dparts(M1)[1]-1],M0,YR?D0:ME,2]];
         const pace=proj?dv(cnt(M0,D0),D0-M0+1):0,paceG=proj?dv(fat(M0,D0),D0-M0+1):0; // PROJEÇÃO: semanas e mês = realizado + ritmo diário × dias que faltam
         const val=(x,y,w)=>!proj||!w?cnt(x,Math.min(y,D0)):Math.round((x<=D0?cnt(x,Math.min(y,D0)):0)+pace*Math.max(0,y-Math.max(x-1,D0)));const valG=(x,y,w)=>!proj||!w?fat(x,Math.min(y,D0)):(x<=D0?fat(x,Math.min(y,D0)):0)+paceG*Math.max(0,y-Math.max(x-1,D0));
-        return `<div class="cc-camp${YR?" cc-camp-yr":""}"><span class="cc-camp-t">🚚 CAMINHÕES${proj?" · PROJEÇÃO":""}</span>${P.map(([l,x,y,w,z])=>{const fut=!proj&&!z&&x>D0,cur=w===1&&x<=D0&&D0<=y;return `<span class="cc-camp-i${cur?" cur":""}${fut?" fut":""}" title="${dfmt(x)}${x!==y?" a "+dfmt(y):""}"><small>${l}</small><b>${fut?"—":(!proj&&!z&&x<=D0&&!YR&&l!=="ONTEM"?camCmp(r=>us.has(r.u),x,y,D0,w):"")+(z?0:nf(val(x,y,w)))+" 🚛"}</b>${fut||z?"":(()=>{const c=val(x,y,w),g=valG(x,y,w);return `<em class="cc-camp-f">${g?kM(g):"R$ 0"}</em><em class="cc-camp-k">TM ${c?brl(g/c,0):"—"}</em>`})()}</span>`}).join("")}</div>`})();
+        const cpTot=compOf(M0,Math.min(YR?D0:ME,D0));
+        return `<div class="cc-camp${YR?" cc-camp-yr":""}"><span class="cc-camp-t">🚚 CAMINHÕES${proj?" · PROJEÇÃO":""}${cpTot.n?`<small class="cc-camp-sub" title="O faturamento dos cards já inclui ${nf(cpTot.n)} CT-e${cpTot.n===1?"":"s"} complementar${cpTot.n===1?"":"es"} (${brl(cpTot.g,2)}), sem somar na contagem de caminhões">· Fat. inclui ${nf(cpTot.n)} CT-e${cpTot.n===1?"":"s"} compl. (${cpTot.g>=0?"+":"−"}${kM(Math.abs(cpTot.g))})</small>`:""}</span>${P.map(([l,x,y,w,z])=>{const fut=!proj&&!z&&x>D0,cur=w===1&&x<=D0&&D0<=y,c=fut||z?0:val(x,y,w),g=fut||z?0:valG(x,y,w),cp=!proj&&!z&&!fut?compOf(x,Math.min(y,D0)):{n:0,g:0};
+          const tip=`${dfmt(x)}${x!==y?" a "+dfmt(y):""}`+(fut||z||!g?"":` · Fat. ${brl(g,2)}`+(cp.n?` (inclui ${nf(cp.n)} CT-e${cp.n===1?"":"s"} compl.: ${cp.g>=0?"+":"−"}${brl(Math.abs(cp.g),2)} · normais ${brl(g-cp.g,2)})`:""));
+          return `<span class="cc-camp-i${cur?" cur":""}${fut?" fut":""}" title="${tip}"><small>${l}</small><b>${fut?"—":(!proj&&!z&&x<=D0&&!YR&&l!=="ONTEM"?camCmp(r=>us.has(r.u),x,y,D0,w):"")+(z?0:nf(c))+" 🚛"}</b>${fut||z?"":`<em class="cc-camp-f">${g?kM(g):"R$ 0"}</em><em class="cc-camp-k">TM ${c?brl(g/c,0):"—"}</em>${cp.n?`<em class="cc-camp-cp${cp.g<0?" neg":""}">${cp.g>=0?"+":"−"}${kM(Math.abs(cp.g)).replace("R$ ","")} compl.</em>`:""}`}</span>`}).join("")}</div>`})();
       return `${camP}<div class="cc-mchips"><span class="cc-chip y">📅 META EM ${st.D} DIAS CORRIDOS · FALTAM ${Math.max(0,st.D-dd)}</span><span class="cc-chip" title="Caminhões = meta ÷ ticket empresa (${brl(tkM,0)}) × ${Nn} embarcadores">🎯 META GERAL (${Nn} EMBARC.) <b>${kM(Cg.f1*Nn)}</b> · <b>${nf(mnT)} CAM.</b></span><span class="cc-chip">⚡ RITMO DO TIME <b>${kM(Cg.f1*Nn/st.D)}/DIA</b> · <b>${nf(mnT/st.D,1)} CAM./DIA</b></span></div>`})()}
     </div>
    </header>
@@ -5002,7 +5032,7 @@ function pnBoard(A,M1,st,K){
   // séries diárias
   const D=E-M1,fat=new Array(dd).fill(0),cam=new Array(dd).fill(0),seen=new Set();
   const rs=DATA.filter(r=>r.u===a);
-  for(const r of rs){if(r.de>=M1&&r.de<M1+dd)fat[r.de-M1]+=r.fp||0}
+  for(const r of rs){if(r.de>=M1&&r.de<M1+dd)fat[r.de-M1]+=fatVal(r)}
   for(const r of rs.filter(r=>r.db>=M1&&r.db<M1+dd).sort((p,q)=>p.db-q.db)){if(!isComp(r)&&!seen.has(r.o)){seen.add(r.o);cam[r.db-M1]++}}
   for(let i=1;i<dd;i++){fat[i]+=fat[i-1];cam[i]+=cam[i-1]}
   const card=(ico,tit,val,goal,fmt,exF,extra)=>{const p=dv(val,goal),ex=exF(goal*fr),df=val-ex,pv=fmt===kM?val*kk:Math.round(val*kk),pp=dv(pv,goal),falta=Math.max(0,goal-val);
@@ -5685,7 +5715,7 @@ async function eqCSV(){
 /* ================= ABA RESULTADO (FATURAMENTO × LUCRO LÍQUIDO) ================= */
 const RS_GRP=[["u","👤 EMBARCADOR",r=>r.u],["cam","🚛 TIPO CAMINHÃO",r=>EIXO[+r.eix]||"OUTROS"],["tom","🏢 TOMADOR",r=>r.tom||"—"],["prod","🌽 PRODUTO",r=>r.prod||"—"],["rota","🛣️ ROTA",eqRota],["uf","🗺️ UF ORIGEM",r=>r.uf||"—"],
   ["mes","📅 MÊS",r=>{const[y,m]=dparts(r.de);return y+"-"+String(m).padStart(2,"0")}],["cat","🤝 AGREG./TERC.",eqCat],["pf","🪪 PF/PJ",eqPF],["dest","🚢 NAC./EXP.",eqDest]];
-const rsTot=a=>{let G=0,fe=0,fm=0,rs=0,kg=0,pw=0,neg=0,negV=0;const o=new Set();for(const r of a){G+=r.fp||0;fe+=r.fe;fm+=r.fm;rs+=r.rs;kg+=r.kg;pw+=r.fe*r.pr;o.add(r.o);if(r.rs<0){neg++;negV+=r.rs}}
+const rsTot=a=>{let G=0,fe=0,fm=0,rs=0,kg=0,pw=0,neg=0,negV=0;const o=new Set();for(const r of a){G+=fatVal(r);fe+=r.fe;fm+=r.fm;rs+=r.rs;kg+=r.kg;pw+=r.fe*r.pr;if(r.o&&!isComp(r))o.add(r.o);if(r.rs<0){neg++;negV+=r.rs}}
   return{G,fe,fm,rs,kg,mg:fe-fm,pr:dv(pw,fe),rl:dv(rs,fe),rlG:dv(rs,G),ord:o.size,cte:a.length,neg,negV}};
 function rsState(){const S=CFG.res;const maxD=DATA.reduce((m,r)=>r.de>m?r.de:m,0)||hojeBase();if(!S.ini||!S.fim){const t=todayN();S.ini=diso(som(t));S.fim=diso(t)}return{S,maxD}}
 function rsFilter(){const{S}=rsState(),a=fromIso(S.ini),b=fromIso(S.fim),q=up(S.q);
@@ -5821,7 +5851,7 @@ function viewPG(){
   const oldM=plateSet(Math.max(dnum(dparts(M1)[0]-1,1,1),edate(M1,-CFG.lookback)),M1),oldD=plateSet(edate(D,-CFG.lookback),D);
   const calc=us=>{const set=new Set(us),R=DATA.filter(r=>set.has(r.u));
     const ord=(a,b)=>new Set(R.filter(r=>r.de>=a&&r.de<=b&&!isComp(r)).map(r=>r.o)).size,car=(a,b)=>new Set(R.filter(r=>r.db>=a&&r.db<=b&&!isComp(r)).map(r=>r.o)).size;
-    const fat=(a,b)=>R.filter(r=>r.de>=a&&r.de<=b).reduce((t,r)=>t+(r.fp||0),0),mc=(a,b)=>{let n=0,d=0;for(const r of R)if(r.de>=a&&r.de<=b&&r.fe>0&&Math.abs(r.pr)<=1){n+=r.fe*r.pr;d+=r.fe}return d?n/d:0};
+    const fat=(a,b)=>R.filter(r=>r.de>=a&&r.de<=b).reduce((t,r)=>t+fatVal(r),0),mc=(a,b)=>{let n=0,d=0;for(const r of R)if(r.de>=a&&r.de<=b&&r.fe>0&&Math.abs(r.pr)<=1){n+=r.fe*r.pr;d+=r.fe}return d?n/d:0};
     const nov=(a,b,old)=>{const rb=R.filter(r=>r.db>=a&&r.db<=b&&r.pl),pl=new Set(rb.filter(r=>!old.has(pL(r.pl))).map(r=>pL(r.pl))),o=new Set(rb.filter(r=>!old.has(pL(r.pl))).map(r=>r.o)),tot=new Set(rb.map(r=>r.o)).size;return[pl.size,o.size,tot]};
     const n=us.length;
     const plc=(a,b,old)=>{const rb=R.filter(r=>r.db>=a&&r.db<=b&&r.pl),all=new Set(rb.map(r=>pL(r.pl)));let nv=0;all.forEach(x=>{if(!old.has(x))nv++});return[all.size,nv]};
@@ -5865,7 +5895,7 @@ function viewPG(){
   const sOpts=[["T","TOTAL",names],...C2.flatMap(([c,us])=>[["c:"+c,"📍 "+c,us],...us.map(a=>["a:"+a,"   👤 "+tr(a).toUpperCase(),[a]])])];
   window.__pgSide=key=>{const o=sOpts.find(x=>x[0]===key)||sOpts[0],us=o[2],set=new Set(us),n=us.length||1,gC=mCam*n,gF=mFat*n,cd=new Array(Dm).fill(0),fd=new Array(Dm).fill(0),seen=new Set();
     const kd=new Array(Dm).fill(0);let aK=0;
-    for(const r of DATA){if(!set.has(r.u))continue;if(r.db>=M1&&r.db<E){kd[r.db-M1]+=r.kg;if(!isComp(r)&&!seen.has(r.o)){seen.add(r.o);cd[r.db-M1]++}}if(r.de>=M1&&r.de<E)fd[r.de-M1]+=r.fp||0}
+    for(const r of DATA){if(!set.has(r.u))continue;if(r.db>=M1&&r.db<E){kd[r.db-M1]+=r.kg;if(!isComp(r)&&!seen.has(r.o)){seen.add(r.o);cd[r.db-M1]++}}if(r.de>=M1&&r.de<E)fd[r.de-M1]+=fatVal(r)}
     const tF0=v=>`${nf(v/1000,0)} t`;
     // 3 melhores e 3 piores dias úteis (seg–sex) já fechados: pelas toneladas embarcadas (número mostrado), desempate por caminhões
     const cand=[];for(let i=0;i<Dm;i++){const d=M1+i;if(d>=D)break;const[a1,b1,c1]=dparts(d),w=new Date(a1,b1-1,c1).getDay();if(w>=1&&w<=5)cand.push(i)}
@@ -5947,7 +5977,7 @@ function ocAgg(rows){const m=new Map();
     if(!x){x={o:k,u:r.u,de:r.de,t:r.dem,db:0,n:0,kg:0,fe:0,fm:0,G:0,rs:0,pw:0,tom:r.tom,prod:r.prod,cori:r.cori,uf:r.uf,cdes:r.cdes,ufd:r.ufd,pl:r.pl,eix:r.eix,enq:r.enq,prop:r.prop,own:r.own,dest:r.dest,cat:r.cat,srv:r.srv,tcg:r.tcg,sit:r.sit,tipos:new Set(),sitOk:true,ctes:[]};m.set(k,x)}
     if(r.de*1440+r.dem<x.de*1440+x.t){x.de=r.de;x.t=r.dem}
     if(r.db&&(!x.db||r.db<x.db))x.db=r.db;
-    x.n++;x.kg+=r.kg;x.fe+=r.fe;x.fm+=r.fm;x.G+=r.fp||0;x.rs+=r.rs;x.pw+=r.fe*r.pr;
+    x.n++;x.kg+=r.kg;x.fe+=r.fe;x.fm+=r.fm;x.G+=fatVal(r);x.rs+=r.rs;x.pw+=r.fe*r.pr;
     if(r.tipo)x.tipos.add(r.tipo);if(r.sit!=="AUTORIZADO")x.sitOk=false;if(r.ctrc)x.ctes.push(r.ctrc)}
   const L=[...m.values()];for(const x of L){x.pr=dv(x.pw,x.fe);x.lead=x.db?x.db-x.de:null}return L}
 const ocT=L=>{let kg=0,fe=0,fm=0,G=0,rs=0,pw=0,n=0;for(const x of L){kg+=x.kg;fe+=x.fe;fm+=x.fm;G+=x.G;rs+=x.rs;pw+=x.pw;n+=x.n}
@@ -7554,7 +7584,7 @@ function bindDRE(){{/* ordem das colunas do DRE MÊS A MÊS: MÊS, LUCRO, VOLUME
 }
 /* ================= CADÊNCIA DIÁRIA & PROGRAMAÇÃO DE DESCARGAS ================= */
 let CAD_OC=null,CAD_MDFE=null;
-const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:"",cliQ:"",cliSort:"pend",cliView:"cards",mine:false,emb:"",per:"ALL",ini:"",fim:""};
+const CAD_ST={q:"",st:"ALL",tp:"ALL",dt:"ALL",cli:"",cliQ:"",cliSort:"pend",cliView:"cards",cliHist:false,mine:false,emb:"",per:"ALL",ini:"",fim:""};
 function cadPeriodBounds(){
   const td=todayN();
   if(CAD_ST.per==="MES")return[som(td),eom(td)];
@@ -7878,7 +7908,10 @@ function viewCad(){
   }
   const cliSortFn=(a,b)=>CAD_ST.cliSort==="trn"?(b.trn-a.trn||b.tot-a.tot):CAD_ST.cliSort==="tot"?(b.tot-a.tot||b.peso-a.peso):CAD_ST.cliSort==="peso"?(b.peso-a.peso):CAD_ST.cliSort==="nome"?a.cli.localeCompare(b.cli):(b.pend-a.pend||b.trn-a.trn||b.tot-a.tot);
   const cliQ=cadNorm(CAD_ST.cliQ).trim();
-  const cliList=[...cliM.values()].filter(c=>!cliQ||cadNorm([c.cli,c.cid,c.uf].join(" ")).includes(cliQ)).sort(cliSortFn);
+  const cliAll=[...cliM.values()].filter(c=>!cliQ||cadNorm([c.cli,c.cid,c.uf].join(" ")).includes(cliQ)).sort(cliSortFn);
+  const cliActive=cliAll.filter(c=>c.pend>0||c.trn>0);
+  const cliHistCnt=cliAll.length-cliActive.length;
+  const cliList=CAD_ST.cliHist?cliAll:cliActive;
   const cliCards=cliList.map(c=>{
     const pDates=[...c.pendDates].sort((a,b)=>a-b).slice(0,3).map(d=>dfmt(d).slice(0,5)).join(", ")+(c.pendDates.size>3?"…":"");
     const pEnt=c.tot?c.ent/c.tot*100:0,pTrn=c.tot?c.trn/c.tot*100:0,pPend=c.tot?c.pend/c.tot*100:0;
@@ -7953,7 +7986,7 @@ function viewCad(){
     </div>
     <section class="cad-spot">
       <div class="cad-spot-hd">
-        <h3>🏭 PROGRAMAÇÃO POR CLIENTE DE DESTINO <span class="cad-bdg dd1">${cliList.length} CLIENTES</span></h3>
+        <h3>🏭 PROGRAMAÇÃO POR CLIENTE DE DESTINO <span class="cad-bdg dd1">${CAD_ST.cliHist?`${nf(cliList.length)} CLIENTES · HISTÓRICO`:`${nf(cliList.length)} ${cliList.length===1?"ATIVO":"ATIVOS"}${cliHistCnt?` · DE ${nf(cliAll.length)}`:""}`}</span></h3>
         <div class="cad-spot-ctl">
           ${isEmbOnly()
             ?(USER_CTX&&USER_CTX.name?`<button type="button" class="${CAD_ST.mine?"cad-btn":"cad-lbtn"}" id="cad_mine_btn" title="Filtrar apenas embarques de ${esc(USER_CTX.name)}">${CAD_ST.mine?"✓ ":""}👤 Meus Embarques</button>`:"")
@@ -7966,13 +7999,14 @@ function viewCad(){
             <option value="peso" ${CAD_ST.cliSort==="peso"?"selected":""}>Ordenar: Tonelagem</option>
             <option value="nome" ${CAD_ST.cliSort==="nome"?"selected":""}>Ordenar: Nome A–Z</option>
           </select>
+          <button type="button" class="${CAD_ST.cliHist?"cad-btn":"cad-lbtn"}" id="cad_cli_hist" aria-pressed="${CAD_ST.cliHist}" title="${CAD_ST.cliHist?"Voltar para exibir apenas clientes com A Carregar ou Trânsito/Ag. Descarga":"Exibir também todos os clientes já entregues do histórico"}">${CAD_ST.cliHist?`📦 Apenas Ativos (${nf(cliActive.length)})`:`📚 Histórico Entregues${cliHistCnt?` (+${nf(cliHistCnt)})`:""}`}</button>
           <button type="button" class="cad-lbtn" id="cad_cli_mode">${CAD_ST.cliView==="cards"?"📊 Ver Tabela":"🗂️ Ver Cards"}</button>
           ${CAD_ST.cli?`<button type="button" class="cad-btn sec" id="cad_cli_clr">✕ ${esc(CAD_ST.cli)}</button>`:""}
         </div>
       </div>
       ${CAD_ST.cliView==="cards"
-        ?`<div class="cad-cli-grid">${cliCards||`<div class="msg info">NENHUM CLIENTE ENCONTRADO.</div>`}</div>`
-        :`<div class="cad-tw"><table class="cad-tbl"><thead><tr><th>CLIENTE DESTINO</th><th class="r">OCs</th><th class="r">A CARREGAR (QUANDO)</th><th class="r">TRÂNSITO/AG. DESCARGA</th><th class="r">ENTREGUE</th><th>PRÓX. DESC.</th><th class="r">PESO</th><th class="r">LISTAGEM</th></tr></thead><tbody>${cliRows}</tbody></table></div>`}
+        ?`<div class="cad-cli-grid">${cliCards||`<div class="msg info" style="grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px"><span>${!CAD_ST.cliHist&&cliHistCnt?`NENHUM CLIENTE COM PENDÊNCIA DE <b>A CARREGAR</b> OU <b>TRÂNSITO/AG. DESCARGA</b> NO MOMENTO (${nf(cliHistCnt)} ${cliHistCnt===1?"CLIENTE ENTREGUE":"CLIENTES ENTREGUES"} NO HISTÓRICO).`:"NENHUM CLIENTE ENCONTRADO."}</span>${!CAD_ST.cliHist&&cliHistCnt?`<button type="button" class="cad-btn" data-cad-hist-toggle="1">📚 Ver Histórico Entregues (${nf(cliHistCnt)})</button>`:""}</div>`}</div>`
+        :`<div class="cad-tw"><table class="cad-tbl"><thead><tr><th>CLIENTE DESTINO</th><th class="r">OCs</th><th class="r">A CARREGAR (QUANDO)</th><th class="r">TRÂNSITO/AG. DESCARGA</th><th class="r">ENTREGUE</th><th>PRÓX. DESC.</th><th class="r">PESO</th><th class="r">LISTAGEM</th></tr></thead><tbody>${cliRows||`<tr><td colspan="8" style="text-align:center;padding:18px;opacity:.85">${!CAD_ST.cliHist&&cliHistCnt?`NENHUM CLIENTE COM <b>A CARREGAR</b> OU <b>TRÂNSITO/AG. DESCARGA</b> NO MOMENTO. <button type="button" class="cad-btn" style="margin-left:8px" data-cad-hist-toggle="1">📚 Ver Histórico Entregues (${nf(cliHistCnt)})</button>`:"NENHUM CLIENTE ENCONTRADO."}</td></tr>`}</tbody></table></div>`}
     </section>
     <div class="cad-card"><h3>📆 CADÊNCIA DIÁRIA (A CARREGAR × TRÂNSITO/AG. DESCARGA × ENTREGUE) <small>${dayM.size} DIAS · CLIQUE NOS NÚMEROS PARA LISTAR</small></h3>
       <div class="cad-tw"><table class="cad-tbl"><thead><tr><th>DATA</th><th class="r">OCs</th><th class="r">A CARREGAR</th><th class="r">TRÂNSITO/AG. DESCARGA</th><th class="r">PROG. DESC.</th><th class="r">ENTREGUE</th><th class="r">LISTAGEM</th></tr></thead><tbody>${dayRows}</tbody></table></div>
@@ -8064,6 +8098,8 @@ function bindCad(){
   const cc=$("cad_cli_clr");if(cc)cc.onclick=()=>{CAD_ST.cli="";render()};
   const cq=$("cad_cli_q");if(cq)cq.oninput=()=>{CAD_ST.cliQ=cq.value;render();const nq=$("cad_cli_q");if(nq){nq.focus();nq.setSelectionRange(nq.value.length,nq.value.length)}};
   const cs=$("cad_cli_sort");if(cs)cs.onchange=()=>{CAD_ST.cliSort=cs.value;render()};
+  const ch=$("cad_cli_hist");if(ch)ch.onclick=()=>{CAD_ST.cliHist=!CAD_ST.cliHist;render()};
+  document.querySelectorAll("[data-cad-hist-toggle]").forEach(b=>b.onclick=()=>{CAD_ST.cliHist=true;render()});
   const cm=$("cad_cli_mode");if(cm)cm.onclick=()=>{CAD_ST.cliView=CAD_ST.cliView==="cards"?"table":"cards";render()};
   const mn=$("cad_mine_btn");if(mn)mn.onclick=()=>{CAD_ST.mine=!CAD_ST.mine;CAD_ST.cli="";render()};
   const em=$("cad_emb_sel");if(em)em.onchange=()=>{CAD_ST.emb=em.value;CAD_ST.cli="";render()};
@@ -9850,7 +9886,7 @@ const curTab=()=>{let h=location.hash.slice(1);if(h==="resultado"){h="comissao";
 function render(){
   const t=curTab(),vt=visibleTabs();
   if(t[0]==="torre"&&TC_PREV_TAB!=="torre"){TC_ST.lim=TC_PAGE_SIZE;CE_ST.lim=TC_PAGE_SIZE;CAD_ST.per="ALL";CAD_ST.ini="";CAD_ST.fim=""}
-  if(t[0]==="cadencia"&&TC_PREV_TAB!=="cadencia"){CAD_ST.per="ALL";CAD_ST.ini="";CAD_ST.fim=""}
+  if(t[0]==="cadencia"&&TC_PREV_TAB!=="cadencia"){CAD_ST.per="ALL";CAD_ST.ini="";CAD_ST.fim="";CAD_ST.cliHist=false}
   TC_PREV_TAB=t[0];
   const indTabs=vt.filter(x=>IND_IDS.includes(x[0]));
   const isIndCur=IND_IDS.includes(t[0]);

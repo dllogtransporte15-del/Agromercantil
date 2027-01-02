@@ -27,6 +27,49 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2027_01_02_v2_116_134',
+    version: 'v2.116.134',
+    date: '02/01/2027',
+    title: 'Farol ATR: Programação por Cliente de Destino Focada em Ativos + Botão Histórico',
+    summary: 'Na seção "Programação por Cliente de Destino" (Cadência / Descargas), a visualização inicial agora exibe apenas clientes com cargas "A Carregar" ou "Trânsito/Ag. Descarga", com botão dedicado para abrir o histórico completo de clientes já entregues.',
+    items: [
+      {
+        category: 'improvement',
+        title: 'Filtro inicial automático de clientes com pendências ativas',
+        description: 'Ao abrir a aba Cadência / Descargas, a grade e a tabela de clientes de destino mostram somente clientes que possuem cargas "A Carregar" ou "Trânsito/Ag. Descarga", destacando no badge a quantidade de clientes ativos frente ao total.'
+      },
+      {
+        category: 'feature',
+        title: 'Botão "Histórico Entregues" para visualizar todos os clientes',
+        description: 'Adicionado botão de alternância na barra de controles (e no aviso quando não há ativos) para listar todos os clientes já entregues exatamente como na visão anterior, podendo voltar para "Apenas Ativos" com um clique.'
+      }
+    ]
+  },
+  {
+    id: 'rel_2027_01_02_v2_116_133',
+    version: 'v2.116.133',
+    date: '02/01/2027',
+    title: 'Farol ATR: CT-es Complementares Garantidos no Faturamento e Destacados na Faixa de Caminhões',
+    summary: 'Reforçada a importação e a soma de CT-es complementares no faturamento em todo o Farol ATR — inclusive para complementares avulsos sem nº de ordem/embarcador ou com vl_base_empresa zerado — com exibição transparente do valor complementar incluído em cada card da faixa CAMINHÕES.',
+    items: [
+      {
+        category: 'fix',
+        title: 'Importação de CT-es complementares sem nº de ordem e fallback para vl_frete_empresa',
+        description: 'powerQuery() passou a preservar linhas do tipo COMPLEMENTO DE VALORES mesmo quando nr_ordem vier em branco na planilha ATUA, e o cálculo unificado de faturamento (fatVal) usa automaticamente vl_frete_empresa caso vl_base_empresa venha zerado.'
+      },
+      {
+        category: 'improvement',
+        title: 'CT-es complementares sem embarcador incluídos nos totalizadores gerenciais',
+        description: 'CT-es complementares emitidos sem embarcador vinculado agora somam normalmente no faturamento da faixa CAMINHÕES, na barra de totais (REALIZADO) e no consolidado de Resultado, sempre mantendo 0 impacto na contagem de caminhões/ordens.'
+      },
+      {
+        category: 'feature',
+        title: 'Transparência nos cards e tooltips da faixa CAMINHÕES',
+        description: 'O título da faixa, os cards mensais/semanais/anuais (em Embarcador & Resultado e no painel de Produtividade) e o tooltip ao passar o mouse agora exibem exatamente quantos CT-es complementares e qual valor já está somado no faturamento.'
+      }
+    ]
+  },
+  {
     id: 'rel_2027_01_02_v2_116_132',
     version: 'v2.116.132',
     date: '02/01/2027',
