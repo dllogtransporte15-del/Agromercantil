@@ -27,6 +27,30 @@ export interface SystemRelease {
  */
 export const SYSTEM_RELEASES: SystemRelease[] = [
   {
+    id: 'rel_2027_01_02_v2_116_132',
+    version: 'v2.116.132',
+    date: '02/01/2027',
+    title: 'Farol ATR: Seletor de Período por Ano (2027 Atual + Histórico 2026)',
+    summary: 'Adicionada a opção de seleção de ano em PERÍODO na aba Embarcador & Resultado, mantendo o ano atual com meses progressivos na tela inicial e permitindo consultar todos os meses e o consolidado de 2026 com um clique.',
+    items: [
+      {
+        category: 'feature',
+        title: 'Opção "2026" em PERÍODO com consolidado completo do ano',
+        description: 'Na barra de período da aba Embarcador & Resultado (e nos atalhos rápidos de Resultado e Embarques), clicar em "2026" abre imediatamente o consolidado ANO INTEIRO 2026 com todos os 12 meses (Dez 26 a Jan 26) e a faixa mensal completa de caminhões, mantendo o mesmo formato de visualização.'
+      },
+      {
+        category: 'improvement',
+        title: 'Tela inicial no ano atual com exibição progressiva dos meses',
+        description: 'Ao abrir o Farol ATR, o painel inicia automaticamente no ano vigente (2027), exibindo o mês atual e liberando progressivamente os meses anteriores à medida que o ano avança, sem misturar meses de anos diferentes na mesma faixa.'
+      },
+      {
+        category: 'improvement',
+        title: 'Tratamento visual para início de mês/ano sem CT-es e suporte completo a temas',
+        description: 'Ajustados o semáforo de metas, avisos de período vazio e o layout responsivo do novo seletor de PERÍODO para os temas escuro, claro, Modo TV e dispositivos móveis.'
+      }
+    ]
+  },
+  {
     id: 'rel_2026_12_31_v2_116_131',
     version: 'v2.116.131',
     date: '31/12/2026',
